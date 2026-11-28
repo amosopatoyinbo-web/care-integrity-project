@@ -193,12 +193,15 @@ export const caregiverApi = {
     console.log('[caregiverApi] register called')
     return api.post('/caregivers/register', data)
   },
+  /** Search/list. Accepts any server filter (q, roles, skills, services, experience, settings,
+   *  certifications, license, verified, verifiedCreds, employmentStatus, minYears, minTravel,
+   *  location, sort, page, limit). Arrays are sent comma-separated; empty values are skipped. */
   list: (params = {}) => {
-    const { page = 1, role, employmentStatus, serviceArea } = params
-    const query = new URLSearchParams({ page })
-    if (role) query.append('role', role)
-    if (employmentStatus) query.append('employmentStatus', employmentStatus)
-    if (serviceArea) query.append('serviceArea', serviceArea)
+    const query = new URLSearchParams()
+    for (const [k, v] of Object.entries({ page: 1, ...params })) {
+      if (v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)) continue
+      query.append(k, Array.isArray(v) ? v.join(',') : String(v))
+    }
     return api.get(`/caregivers?${query.toString()}`)
   },
   getById:     (id)         => api.get(`/caregivers/${id}`),
