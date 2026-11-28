@@ -4,31 +4,14 @@
    Added: November 6, 2026
    ============================================================ */
 
-export const PROFESSIONAL_ROLES = [
-  'Personal Caregiver / PCA',
-  'CNA / SRNA',
-  'LPN',
-  'RN',
-  'Physical Therapist (PT)',
-  'Physical Therapist Assistant (PTA)',
-  'Occupational Therapist (OT)',
-  'Occupational Therapy Assistant (OTA/COTA)',
-  'Speech-Language Pathologist (SLP/ST)',
-  'Home Health Aide',
-  'Companion Caregiver',
-  'Live-In Caregiver',
-  'Memory Care Specialist',
-  'Other'
-]
+import { CATEGORIES, getCategory } from './categories'
 
-// Roles that typically require professional licensure
-export const LICENSED_ROLES = [
-  'LPN',
-  'RN',
-  'Physical Therapist (PT)',
-  'Occupational Therapist (OT)',
-  'Speech-Language Pathologist (SLP/ST)'
-]
+/* Role values now come from constants/categories.js (the single source of truth).
+   These exports are kept so existing imports keep working. */
+export const PROFESSIONAL_ROLES = CATEGORIES.map(c => c.value)
+
+// Roles whose credential is a professional license
+export const LICENSED_ROLES = CATEGORIES.filter(c => c.credential?.kind === 'license').map(c => c.value)
 
 export const EMPLOYMENT_STATUS_OPTIONS = [
   { value: 'actively_seeking', label: 'Actively Seeking Employment' },
@@ -52,5 +35,6 @@ export const US_STATES = [
 // Helper function to check if a role requires licensing
 export const requiresLicense = (role) => {
   if (!role) return false  // Handle null/undefined
-  return LICENSED_ROLES.includes(role)
+  // Any role whose category defines a license/certification question shows those fields.
+  return !!getCategory(role).credential
 }

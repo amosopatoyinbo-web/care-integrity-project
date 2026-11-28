@@ -10,6 +10,7 @@ import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
 import './CaregiverProfile.css'
 import { fixMojibake } from '../../lib/fixText'
+import { categoryLabel } from '../../constants/categories'
 
 /* ── Status badge map ─────────────────────────────────── */
 const STATUS_MAP = {
@@ -311,7 +312,7 @@ export default function CaregiverProfile() {
           </div>
 
           <h1 className="cp-name">{fixMojibake(profile.fullName)}</h1>
-          <p className="cp-role">{profile.role}</p>
+          <p className="cp-role">{categoryLabel(profile.role)}</p>
           <p className="cp-meta">{fixMojibake(profile.serviceArea)}{profile.yearsExp ? ` · ${fixMojibake(profile.yearsExp)}` : ''}</p>
           <p className="cp-member">Member since {profile.memberSince || new Date(profile.createdAt).getFullYear()}</p>
 
@@ -395,12 +396,18 @@ export default function CaregiverProfile() {
           </section>
 
           {/* Experience & Skills */}
-          {(profile.careTypes?.length > 0 || profile.careSettings?.length > 0 || profile.skills?.length > 0) && (
+          {(profile.careExperience?.length > 0 || profile.careTypes?.length > 0 || profile.careSettings?.length > 0 || profile.skills?.length > 0) && (
             <section className="cp-section">
               <h2 className="cp-section-title">Experience & Skills</h2>
+              {profile.careExperience?.length > 0 && (
+                <div className="cp-chips-group">
+                  <div className="cp-chips-label">Care Experience</div>
+                  <div className="cp-chips">{profile.careExperience.map(t => <span key={t} className="cp-chip cp-chip--blue">{t}</span>)}</div>
+                </div>
+              )}
               {profile.careTypes?.length > 0 && (
                 <div className="cp-chips-group">
-                  <div className="cp-chips-label">Care Types</div>
+                  <div className="cp-chips-label">Services Provided</div>
                   <div className="cp-chips">{profile.careTypes.map(t => <span key={t} className="cp-chip cp-chip--blue">{t}</span>)}</div>
                 </div>
               )}

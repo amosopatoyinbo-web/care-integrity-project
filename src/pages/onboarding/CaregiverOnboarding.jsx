@@ -5,7 +5,8 @@ import ProgressBar from '../../components/onboarding/ProgressBar'
 import ChipSelect from '../../components/onboarding/ChipSelect'
 import OTPVerification from '../../components/OTPVerification'
 import { authApi, caregiverApi, uploadApi, auth } from '../../lib/api'
-import { PROFESSIONAL_ROLES, EMPLOYMENT_STATUS_OPTIONS, US_STATES, requiresLicense } from '../../constants/professionalCategories'
+import { EMPLOYMENT_STATUS_OPTIONS, US_STATES } from '../../constants/professionalCategories'
+import { getCategory, groupedCategories, categoryLabel, CATEGORY_FIELDS, optionsFor, incompatibleSelections, pruneSelections } from '../../constants/categories'
 import './CaregiverOnboarding.css'
 import { FiLock, FiEye, FiEyeOff, FiCamera } from 'react-icons/fi'
 import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
@@ -13,10 +14,8 @@ import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 
 const STEPS = ['Account', 'About You', 'Experience', 'Training', 'Commitment']
 
-const CARE_EXPERIENCE = ['Personal Care', 'Companion Care', 'Home Health', 'Dementia / Memory Care', 'Hospice / Palliative', 'Post-Surgery Recovery', 'Pediatric Care', 'Disability Support']
-const CARE_SETTINGS   = ['Private Home', 'Assisted Living', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing', 'Hospital', 'Community-Based', 'Group Home']
-const CARE_TYPES      = ['Activities of Daily Living', 'Medication Reminders', 'Meal Preparation', 'Transportation', 'Light Housekeeping', 'Emotional Support', 'Physical Therapy Assist', 'Wound Care Assist']
-const SKILLS          = ['CPR Certified', 'First Aid', 'Dementia Training', 'Fall Prevention', 'Communication', 'Documentation', 'Empathy & Patience', 'Crisis Response', 'Cultural Competency']
+/* Experience, settings, services, skills and certifications come from the selected category
+   (constants/categories.js), so each professional only sees options relevant to their role. */
 
 const STANDARDS = [
   { num: '01', name: 'Compassion',          tagline: 'See the person—not just the task.' },
@@ -123,8 +122,9 @@ function Step1({ data, set, error, validationErrors, emailStatus }) {
   )
 }
 
-function Step2({ data, set, validationErrors }) {
+function Step2({ data, set, validationErrors, onRoleChange }) {
   const photoRef = useRef()
+  const category = getCategory(data.role)
   return (
     <div className="ob-step">
       <div className="ob-step__header">
@@ -145,8 +145,16 @@ function Step2({ data, set, validationErrors }) {
       <Field label="Full Name" id="fullName" required error={validationErrors.fullName}>
         <Input id="fullName" placeholder="Your full name" value={data.fullName} onChange={v => set('fullName', v)} />
       </Field>
-      <Field label="Professional Category" id="role" required error={validationErrors.role}>
-        <Select id="role" options={PROFESSIONAL_ROLES} value={data.role} onChange={v => set('role', v)} />
+      <Field label="Professional Category" id="role" required error={validationErrors.role} hint="The rest of the form adapts to the category you choose.">
+        <select id="role" className="ob-select" value={data.role} onChange={e => onRoleChange(e.target.value)}>
+          <option value="">Select…</option>
+          {groupedCategories().map(g => (
+            <optgroup key={g.group} label={g.group}>
+              {g.items.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        {category && data.role && <p className="ob-hint" style={{ marginTop: 6 }}>{category.summary}</p>}
       </Field>
       <Field label="Employment Status" id="employmentStatus" required error={validationErrors.employmentStatus}>
         <select
@@ -161,21 +169,22 @@ function Step2({ data, set, validationErrors }) {
         </select>
       </Field>
       
-      {/* Conditional License Fields - Show only for licensed professionals */}
-      {requiresLicense(data.role) && (
-        <>
-          <Field label="License/Certification Number" id="licenseNumber" hint="Optional. Self-reported until verified." error={validationErrors.licenseNumber}>
-            <Input id="licenseNumber" placeholder="Enter license number" value={data.licenseNumber} onChange={v => set('licenseNumber', v)} />
+      {/* License / certification question, only for categories that have one, worded for that role */}
+      {data.role && category.credential && (
+        <div className="ob-card-entry">
+          <div className="ob-card-entry__header">{category.credential.label}</div>
+          <Field label={category.credential.numberLabel} id="licenseNumber" hint={category.credential.hint} error={validationErrors.licenseNumber}>
+            <Input id="licenseNumber" placeholder={category.credential.numberLabel} value={data.licenseNumber} onChange={v => set('licenseNumber', v)} />
           </Field>
           <div className="ob-row-2">
-            <Field label="Licensing State" id="licensingState">
+            <Field label={category.credential.kind === 'license' ? 'Licensing State' : 'Issuing State'} id="licensingState">
               <Select id="licensingState" options={['', ...US_STATES]} value={data.licensingState} onChange={v => set('licensingState', v)} />
             </Field>
-            <Field label="License Expiry Date" id="licenseExpiry" hint="Optional">
+            <Field label="Expiry Date" id="licenseExpiry" hint="Optional">
               <Input id="licenseExpiry" type="date" value={data.licenseExpiry} onChange={v => set('licenseExpiry', v)} />
             </Field>
           </div>
-        </>
+        </div>
       )}
       
       <Field label="Years of Experience" id="years" required error={validationErrors.years}>
@@ -194,31 +203,35 @@ function Step2({ data, set, validationErrors }) {
   )
 }
 
-function Step3({ data, set }) {
+/* Step 3 state key for each category field */
+const S3_KEY = { careExperience: 'careExp', careSettings: 'settings', careTypes: 'careTypes', skills: 'skills' }
+
+function Step3({ data, set, role }) {
+  const category = getCategory(role)
   return (
     <div className="ob-step">
       <div className="ob-step__header">
         <h2 className="ob-step__title">Experience & Skills</h2>
-        <p className="ob-step__sub">Select all that apply. These appear on your public profile.</p>
+        <p className="ob-step__sub">
+          Options shown for <strong>{category.label}</strong>. Select all that apply; these appear on your public profile.
+        </p>
       </div>
-      <Field label="Care Experience" id="careExp" hint="Types of care you have provided.">
-        <ChipSelect options={CARE_EXPERIENCE} selected={data.careExp} onChange={v => set('careExp', v)} />
-      </Field>
-      <Field label="Care Settings" id="settings" hint="Where you have worked.">
-        <ChipSelect options={CARE_SETTINGS} selected={data.settings} onChange={v => set('settings', v)} />
-      </Field>
-      <Field label="Care Types" id="careTypes" hint="Specific tasks and support types.">
-        <ChipSelect options={CARE_TYPES} selected={data.careTypes} onChange={v => set('careTypes', v)} />
-      </Field>
-      <Field label="Professional Skills" id="skills" hint="Skills and certifications.">
-        <ChipSelect options={SKILLS} selected={data.skills} onChange={v => set('skills', v)} />
-      </Field>
-      <div className="ob-note"><p>We do not use star ratings or skill scores.</p></div>
+      {CATEGORY_FIELDS.map(({ field, key, label, hint }) => (
+        <Field key={field} label={label} id={field} hint={hint}>
+          <ChipSelect
+            options={optionsFor(role, key, data[S3_KEY[field]])}
+            selected={data[S3_KEY[field]]}
+            onChange={v => set(S3_KEY[field], v)}
+          />
+        </Field>
+      ))}
+      <div className="ob-note"><p>Certifications are added in the next step, with optional documents. We do not use star ratings or skill scores.</p></div>
     </div>
   )
 }
 
-function Step4({ data, set, onUploadBusy }) {
+function Step4({ data, set, onUploadBusy, role }) {
+  const certSuggestions = getCategory(role).certifications
   function addCredential() { set('credentials', [...data.credentials, { name: '', org: '', date: '', expiry: '', doc: null }]) }
   function updateCred(i, key, val) { const c = [...data.credentials]; c[i] = { ...c[i], [key]: val }; set('credentials', c) }
   function addEmployment() { set('employment', [...data.employment, { org: '', role: '', start: '', end: '', current: false, setting: '', responsibilities: '' }]) }
@@ -231,10 +244,18 @@ function Step4({ data, set, onUploadBusy }) {
         <p className="ob-step__sub">Build a verified professional record over time.</p>
       </div>
       <div className="ob-section-label">Training & Credentials</div>
+      <p className="ob-hint" style={{ marginBottom: 12 }}>
+        Optional. Add only the credentials you hold. Common for {getCategory(role).label}: {certSuggestions.join(', ')}.
+      </p>
+      <datalist id="ob-cert-suggestions">
+        {certSuggestions.map(s => <option key={s} value={s} />)}
+      </datalist>
       {data.credentials.map((c, i) => (
         <div key={i} className="ob-card-entry">
           <div className="ob-card-entry__header">Credential {i + 1}</div>
-          <Field label="Credential Name" id={`cname-${i}`}><Input id={`cname-${i}`} placeholder="e.g. CNA Certification" value={c.name} onChange={v => updateCred(i, 'name', v)} /></Field>
+          <Field label="Credential Name" id={`cname-${i}`} hint={i === 0 ? 'Start typing or pick a suggestion for your role.' : undefined}>
+            <Input id={`cname-${i}`} list="ob-cert-suggestions" placeholder={`e.g. ${certSuggestions[0] || 'CPR / First Aid'}`} value={c.name} onChange={v => updateCred(i, 'name', v)} autoComplete="off" />
+          </Field>
           <Field label="Issuing Organization" id={`corg-${i}`}><Input id={`corg-${i}`} placeholder="e.g. State Board of Nursing" value={c.org} onChange={v => updateCred(i, 'org', v)} /></Field>
           <div className="ob-row-2">
             <Field label="Date Issued" id={`cdate-${i}`}><Input id={`cdate-${i}`} type="date" value={c.date} onChange={v => updateCred(i, 'date', v)} /></Field>
@@ -328,6 +349,25 @@ export default function CaregiverOnboarding() {
   const [uploadsBusy, setUploadsBusy] = useState({})
   const onUploadBusy = (i, busy) => setUploadsBusy(prev => ({ ...prev, [i]: busy }))
   const anyUploadBusy = Object.values(uploadsBusy).some(Boolean)
+
+  /* Changing category: drop Experience-step selections that don't apply to the new role
+     (after confirming), and clear license fields if the new role has no credential question. */
+  function handleRoleChange(newRole) {
+    const current = { careExperience: s3.careExp, careSettings: s3.settings, careTypes: s3.careTypes, skills: s3.skills }
+    const removed = Object.values(incompatibleSelections(newRole, current)).flat()
+    if (removed.length && !window.confirm(
+      `Switching to ${categoryLabel(newRole)} will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}\n\nContinue?`
+    )) return
+    if (removed.length) {
+      const kept = pruneSelections(newRole, current)
+      setS3({ careExp: kept.careExperience, settings: kept.careSettings, careTypes: kept.careTypes, skills: kept.skills })
+    }
+    setS2(prev => ({
+      ...prev,
+      role: newRole,
+      ...(getCategory(newRole).credential ? {} : { licenseNumber: '', licensingState: '', licenseExpiry: '' }),
+    }))
+  }
   const [s4, setS4] = useState({ credentials: [{ name: '', org: '', date: '', expiry: '', doc: null }], employment: [{ org: '', role: '', start: '', end: '', current: false, setting: '', responsibilities: '' }] })
   const [s5, setS5] = useState({ committed: false })
 
@@ -514,6 +554,7 @@ export default function CaregiverOnboarding() {
         bio:            s2.bio,
         carePhilosophy: s2.philosophy,
         photoUrl:       '',  // Will upload after registration
+        careExperience: s3.careExp,   // previously collected but never sent
         careTypes:      s3.careTypes,
         careSettings:   s3.settings,
         skills:         s3.skills,
@@ -676,9 +717,9 @@ export default function CaregiverOnboarding() {
       <form className="ob-form" onSubmit={handleSubmit} noValidate>
         <div className="ob-form__body">
           {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} emailStatus={emailStatus} />}
-          {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
-          {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
-          {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={onUploadBusy} />}
+          {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} onRoleChange={handleRoleChange} />}
+          {step === 3 && <Step3 data={s3} set={setter(setS3)} role={s2.role} />}
+          {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={onUploadBusy} role={s2.role} />}
           {step === 5 && <Step5 data={s5} set={setter(setS5)} />}
         </div>
 

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { caregiverApi, uploadApi, auth } from '../../lib/api'
 import { TRAVEL_DISTANCES, KENTUCKY_COUNTIES } from '../../constants/locations'
-import { PROFESSIONAL_ROLES, EMPLOYMENT_STATUS_OPTIONS, US_STATES, requiresLicense } from '../../constants/professionalCategories'
+import { EMPLOYMENT_STATUS_OPTIONS, US_STATES } from '../../constants/professionalCategories'
+import { CATEGORIES, canonicalRole, getCategory, groupedCategories, categoryLabel, CATEGORY_FIELDS, optionsFor, incompatibleSelections, pruneSelections } from '../../constants/categories'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
@@ -33,6 +34,7 @@ export default function CaregiverProfileEdit() {
     careTypes: [],
     careSettings: [],
     skills: [],
+    careExperience: [],
     standards: [],
     travelDistance: 'up-to-20',
     workAreas: [],
@@ -48,7 +50,8 @@ export default function CaregiverProfileEdit() {
     const loadProfile = async () => {
       try {
         const data = await caregiverApi.getMe()
-        setProfile(data)
+        // Older role names (e.g. 'Certified Nursing Assistant (CNA)') map to today's category value.
+        setProfile({ ...data, role: canonicalRole(data.role) })
         setPhotoPreview(data.photoUrl || '')
         setLoading(false)
       } catch (err) {
@@ -159,6 +162,7 @@ export default function CaregiverProfileEdit() {
         bio: profile.bio,
         carePhilosophy: profile.carePhilosophy,
         photoUrl,
+        careExperience: profile.careExperience || [],
         careTypes: profile.careTypes,
         careSettings: profile.careSettings,
         skills: profile.skills,
@@ -196,15 +200,19 @@ export default function CaregiverProfileEdit() {
     )
   }
 
-  const careTypeOptions = [
-    'Elder Care', 'Dementia/Alzheimer\'s', 'Post-Surgery', 'Chronic Illness',
-    'Palliative', 'End-of-Life', 'Respite Care', 'Live-In', 'Companionship'
-  ]
-
-  const settingOptions = [
-    'Private Home', 'Assisted Living', 'Memory Care', 'Nursing Home',
-    'Hospital', 'Hospice', 'Adult Day Center'
-  ]
+  /* Changing category: remove experience/settings/services/skills that don't apply (after confirming). */
+  function handleRoleChange(newRole) {
+    const removed = Object.values(incompatibleSelections(newRole, profile)).flat()
+    if (removed.length && !window.confirm(
+      `Switching to ${categoryLabel(newRole)} will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}\n\nContinue?`
+    )) return
+    setProfile(prev => ({
+      ...prev,
+      role: newRole,
+      ...(removed.length ? pruneSelections(newRole, prev) : {}),
+      ...(getCategory(newRole).credential ? {} : { licenseNumber: '', licensingState: '', licenseExpiry: '' }),
+    }))
+  }
 
   const standardOptions = [
     'Respect Dignity & Autonomy',
@@ -281,14 +289,19 @@ export default function CaregiverProfileEdit() {
             <select
               className="cp-input"
               value={profile.role}
-              onChange={e => setProfile({ ...profile, role: e.target.value })}
+              onChange={e => handleRoleChange(e.target.value)}
               required
             >
               <option value="">Select...</option>
-              {PROFESSIONAL_ROLES.map(role => (
-                <option key={role} value={role}>{role}</option>
+              {groupedCategories().map(g => (
+                <optgroup key={g.group} label={g.group}>
+                  {g.items.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                </optgroup>
               ))}
+              {/* Keep an older stored value selectable */}
+              {profile.role && !CATEGORIES.some(c => c.value === profile.role) && <option value={profile.role}>{profile.role}</option>}
             </select>
+            {profile.role && <p className="cp-hint">{getCategory(profile.role).summary}</p>}
           </div>
 
           {/* Employment Status */}
@@ -307,18 +320,18 @@ export default function CaregiverProfileEdit() {
           </div>
 
           {/* Conditional License Fields - Show only for licensed professionals */}
-          {requiresLicense(profile.role) && (
+          {profile.role && getCategory(profile.role).credential && (
             <>
               <div className="cp-field">
-                <label className="cp-label">License/Certification Number</label>
+                <label className="cp-label">{getCategory(profile.role).credential.label}: {getCategory(profile.role).credential.numberLabel}</label>
                 <input
                   type="text"
                   className="cp-input"
-                  value={profile.licenseNumber}
+                  value={profile.licenseNumber || ''}
                   onChange={e => setProfile({ ...profile, licenseNumber: e.target.value })}
-                  placeholder="Enter license number"
+                  placeholder={getCategory(profile.role).credential.numberLabel}
                 />
-                <p className="cp-hint">Optional. Self-reported until verified.</p>
+                <p className="cp-hint">{getCategory(profile.role).credential.hint}</p>
               </div>
               
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
@@ -398,51 +411,28 @@ export default function CaregiverProfileEdit() {
             />
           </div>
 
-          {/* Care Types */}
-          <div id="sec-caretypes" className="cp-field">
-            <label className="cp-label">Care Types You Provide</label>
-            <div className="cp-chips">
-              {careTypeOptions.map(type => (
-                <label key={type} className="cp-chip">
-                  <input
-                    type="checkbox"
-                    checked={profile.careTypes.includes(type)}
-                    onChange={e => {
-                      if (e.target.checked) {
-                        setProfile({ ...profile, careTypes: [...profile.careTypes, type] })
-                      } else {
-                        setProfile({ ...profile, careTypes: profile.careTypes.filter(t => t !== type) })
-                      }
-                    }}
-                  />
-                  {type}
-                </label>
-              ))}
+          {/* Experience, settings, services and skills: options depend on the selected category */}
+          {CATEGORY_FIELDS.map(({ field, key, label, hint }) => (
+            <div key={field} id={field === 'careTypes' ? 'sec-caretypes' : undefined} className="cp-field">
+              <label className="cp-label">{label}</label>
+              <p className="cp-hint" style={{ marginTop: 0 }}>{hint}</p>
+              <div className="cp-chips">
+                {optionsFor(profile.role, key, profile[field]).map(opt => (
+                  <label key={opt} className="cp-chip">
+                    <input
+                      type="checkbox"
+                      checked={(profile[field] || []).includes(opt)}
+                      onChange={e => setProfile(prev => ({
+                        ...prev,
+                        [field]: e.target.checked ? [...(prev[field] || []), opt] : (prev[field] || []).filter(v => v !== opt),
+                      }))}
+                    />
+                    {opt}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Settings */}
-          <div className="cp-field">
-            <label className="cp-label">Care Settings</label>
-            <div className="cp-chips">
-              {settingOptions.map(setting => (
-                <label key={setting} className="cp-chip">
-                  <input
-                    type="checkbox"
-                    checked={profile.careSettings.includes(setting)}
-                    onChange={e => {
-                      if (e.target.checked) {
-                        setProfile({ ...profile, careSettings: [...profile.careSettings, setting] })
-                      } else {
-                        setProfile({ ...profile, careSettings: profile.careSettings.filter(s => s !== setting) })
-                      }
-                    }}
-                  />
-                  {setting}
-                </label>
-              ))}
-            </div>
-          </div>
+          ))}
 
           {/* Standards Commitment */}
           <div className="cp-field">
