@@ -8,6 +8,8 @@ import { authApi, caregiverApi, uploadApi, auth } from '../../lib/api'
 import { PROFESSIONAL_ROLES, EMPLOYMENT_STATUS_OPTIONS, US_STATES, requiresLicense } from '../../constants/professionalCategories'
 import './CaregiverOnboarding.css'
 import { FiLock, FiEye, FiEyeOff, FiCamera } from 'react-icons/fi'
+import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
+import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 
 const STEPS = ['Account', 'About You', 'Experience', 'Training', 'Commitment']
 
@@ -60,7 +62,7 @@ function Textarea({ id, placeholder, value, onChange, rows = 4 }) {
 
 /* ── Steps ────────────────────────────────────────────── */
 
-function Step1({ data, set, error, validationErrors }) {
+function Step1({ data, set, error, validationErrors, emailStatus }) {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const passwordTooShort = data.password && data.password.length < 8
@@ -79,6 +81,7 @@ function Step1({ data, set, error, validationErrors }) {
       {error && <p className="ob-error ob-error--banner" role="alert">{error}</p>}
       <Field label="Email Address" id="email" required error={validationErrors.email}>
         <Input id="email" type="email" placeholder="you@example.com" value={data.email} onChange={v => set('email', v)} />
+        {!validationErrors.email && <EmailStatusNote status={emailStatus} loginPath="/caregiver/login" />}
       </Field>
       <Field label="Password" id="password" required hint="At least 8 characters." error={validationErrors.password || (passwordTooShort ? 'Password must be at least 8 characters' : '')}>
         <div style={{ position: 'relative' }}>
@@ -215,8 +218,7 @@ function Step3({ data, set }) {
   )
 }
 
-function Step4({ data, set }) {
-  const docRef = useRef()
+function Step4({ data, set, onUploadBusy }) {
   function addCredential() { set('credentials', [...data.credentials, { name: '', org: '', date: '', expiry: '', doc: null }]) }
   function updateCred(i, key, val) { const c = [...data.credentials]; c[i] = { ...c[i], [key]: val }; set('credentials', c) }
   function addEmployment() { set('employment', [...data.employment, { org: '', role: '', start: '', end: '', current: false, setting: '', responsibilities: '' }]) }
@@ -238,11 +240,10 @@ function Step4({ data, set }) {
             <Field label="Date Issued" id={`cdate-${i}`}><Input id={`cdate-${i}`} type="date" value={c.date} onChange={v => updateCred(i, 'date', v)} /></Field>
             <Field label="Expiration" id={`cexp-${i}`}><Input id={`cexp-${i}`} type="date" value={c.expiry} onChange={v => updateCred(i, 'expiry', v)} /></Field>
           </div>
-          <div className="ob-upload-row">
-            <button type="button" className="btn btn-blue-outline btn-sm" onClick={() => docRef.current?.click()}>Upload Document</button>
-            {c.doc && <span className="ob-upload-name">{c.doc.name}</span>}
-            <input ref={docRef} type="file" accept=".pdf,.jpg,.png" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) updateCred(i, 'doc', e.target.files[0]) }} />
-          </div>
+          <Field label="Supporting Document" id={`cdoc-${i}`} hint="Optional. Kept private: reviewed by our team, and shared with an agency only if you approve.">
+            {/* Each credential has its own upload; the file is stored the moment it is chosen. */}
+            <SecureDocUpload value={c.doc} onChange={v => updateCred(i, 'doc', v)} onBusyChange={b => onUploadBusy?.(i, b)} />
+          </Field>
         </div>
       ))}
       <button type="button" className="ob-add-btn" onClick={addCredential}>+ Add Credential</button>
@@ -322,6 +323,11 @@ export default function CaregiverOnboarding() {
     years: '', serviceArea: '', bio: '', philosophy: '' 
   })
   const [s3, setS3] = useState({ careExp: [], settings: [], careTypes: [], skills: [] })
+  // Live email check (step 1) and in-progress document uploads (step 4)
+  const emailStatus = useEmailAvailability(s1.email)
+  const [uploadsBusy, setUploadsBusy] = useState({})
+  const onUploadBusy = (i, busy) => setUploadsBusy(prev => ({ ...prev, [i]: busy }))
+  const anyUploadBusy = Object.values(uploadsBusy).some(Boolean)
   const [s4, setS4] = useState({ credentials: [{ name: '', org: '', date: '', expiry: '', doc: null }], employment: [{ org: '', role: '', start: '', end: '', current: false, setting: '', responsibilities: '' }] })
   const [s5, setS5] = useState({ committed: false })
 
@@ -340,6 +346,8 @@ export default function CaregiverOnboarding() {
         errors.email = 'Email is required'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s1.email)) {
         errors.email = 'Please enter a valid email address'
+      } else if (emailStatus === 'taken') {
+        errors.email = 'This email is already registered. Sign in instead or use a different email.'
       }
 
       if (!s1.password) {
@@ -402,10 +410,12 @@ export default function CaregiverOnboarding() {
     if (step === 1) {
       return s1.email && s1.password && s1.confirm && s1.phone && s1.country && s1.terms && s1.profileConsent
         && s1.password.length >= 8 && s1.password === s1.confirm
+        && emailStatus !== 'taken' && emailStatus !== 'checking'
     }
     if (step === 2) {
       return s2.fullName && s2.role && s2.years && s2.serviceArea
     }
+    if (step === 4) return !anyUploadBusy
     if (step === 5) return s5.committed
     return true
   }
@@ -472,46 +482,6 @@ export default function CaregiverOnboarding() {
     async function handleVerifyOTP(otp) {
     console.log('[CaregiverOnboarding] Starting OTP verification and registration')
     
-    // Helper function to upload credential documents
-    async function uploadCredentialDocuments(credentials) {
-      console.log('[CaregiverOnboarding] Uploading', credentials.length, 'credential documents...')
-      const processed = []
-      
-      for (const cred of credentials) {
-        try {
-          let documentUrl = ''
-          
-          // Only upload if there's a File object
-          if (cred.doc && cred.doc instanceof File) {
-            console.log('[CaregiverOnboarding] Uploading document for:', cred.name)
-            const { url } = await uploadApi.document(cred.doc)
-            documentUrl = url
-            console.log('[CaregiverOnboarding] ✓ Document uploaded:', cred.name)
-          }
-          
-          // Store credential with URL, not File object
-          processed.push({
-            name: cred.name,
-            org: cred.org,
-            issuedDate: cred.date,
-            expiryDate: cred.expiry,
-            documentUrl  // String URL, not File
-          })
-        } catch (err) {
-          console.error('[CaregiverOnboarding] ✗ Document upload failed for', cred.name, ':', err.message)
-          // Store without document URL on failure
-          processed.push({
-            name: cred.name,
-            org: cred.org,
-            issuedDate: cred.date,
-            expiryDate: cred.expiry,
-            documentUrl: ''
-          })
-        }
-      }
-      
-      return processed
-    }
     
     try {
       // Step 1: Verify OTP and get verified token
@@ -586,24 +556,46 @@ export default function CaregiverOnboarding() {
         }
       }
       
-      // Step 5: Upload credential documents NOW that we have auth tokens (NEW)
-      const filteredCredentials = s4.credentials.filter(c => c.name && c.org)
-      const processedCredentials = filteredCredentials.length > 0 
-        ? await uploadCredentialDocuments(filteredCredentials)
-        : []
-      
-      // Step 6: Store processed data in sessionStorage (URLs not Files)
-      if (processedCredentials.length > 0 || s4.employment.length > 0) {
-        console.log('[CaregiverOnboarding] Storing processed credentials and employment...')
-        
-        const pendingData = {
-          credentials: processedCredentials,  // Already have document URLs
-          employment: s4.employment.filter(e => e.org && e.role && e.start),
-          timestamp: Date.now()
+      // Step 5: Save credentials and employment to the account right away.
+      // Documents were already uploaded (privately) when chosen; we attach them by key + claim token.
+      // (Previously these were parked in sessionStorage and only saved if the profile page was opened.)
+      const notSaved = []
+      for (const c of s4.credentials.filter(c => c.name && c.org)) {
+        try {
+          await caregiverApi.addCredential({
+            name: c.name,
+            org: c.org,
+            issuedDate: c.date || undefined,
+            expiryDate: c.expiry || undefined,
+            ...(c.doc?.key ? { documentKey: c.doc.key, documentToken: c.doc.token, documentName: c.doc.filename } : {}),
+          })
+        } catch (saveErr) {
+          console.error('[CaregiverOnboarding] Credential not saved:', c.name, saveErr.message)
+          notSaved.push(`credential "${c.name}"`)
         }
-        
-        sessionStorage.setItem('cip_pending_profile_data', JSON.stringify(pendingData))
-        console.log('[CaregiverOnboarding] Stored', pendingData.credentials.length, 'credentials and', pendingData.employment.length, 'employment records')
+      }
+      for (const emp of s4.employment.filter(e => e.org && e.role && e.start)) {
+        try {
+          await caregiverApi.addEmployment({
+            orgName: emp.org,
+            role: emp.role,
+            startDate: emp.start,
+            endDate: emp.current ? undefined : (emp.end || undefined),
+            setting: emp.setting || undefined,
+            responsibilities: emp.responsibilities || undefined,
+          })
+        } catch (saveErr) {
+          console.error('[CaregiverOnboarding] Employment not saved:', emp.org, saveErr.message)
+          notSaved.push(`position at ${emp.org}`)
+        }
+      }
+      sessionStorage.removeItem('cip_pending_profile_data') // never re-add from an old session
+      if (notSaved.length) {
+        // The account exists; tell the user exactly what to re-add from the dashboard.
+        alert(`Your account was created, but we could not save: ${notSaved.join(', ')}.\n\nPlease add ${notSaved.length === 1 ? 'it' : 'them'} again from your dashboard (Credentials & Training / Employment History).`)
+      }
+      if (notSaved.length || s4.credentials.length || s4.employment.length) {
+        try { updatedProfile = await caregiverApi.getMe() } catch { /* keep earlier profile */ }
       }
 
       // Step 7: Navigate to profile page with updated profile data (FIXED)
@@ -683,10 +675,10 @@ export default function CaregiverOnboarding() {
 
       <form className="ob-form" onSubmit={handleSubmit} noValidate>
         <div className="ob-form__body">
-          {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} />}
+          {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} emailStatus={emailStatus} />}
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
-          {step === 4 && <Step4 data={s4} set={setter(setS4)} />}
+          {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={onUploadBusy} />}
           {step === 5 && <Step5 data={s5} set={setter(setS5)} />}
         </div>
 

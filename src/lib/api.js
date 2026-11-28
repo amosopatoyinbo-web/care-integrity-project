@@ -150,6 +150,8 @@ const api = {
 /* -- Auth endpoints ---------------------------------------- */
 
 export const authApi = {
+  /** Live sign-up check. Resolves { valid, available }. */
+  checkEmail: (email) => api.post('/auth/check-email', { email }),
   register: async (data) => {
     console.log('[authApi] register called')
     return api.post('/auth/register', data)
@@ -207,6 +209,7 @@ export const caregiverApi = {
 
   // Credentials
   getCredentials:       ()          => api.get('/caregivers/me/credentials'),
+  credentialDocument:   (id)        => api.get(`/caregivers/me/credentials/${id}/document`), // { url } short-lived
   addCredential:        (data)      => api.postRegistration('/caregivers/me/credentials', data),
   updateCredential:     (id, data)  => api.put(`/caregivers/me/credentials/${id}`, data),
   deleteCredential:     (id)        => api.delete(`/caregivers/me/credentials/${id}`),
@@ -308,7 +311,38 @@ function isValidImageUrl(url) {
   return url
 }
 
+/**
+ * Private document upload with progress (credentials, employment evidence). Works before an
+ * account exists. Resolves { key, token, filename, size, contentType, previewUrl }.
+ * onProgress receives 0–100. Pass the key + token when creating the record it belongs to.
+ */
+function uploadSecureDocument(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${BASE}/uploads/secure-document`)
+    const token = auth.getAccess()
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.timeout = 120000
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)) }
+    xhr.onload = () => {
+      let body = {}
+      try { body = JSON.parse(xhr.responseText || '{}') } catch { /* non-JSON error page */ }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(body)
+      const err = new Error(body.error || `Upload failed (${xhr.status}).`)
+      err.status = xhr.status
+      reject(err)
+    }
+    const fail = msg => () => { const err = new Error(msg); err.status = 0; reject(err) }
+    xhr.onerror = fail('Upload failed. Please check your connection and try again.')
+    xhr.ontimeout = fail('Upload timed out. Please try again.')
+    const form = new FormData()
+    form.append('file', file)
+    xhr.send(form)
+  })
+}
+
 export const uploadApi = {
+  secureDocument: uploadSecureDocument,
   avatar: async (file) => {
     const f = new FormData()
     f.append('file', file)

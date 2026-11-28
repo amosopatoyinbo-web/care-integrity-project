@@ -13,7 +13,7 @@ import CaregiverJourneyPanel from '../../components/hiring/CaregiverJourneyPanel
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
 import { caregiverChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
-import { CredentialModal, EmploymentModal, ConfirmDelete } from '../../components/profileRecords/RecordModals'
+import { CredentialModal, EmploymentModal, ConfirmDelete, openCredentialDocument } from '../../components/profileRecords/RecordModals'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -768,24 +768,19 @@ export default function CaregiverDashboard() {
                       {c.org}{c.issuedDate ? ` · Issued ${c.issuedDate}` : ''}
                       {c.expiryDate ? ` · Expires ${c.expiryDate}` : ''}
                     </div>
-                    {c.documentUrl && (
-                      <a 
-                        href={c.documentUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
+                    {(c.documentPath || c.documentUrl) && (
+                      <button
+                        type="button"
                         className="cgd-doc-link"
-                        style={{ 
-                          display: 'inline-flex', 
-                          alignItems: 'center', 
-                          gap: '4px',
-                          marginTop: '8px',
-                          fontSize: '0.85rem',
-                          color: 'var(--trust-blue)',
-                          textDecoration: 'none'
+                        onClick={() => openCredentialDocument(c._id)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '8px', padding: 0,
+                          background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                          fontSize: '0.85rem', color: 'var(--trust-blue)', textDecoration: 'none',
                         }}
                       >
-                        📄 View Document
-                      </a>
+                        📄 View Document{c.documentName ? ` (${c.documentName})` : ''}
+                      </button>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>

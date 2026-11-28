@@ -7,6 +7,8 @@ import { authApi, agencyApi, uploadApi, auth } from '../../lib/api'
 import OTPVerification from '../../components/OTPVerification'
 import './AgencyOnboarding.css'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
+import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
+import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 
 const STEPS = ['Account', 'Organization', 'Services', 'Verification']
 
@@ -43,7 +45,7 @@ function Textarea({ id, placeholder, value, onChange, rows = 4 }) {
 
 /* ── Steps ────────────────────────────────────────────── */
 
-function Step1({ data, set, error, validationErrors }) {
+function Step1({ data, set, error, validationErrors, emailStatus }) {
   const [showPassword, setShowPassword] = useState(false)
   const passwordTooShort = data.password && data.password.length < 8
   
@@ -54,7 +56,10 @@ function Step1({ data, set, error, validationErrors }) {
         <p className="ob-step__sub">Set up your organization's account on the Care Integrity Project.</p>
       </div>
       {error && <p className="ob-error ob-error--banner" role="alert">{error}</p>}
-      <Field label="Work Email" id="email" required error={validationErrors.email}><Input id="email" type="email" placeholder="admin@yourorganization.com" value={data.email} onChange={v => set('email', v)} /></Field>
+      <Field label="Work Email" id="email" required error={validationErrors.email}>
+        <Input id="email" type="email" placeholder="admin@yourorganization.com" value={data.email} onChange={v => set('email', v)} />
+        {!validationErrors.email && <EmailStatusNote status={emailStatus} loginPath="/agency/login" />}
+      </Field>
       <Field label="Password" id="password" required hint="At least 8 characters." error={validationErrors.password || (passwordTooShort ? 'Password must be at least 8 characters' : '')}>
         <div style={{ position: 'relative' }}>
           <Input id="password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={data.password} onChange={v => set('password', v)} style={{ paddingRight: '45px' }} />
@@ -142,8 +147,7 @@ function Step3({ data, set }) {
   )
 }
 
-function Step4({ data, set }) {
-  const docRef = useRef()
+function Step4({ data, set, onUploadBusy }) {
   return (
     <div className="ob-step">
       <div className="ob-step__header">
@@ -159,10 +163,9 @@ function Step4({ data, set }) {
       <Field label="Authorized Representative" id="rep" required hint="Person legally authorized to act on behalf of the organization."><Input id="rep" placeholder="Full name" value={data.rep} onChange={v => set('rep', v)} /></Field>
       <Field label="Business Email" id="bizEmail" required><Input id="bizEmail" type="email" placeholder="official@organization.com" value={data.bizEmail} onChange={v => set('bizEmail', v)} /></Field>
       <div className="ob-section-label" style={{ marginTop: 24 }}>Supporting Documents (Optional)</div>
-      <div className="ob-upload-row" style={{ marginBottom: 8 }}>
-        <button type="button" className="btn btn-blue-outline btn-sm" onClick={() => docRef.current.click()}>Upload Document</button>
-        {data.doc && <span className="ob-upload-name">{data.doc.name}</span>}
-        <input ref={docRef} type="file" accept=".pdf,.jpg,.png" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) set('doc', e.target.files[0]) }} />
+      <div style={{ marginBottom: 8 }}>
+        {/* Stored privately the moment it is chosen; only our verification team can open it. */}
+        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label="Upload verification document" />
       </div>
       <p className="ob-hint">Business license, certificate of incorporation, or other verification document.</p>
       <div className="ag-pending-notice">
@@ -191,6 +194,8 @@ export default function AgencyOnboarding() {
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
   const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
+  const emailStatus = useEmailAvailability(s1.email)
+  const [docBusy, setDocBusy] = useState(false)
 
   const navigate = useNavigate()
 
@@ -205,6 +210,8 @@ export default function AgencyOnboarding() {
         errors.email = 'Email is required'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s1.email)) {
         errors.email = 'Please enter a valid email address'
+      } else if (emailStatus === 'taken') {
+        errors.email = 'This email is already registered. Sign in instead or use a different email.'
       }
 
       if (!s1.password) {
@@ -275,12 +282,14 @@ export default function AgencyOnboarding() {
     if (step === 1) {
       return s1.email && s1.password && s1.contact && s1.title && s1.phone && s1.terms && s1.employerConsent
         && s1.password.length >= 8
+        && emailStatus !== 'taken' && emailStatus !== 'checking'
     }
     if (step === 2) {
       return s2.orgName && s2.orgType && s2.location
     }
     if (step === 4) {
       return s4.legalName && s4.address && s4.rep && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
+        && !docBusy
     }
     return true
   }
@@ -434,19 +443,13 @@ export default function AgencyOnboarding() {
         }
       }
       
-      if (s4.doc) {
+      // Verification document was already uploaded privately when chosen; attach it to the account.
+      if (s4.doc?.key) {
         try {
-          console.log('[AgencyOnboarding] Uploading verification document with authentication...')
-          const docUploadResponse = await uploadApi.document(s4.doc)
-          verificationDocUrl = docUploadResponse.path
-          console.log('[AgencyOnboarding] Document uploaded:', verificationDocUrl)
-          
-          // Update profile with document URL
-          await agencyApi.updateMe({ verificationDocUrl })
-          console.log('[AgencyOnboarding] Profile updated with verification document')
+          await agencyApi.updateMe({ verificationDocKey: s4.doc.key, verificationDocToken: s4.doc.token })
         } catch (docErr) {
-          console.warn('[AgencyOnboarding] Document upload failed:', docErr.message)
-          console.warn('[AgencyOnboarding] Continuing anyway - user can upload document later')
+          console.warn('[AgencyOnboarding] Verification document not attached:', docErr.message)
+          alert('Your account was created, but your verification document could not be attached. Our team will contact you, or you can send it again later.')
         }
       }
 
@@ -512,10 +515,10 @@ export default function AgencyOnboarding() {
 
       <form className="ob-form" onSubmit={handleSubmit} noValidate>
         <div className="ob-form__body">
-          {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} />}
+          {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} emailStatus={emailStatus} />}
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
-          {step === 4 && <Step4 data={s4} set={setter(setS4)} />}
+          {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} />}
         </div>
         {apiError && step === 4 && (
           <p className="ob-error ob-error--banner" role="alert" style={{ padding: '0 0 12px' }}>{apiError}</p>

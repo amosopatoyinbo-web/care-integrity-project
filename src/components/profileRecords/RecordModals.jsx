@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiX, FiUploadCloud, FiFileText, FiTrash2 } from 'react-icons/fi'
-import { caregiverApi, uploadApi } from '../../lib/api'
+import { FiX } from 'react-icons/fi'
+import { caregiverApi } from '../../lib/api'
+import SecureDocUpload from '../onboarding/SecureDocUpload'
 import './RecordModals.css'
+
+/* Opens the caregiver's own credential document through a short-lived link.
+   The tab is opened first (synchronously) so pop-up blockers allow it. */
+export async function openCredentialDocument(credentialId) {
+  const tab = window.open('', '_blank')
+  try {
+    const { url } = await caregiverApi.credentialDocument(credentialId)
+    if (tab) { tab.opener = null; tab.location.href = url } else window.location.href = url
+  } catch (err) {
+    tab?.close()
+    alert(err.message || 'Could not open the document. Please try again.')
+  }
+}
 
 /* Shared modal shell: Escape and backdrop close it, focus moves inside on open, bottom sheet on mobile. */
 function Modal({ title, subtitle, onClose, children, busy }) {
@@ -41,8 +55,6 @@ function Field({ label, required, hint, children }) {
   )
 }
 
-const DOC_ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif'
-const MAX_MB = 10
 
 /* ── Credential: name, issuer, dates, optional document ── */
 export function CredentialModal({ credential, onClose, onSaved }) {
@@ -53,35 +65,15 @@ export function CredentialModal({ credential, onClose, onSaved }) {
     issuedDate: credential?.issuedDate || '',
     expiryDate: credential?.expiryDate || '',
   })
-  const [docUrl, setDocUrl] = useState(credential?.documentUrl || '')
-  const [docName, setDocName] = useState(credential?.documentUrl ? 'Current document' : '')
+  // newDoc: { key, token, filename, previewUrl } for a fresh private upload; '' = remove existing; null = unchanged
+  const [newDoc, setNewDoc] = useState(null)
+  const hadDoc = !!(credential?.documentPath || credential?.documentUrl)
+  const existingName = hadDoc && newDoc === null ? (credential?.documentName || 'Current document') : ''
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
   const busy = uploading || saving
-
-  async function handleFile(e) {
-    const input = e.target
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file) return
-    if (file.size > MAX_MB * 1024 * 1024) { setError(`File is too large. Maximum size is ${MAX_MB}MB.`); return }
-    setError('')
-    setUploading(true)
-    try {
-      const res = await uploadApi.document(file)
-      if (!res?.url) throw new Error('Upload did not return a link.')
-      setDocUrl(res.url)
-      setDocName(res.filename || file.name)
-    } catch (err) {
-      setError(err.status === 413 ? `File is too large. Maximum size is ${MAX_MB}MB.`
-        : err.status === 400 ? 'Unsupported file. Upload a PDF, JPG, PNG or WEBP.'
-        : err.message || 'Could not upload the document. Please try again.')
-    } finally {
-      setUploading(false)
-    }
-  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -95,8 +87,10 @@ export function CredentialModal({ credential, onClose, onSaved }) {
       org: form.org.trim(),
       issuedDate: form.issuedDate || undefined,
       expiryDate: form.expiryDate || undefined,
-      // Only send the document link when it changed (added, replaced or removed).
-      documentUrl: docUrl === (credential?.documentUrl || '') ? undefined : docUrl,
+      // Only send document changes: a new private upload, or '' to remove the existing one.
+      ...(newDoc && newDoc.key
+        ? { documentKey: newDoc.key, documentToken: newDoc.token, documentName: newDoc.filename }
+        : newDoc === '' && hadDoc ? { documentKey: '' } : {}),
     }
     try {
       const saved = editing
@@ -134,20 +128,14 @@ export function CredentialModal({ credential, onClose, onSaved }) {
 
         <div className="rec-field">
           <span className="rec-field__label">Supporting document</span>
-          {docUrl ? (
-            <div className="rec-doc">
-              <FiFileText className="rec-doc__icon" aria-hidden="true" />
-              <a href={docUrl} target="_blank" rel="noopener noreferrer" className="rec-doc__name">{docName || 'View document'}</a>
-              <button type="button" className="rec-doc__remove" onClick={() => { setDocUrl(''); setDocName('') }} disabled={busy} aria-label="Remove document"><FiTrash2 /></button>
-            </div>
-          ) : (
-            <label className={`rec-drop${uploading ? ' is-busy' : ''}`}>
-              <FiUploadCloud className="rec-drop__icon" aria-hidden="true" />
-              <span className="rec-drop__text">{uploading ? 'Uploading…' : 'Choose a file to upload'}</span>
-              <span className="rec-drop__hint">PDF, JPG, PNG or WEBP, up to {MAX_MB}MB. Optional.</span>
-              <input type="file" accept={DOC_ACCEPT} onChange={handleFile} disabled={busy} hidden />
-            </label>
-          )}
+          <SecureDocUpload
+            value={newDoc && newDoc.key ? newDoc : null}
+            onChange={v => setNewDoc(v === null ? (hadDoc ? '' : null) : v)}
+            onBusyChange={setUploading}
+            existingName={existingName}
+            onViewExisting={credential?._id ? () => openCredentialDocument(credential._id) : undefined}
+            hint="Optional. PDF, JPG or PNG, up to 10MB. Kept private."
+          />
         </div>
 
         {error && <p className="rec-error" role="alert">{error}</p>}
