@@ -644,7 +644,7 @@ export default function AgencyDashboard() {
           {tab === 'verifications' && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Employment Verification</div>
-              <p className="adb-panel__note">Verify caregivers who have listed your organization. Verified positions strengthen their professional profile.</p>
+              <p className="adb-panel__note">Caregivers who listed your organization as an employer. Confirm or dispute each position; our verification team reviews your answer with the caregiver's evidence and makes the final decision.</p>
               {pendingVerif.length > 0 ? pendingVerif.map((item, i) => (
                 <div key={i} className="adb-list-item">
                   <div className="adb-list-item__avatar">{item.caregiverName?.split(' ').map(n=>n[0]).join('') || 'CG'}</div>
@@ -654,11 +654,19 @@ export default function AgencyDashboard() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-green btn-sm" onClick={async () => {
-                      await verificationApi.action(item.caregiverId, item.employment._id, 'verify')
+                      if (!window.confirm(`Confirm that ${item.caregiverName} worked at your organization as ${item.employment?.role}?`)) return
+                      try {
+                        const res = await verificationApi.action(item.caregiverId, item.employment._id, 'verify')
+                        alert(res?.message || 'Thank you. Sent to our verification team.')
+                      } catch (err) { alert(err.message || 'Could not send your confirmation.') }
                       loadData()
-                    }}>Verify</button>
+                    }}>Confirm employment</button>
                     <button className="btn btn-sm" style={{ border: '1.5px solid #c0392b', color: '#c0392b', background: 'transparent' }} onClick={async () => {
-                      await verificationApi.action(item.caregiverId, item.employment._id, 'dispute')
+                      if (!window.confirm(`Report that ${item.caregiverName}'s listed position is not accurate?`)) return
+                      try {
+                        const res = await verificationApi.action(item.caregiverId, item.employment._id, 'dispute')
+                        alert(res?.message || 'Thank you. Sent to our verification team.')
+                      } catch (err) { alert(err.message || 'Could not send your response.') }
                       loadData()
                     }}>Dispute</button>
                   </div>

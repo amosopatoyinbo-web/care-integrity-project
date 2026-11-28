@@ -5,6 +5,7 @@ import trainingApi from '../../lib/trainingApi'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
 import './AgencyDashboard.css'
+import AdminTrustQueues from '../../components/admin/AdminTrustQueues'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -155,6 +156,9 @@ export default function AdminDashboard() {
       <div className="adb-container" style={{ padding: '40px', maxWidth: '1200px', margin: '0 auto' }}>
         
         {error && <div className="cgd-error" role="alert">{error}</div>}
+
+        {/* Employment verification, credential reviews and document access requests */}
+        <AdminTrustQueues />
 
         {/* Training Statistics */}
         {trainingStats && (

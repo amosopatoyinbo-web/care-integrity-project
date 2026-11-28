@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiX } from 'react-icons/fi'
-import { caregiverApi } from '../../lib/api'
+import { caregiverApi, agencyApi, employmentVerificationApi } from '../../lib/api'
 import SecureDocUpload from '../onboarding/SecureDocUpload'
 import './RecordModals.css'
 
@@ -149,6 +149,62 @@ export function CredentialModal({ credential, onClose, onSaved }) {
   )
 }
 
+/* Employer field: search agencies on the platform, or type any employer name.
+   Picking a platform agency links the position so that agency can confirm it. */
+function EmployerPicker({ value, employer, onChange }) {
+  const [results, setResults] = useState([])
+  const [open, setOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
+
+  useEffect(() => {
+    const q = (value || '').trim()
+    if (employer && employer.name === value) { setResults([]); return }
+    if (q.length < 2) { setResults([]); return }
+    let alive = true
+    setSearching(true)
+    const t = setTimeout(async () => {
+      try { const list = await agencyApi.searchDirectory(q); if (alive) setResults(list || []) }
+      catch { if (alive) setResults([]) }
+      finally { if (alive) setSearching(false) }
+    }, 300)
+    return () => { alive = false; clearTimeout(t) }
+  }, [value, employer])
+
+  return (
+    <div className="rec-field rec-employer">
+      <span className="rec-field__label">Employer<span className="rec-req" aria-hidden="true"> *</span></span>
+      <input
+        className="rec-input"
+        value={value}
+        onChange={e => { onChange(e.target.value, null); setOpen(true) }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder="Search agencies on the platform, or type the employer's name"
+        maxLength={150}
+        role="combobox"
+        aria-expanded={open && results.length > 0}
+        aria-autocomplete="list"
+        required
+      />
+      {open && results.length > 0 && (
+        <ul className="rec-employer__list" role="listbox">
+          {results.map(a => (
+            <li key={a._id} role="option" aria-selected={employer?._id === a._id}>
+              <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { onChange(a.name, a); setOpen(false) }}>
+                <strong>{a.name}</strong>
+                <span>{[a.location, a.verified ? 'Verified agency' : null].filter(Boolean).join(' · ')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {employer
+        ? <span className="rec-employer__note rec-employer__note--linked">✓ On the platform. {employer.name} can confirm this position for you.</span>
+        : <span className="rec-field__hint">{searching ? 'Searching…' : 'Not on the platform? Just type the name. Our team verifies it with the evidence and HR contact you provide.'}</span>}
+    </div>
+  )
+}
+
 const SETTINGS = ['Private Home', 'Assisted Living', 'Memory Care', 'Nursing Home', 'Hospital', 'Hospice', 'Adult Day Center', 'Other']
 
 /* ── Employment: organization, role, dates, setting, responsibilities ── */
@@ -163,6 +219,8 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
     responsibilities: position?.responsibilities || '',
   })
   const [current, setCurrent] = useState(editing ? !position?.endDate : false)
+  // Employer on the platform (picked from search) or null for a free-text employer
+  const [employer, setEmployer] = useState(position?.agencyId ? { _id: String(position.agencyId), name: position.orgName } : null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
@@ -183,6 +241,8 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
       endDate: current ? (editing ? '' : undefined) : (form.endDate || undefined),
       setting: form.setting || undefined,
       responsibilities: form.responsibilities.trim() || undefined,
+      // Link to the employer on the platform, or unlink when a free-text name is used
+      agencyId: employer ? employer._id : (editing && position?.agencyId ? '' : undefined),
     }
     try {
       const saved = editing
@@ -203,9 +263,11 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
       busy={saving}
     >
       <form className="rec-form" onSubmit={handleSubmit} noValidate>
-        <Field label="Organization" required>
-          <input className="rec-input" value={form.orgName} onChange={set('orgName')} placeholder="e.g. Ahava Home Care" maxLength={150} required />
-        </Field>
+        <EmployerPicker
+          value={form.orgName}
+          employer={employer}
+          onChange={(name, picked) => { setForm(f => ({ ...f, orgName: name })); setEmployer(picked) }}
+        />
         <Field label="Role / job title" required>
           <input className="rec-input" value={form.role} onChange={set('role')} placeholder="e.g. Certified Nursing Assistant" maxLength={150} required />
         </Field>
@@ -237,6 +299,106 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
         <div className="rec-actions">
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving}>Cancel</button>
           <button type="submit" className="btn btn-green" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add position'}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+/* ── Request employment verification (or add information to an open request) ── */
+export function VerificationRequestModal({ position, existing, onClose, onSaved }) {
+  const resubmit = !!existing
+  const onPlatform = !!position?.agencyId
+  const [hrEmail, setHrEmail] = useState(existing?.hr?.email || '')
+  const [hrName, setHrName] = useState(existing?.hr?.name || '')
+  const [note, setNote] = useState(existing?.note || '')
+  const [files, setFiles] = useState([null]) // SecureDocUpload values
+  const [busyMap, setBusyMap] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const uploading = Object.values(busyMap).some(Boolean)
+  const busy = saving || uploading
+  const evidence = files.filter(f => f?.key).map(f => ({ key: f.key, token: f.token, name: f.filename }))
+  const emailOk = !hrEmail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hrEmail.trim())
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!resubmit && evidence.length === 0) { setError('Upload at least one piece of evidence, such as an employment letter or pay stub.'); return }
+    if (!onPlatform && !hrEmail.trim() && !resubmit) { setError('Enter the HR or company contact email so we can confirm this position.'); return }
+    if (!emailOk) { setError('Enter a valid HR email address.'); return }
+    if (resubmit && evidence.length === 0 && !note.trim() && hrEmail.trim() === (existing?.hr?.email || '')) {
+      setError('Add a file, a note or a different HR contact before sending.'); return
+    }
+    setError('')
+    setSaving(true)
+    try {
+      const body = { hrEmail: hrEmail.trim() || undefined, hrName: hrName.trim() || undefined, note: note.trim() || undefined }
+      const saved = resubmit
+        ? await employmentVerificationApi.update(existing._id, { ...body, evidence })
+        : await employmentVerificationApi.request({ employmentId: position._id, ...body, evidence })
+      onSaved(saved)
+    } catch (err) {
+      setError(err.message || 'Could not send the request. Please try again.')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={resubmit ? 'Add information' : 'Request verification'}
+      subtitle={resubmit
+        ? 'Our team asked for a little more information before verifying this position.'
+        : 'Our verification team reviews your evidence and contacts the employer. Your documents stay private.'}
+      onClose={onClose}
+      busy={busy}
+    >
+      <form className="rec-form" onSubmit={handleSubmit} noValidate>
+        <div className="rec-summary">
+          <strong>{position.role}</strong> at <strong>{position.orgName}</strong>
+          <span>{position.startDate || '?'} – {position.endDate || 'Present'}</span>
+          {onPlatform && <span className="rec-employer__note--linked">✓ This employer is on the platform and will be asked to confirm.</span>}
+        </div>
+
+        {resubmit && existing?.adminMessage && (
+          <div className="rec-callout" role="note"><strong>What our team needs:</strong> {existing.adminMessage}</div>
+        )}
+
+        <div className="rec-field">
+          <span className="rec-field__label">Evidence{!resubmit && <span className="rec-req" aria-hidden="true"> *</span>}</span>
+          <span className="rec-field__hint">An employment or reference letter, experience certificate, pay stub or W-2 (you can black out amounts). PDF, JPG or PNG.</span>
+          {files.map((f, i) => (
+            <SecureDocUpload
+              key={i}
+              value={f}
+              onChange={v => setFiles(list => list.map((x, j) => (j === i ? v : x)))}
+              onBusyChange={b => setBusyMap(m => ({ ...m, [i]: b }))}
+              label={i === 0 ? 'Upload evidence' : 'Upload another file'}
+            />
+          ))}
+          {files.length < 5 && files[files.length - 1]?.key && (
+            <button type="button" className="rec-link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setFiles(list => [...list, null])}>+ Add another file</button>
+          )}
+          {resubmit && existing?.evidence?.length > 0 && (
+            <span className="rec-field__hint">Already provided: {existing.evidence.map(e => e.name).join(', ')}</span>
+          )}
+        </div>
+
+        <div className="rec-row">
+          <Field label={`HR / company contact email${onPlatform ? ' (optional)' : ''}`} required={!onPlatform && !resubmit} hint="We email them a secure link to confirm your employment.">
+            <input type="email" className="rec-input" value={hrEmail} onChange={e => setHrEmail(e.target.value)} placeholder="hr@company.com" maxLength={254} autoComplete="off" />
+          </Field>
+          <Field label="Contact name (optional)">
+            <input className="rec-input" value={hrName} onChange={e => setHrName(e.target.value)} placeholder="e.g. Jane Smith, HR Manager" maxLength={120} />
+          </Field>
+        </div>
+        <Field label="Note for the reviewer (optional)">
+          <textarea className="rec-input rec-textarea" value={note} onChange={e => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="Anything that helps us confirm this position" />
+        </Field>
+
+        {error && <p className="rec-error" role="alert">{error}</p>}
+        <div className="rec-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="submit" className="btn btn-green" disabled={busy}>{saving ? 'Sending…' : uploading ? 'Uploading…' : resubmit ? 'Send information' : 'Submit for verification'}</button>
         </div>
       </form>
     </Modal>

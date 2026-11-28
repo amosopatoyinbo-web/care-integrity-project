@@ -11,6 +11,8 @@ import { homePath } from '../../lib/navTrail'
 import './CaregiverProfile.css'
 import { fixMojibake } from '../../lib/fixText'
 import { categoryLabel } from '../../constants/categories'
+import { TrustBadge, DocumentAccessControl } from '../../components/profileRecords/TrustBadges'
+import { documentAccessApi } from '../../lib/api'
 
 /* ── Status badge map ─────────────────────────────────── */
 const STATUS_MAP = {
@@ -48,6 +50,11 @@ export default function CaregiverProfile() {
   const [previewMode, setPreview] = useState(false)
 
   const [profile, setProfile]       = useState(null)
+  // Agency view: this agency's document view requests for this caregiver
+  const [accessList, setAccessList] = useState([])
+  const refreshAccess = async () => { if (isAgency && profile?._id) setAccessList(await documentAccessApi.mine(profile._id).catch(() => [])) }
+  useEffect(() => { refreshAccess() }, [isAgency, profile?._id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const accessFor = credId => accessList.find(r => String(r.credentialId) === String(credId))
   const [recognition, setRecognition] = useState([])
   const [certificates, setCertificates] = useState([])
   const [loading, setLoading]       = useState(true)
@@ -461,8 +468,12 @@ export default function CaregiverProfile() {
                         {c.issuedDate && `Issued ${c.issuedDate}`}{c.expiryDate ? ` · Expires ${c.expiryDate}` : ''}
                       </div>
                     </div>
-                    <Badge status={c.status} />
+                    <TrustBadge status={c.status} compact />
                   </div>
+                  {/* Agencies see only that a document exists; viewing needs the caregiver's consent. */}
+                  {isAgency && c.hasDocument && (
+                    <DocumentAccessControl caregiverId={profile._id} credential={c} request={accessFor(c._id)} onChange={refreshAccess} />
+                  )}
                 </div>
               ))}
               {isCaregiver && !previewMode && <Link to="/caregiver/dashboard" className="cp-add-link">+ Add Credential</Link>}
@@ -507,6 +518,7 @@ export default function CaregiverProfile() {
           {profile.employment?.length > 0 && (
             <section className="cp-section">
               <h2 className="cp-section-title">Employment History</h2>
+              <p className="cp-verified-summary">{profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'} verified by The Care Integrity Project</p>
               {profile.employment.map(e => (
                 <div key={e._id} className="cp-entry-card">
                   <div className="cp-entry-card__top">
@@ -515,7 +527,7 @@ export default function CaregiverProfile() {
                       <div className="cp-entry-card__sub">{e.orgName}</div>
                       <div className="cp-entry-card__dates">{e.startDate} – {e.endDate || 'Present'}{e.setting ? ` · ${e.setting}` : ''}</div>
                     </div>
-                    <Badge status={e.status} />
+                    <TrustBadge status={e.status} compact />
                   </div>
                 </div>
               ))}

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
-import { caregiverApi, requestApi, recognitionApi, auth, authApi, verificationApi } from '../../lib/api'
+import { caregiverApi, requestApi, recognitionApi, auth, authApi, employmentVerificationApi, documentAccessApi } from '../../lib/api'
 import TrainingTab from '../../components/training/TrainingTab'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import { FiMenu, FiX, FiVideo, FiCalendar, FiEdit2 } from 'react-icons/fi'
@@ -13,7 +13,8 @@ import CaregiverJourneyPanel from '../../components/hiring/CaregiverJourneyPanel
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
 import { caregiverChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
-import { CredentialModal, EmploymentModal, ConfirmDelete, openCredentialDocument } from '../../components/profileRecords/RecordModals'
+import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
+import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -363,6 +364,46 @@ export default function CaregiverDashboard() {
   // { type: 'credential' | 'employment' | 'delete', item, kind? } — null when closed
   const [recordModal, setRecordModal] = useState(null)
   const [recordNotice, setRecordNotice] = useState('')
+  // Employment verification requests and agency document-view requests
+  const [verifications, setVerifications] = useState([])
+  const [docRequests, setDocRequests] = useState([])
+  const [docBusy, setDocBusy] = useState(null)
+  const loadTrust = useCallback(async () => {
+    const [v, d] = await Promise.all([
+      employmentVerificationApi.mine().catch(() => []),
+      documentAccessApi.incoming().catch(() => []),
+    ])
+    setVerifications(v || [])
+    setDocRequests(d || [])
+  }, [])
+  useEffect(() => { if (profile?._id) loadTrust() }, [profile?._id, loadTrust])
+  const latestVerification = empId => verifications.find(v => String(v.employmentId) === String(empId))
+
+  async function cancelVerification(req) {
+    if (!req || !window.confirm('Cancel this verification request? The position will stay on your profile as unverified.')) return
+    try {
+      await employmentVerificationApi.cancel(req._id)
+      setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
+      await loadTrust()
+      setRecordNotice('Verification request cancelled.')
+    } catch (err) { alert(err.message || 'Could not cancel the request.') }
+  }
+  function handleVerificationSent(saved) {
+    setVerifications(list => [saved, ...list.filter(v => v._id !== saved._id)])
+    setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(saved.employmentId) ? { ...x, status: 'pending_verification' } : x)) }))
+    setRecordModal(null)
+    setRecordNotice('Sent for verification. We will email you with the outcome.')
+  }
+  async function decideDocRequest(req, action) {
+    if (action === 'revoke' && !window.confirm(`Revoke ${req.agency?.name || 'this agency'}'s access to ${req.credentialName}?`)) return
+    setDocBusy(req._id)
+    try {
+      const updated = await documentAccessApi.decide(req._id, action)
+      setDocRequests(list => list.map(r => (r._id === updated._id ? updated : r)))
+      setRecordNotice({ approve: 'Access approved for 30 days.', deny: 'Request declined.', revoke: 'Access revoked.' }[action])
+    } catch (err) { alert(err.message || 'Could not update the request.') }
+    finally { setDocBusy(null) }
+  }
 
   // Lock page scroll while the mobile drawer is open
   useEffect(() => {
@@ -543,6 +584,14 @@ export default function CaregiverDashboard() {
           defaultRole={profile?.role}
           onClose={() => setRecordModal(null)}
           onSaved={(saved, editing) => handleRecordSaved('employment', saved, editing)}
+        />
+      )}
+      {recordModal?.type === 'verify' && (
+        <VerificationRequestModal
+          position={recordModal.item}
+          existing={recordModal.existing}
+          onClose={() => setRecordModal(null)}
+          onSaved={handleVerificationSent}
         />
       )}
       {recordModal?.type === 'delete' && (
@@ -758,8 +807,9 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Credentials & Training</h2>
-                <p className="cgd-section-sub">Upload documents to request verification.</p>
+                <p className="cgd-section-sub">Attach a document to each credential. Our team reviews it and adds a Verified badge. Agencies only see that a document exists, and can view it only if you approve.</p>
               </div>
+              <DocumentRequestsPanel requests={docRequests} onDecide={decideDocRequest} busyId={docBusy} />
               {profile?.credentials?.length > 0 ? profile.credentials.map(c => (
                 <div key={c._id} className="cgd-entry-card cgd-entry-card--actions">
                   <div className="cgd-entry-card__left">
@@ -782,11 +832,16 @@ export default function CaregiverDashboard() {
                         📄 View Document{c.documentName ? ` (${c.documentName})` : ''}
                       </button>
                     )}
+                    {c.status === 'pending_verification' && <div className="tb-status tb-status--pending"><span>Document submitted. Our team will review it.</span></div>}
+                    {c.status !== 'verified' && c.reviewNote && (
+                      <div className="tb-status tb-status--declined"><span><strong>Not verified:</strong> {c.reviewNote} Upload a clearer or updated document to try again.</span></div>
+                    )}
+                    {c.status !== 'verified' && !c.documentPath && !c.documentUrl && !c.reviewNote && (
+                      <div className="tb-status tb-status--pending"><span>Add a document to have this credential verified.</span></div>
+                    )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                    <span className={`cgd-badge ${c.status === 'verified' ? 'cgd-badge--accepted' : 'cgd-badge--pending'}`}>
-                      {c.status === 'verified' ? 'Verified' : 'Caregiver Reported'}
-                    </span>
+                    <TrustBadge status={c.status} />
                     {c.status !== 'verified' && (
                       <div className="rec-entry-actions">
                         <button type="button" className="rec-link-btn" onClick={() => setRecordModal({ type: 'credential', item: c })}>{c.documentUrl ? 'Edit' : 'Edit / add document'}</button>
@@ -811,24 +866,20 @@ export default function CaregiverDashboard() {
                 <div key={e._id} className="cgd-entry-card">
                   <div className="cgd-entry-card__left">
                     <div className="cgd-entry-card__title">{e.role} — {e.orgName}</div>
-                    <div className="cgd-entry-card__sub">{e.startDate} – {e.endDate || 'Present'}{e.setting ? ` · ${e.setting}` : ''}</div>
+                    <div className="cgd-entry-card__sub">{e.startDate} – {e.endDate || 'Present'}{e.setting ? ` · ${e.setting}` : ''}{e.agencyId ? ' · On the platform' : ''}</div>
+                    <EmploymentRequestStatus
+                      request={latestVerification(e._id)}
+                      onAddInfo={() => setRecordModal({ type: 'verify', item: e, existing: latestVerification(e._id) })}
+                      onCancel={() => cancelVerification(latestVerification(e._id))}
+                    />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                    <span className={`cgd-badge ${e.status === 'verified' ? 'cgd-badge--accepted' : e.status === 'pending_verification' ? 'cgd-badge--pending' : 'cgd-badge--grey'}`}>
-                      {e.status === 'verified' ? 'Verified' : e.status === 'pending_verification' ? 'Pending Verification' : 'Caregiver Reported'}
-                    </span>
-                    {e.status === 'caregiver_reported' && (
+                    <TrustBadge status={e.status} />
+                    {e.status !== 'verified' && e.status !== 'pending_verification' && (
                       <button
                         className="btn btn-sm btn-blue-outline"
                         style={{ fontSize: '0.72rem', padding: '4px 10px' }}
-                        onClick={async () => {
-                          try {
-                            await verificationApi.claim(e._id, e.orgName)
-                            loadData()
-                          } catch (err) {
-                            alert(err.message || 'Could not request verification.')
-                          }
-                        }}
+                        onClick={() => setRecordModal({ type: 'verify', item: e })}
                       >
                         Request Verification
                       </button>

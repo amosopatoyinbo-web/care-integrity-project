@@ -225,6 +225,8 @@ export const caregiverApi = {
 /* -- Agency endpoints -------------------------------------- */
 
 export const agencyApi = {
+  /** Employer picker: agencies on the platform matching q (min 2 chars). */
+  searchDirectory: (q) => api.get(`/agencies/directory/search?q=${encodeURIComponent(q)}`),
   register: async (data) => {
     console.log('[agencyApi] register called')
     return api.post('/agencies/register', data)
@@ -266,6 +268,46 @@ export const recognitionApi = {
 }
 
 /* -- Verification endpoints -------------------------------- */
+
+/* Employment verification (caregiver + admin) and the public HR confirmation link */
+export const employmentVerificationApi = {
+  mine:        ()          => api.get('/employment-verifications/mine'),
+  request:     (data)      => api.post('/employment-verifications', data),   // { employmentId, hrEmail, hrName, note, evidence:[{key,token,name}] }
+  update:      (id, data)  => api.patch(`/employment-verifications/${id}`, data),
+  cancel:      (id)        => api.delete(`/employment-verifications/${id}`),
+  evidenceUrl: (id, evId)  => api.get(`/employment-verifications/mine/${id}/evidence/${evId}`),
+  // admin
+  adminList:    (status)   => api.get(`/employment-verifications/admin/list${status ? `?status=${status}` : ''}`),
+  adminEvidence:(id, evId) => api.get(`/employment-verifications/admin/${id}/evidence/${evId}`),
+  approve:      (id, reason) => api.post(`/employment-verifications/admin/${id}/approve`, { reason }),
+  decline:      (id, reason) => api.post(`/employment-verifications/admin/${id}/decline`, { reason }),
+  requestInfo:  (id, reason) => api.post(`/employment-verifications/admin/${id}/request-info`, { reason }),
+  resendHr:     (id)       => api.post(`/employment-verifications/admin/${id}/resend-hr`),
+}
+export const hrVerificationApi = {
+  get:     (token)       => api.get(`/hr-verification/${encodeURIComponent(token)}`),
+  respond: (token, data) => api.post(`/hr-verification/${encodeURIComponent(token)}`, data),
+}
+
+/* Consent-based access to credential documents */
+export const documentAccessApi = {
+  request:   (caregiverId, credentialId, message) => api.post('/document-access', { caregiverId, credentialId, message }),
+  mine:      (caregiverId) => api.get(`/document-access/mine${caregiverId ? `?caregiverId=${caregiverId}` : ''}`),
+  view:      (id)          => api.get(`/document-access/${id}/document`),
+  withdraw:  (id)          => api.delete(`/document-access/${id}`),
+  incoming:  ()            => api.get('/document-access/incoming'),
+  decide:    (id, action, note) => api.patch(`/document-access/${id}`, { action, note }),
+  adminList: (status)      => api.get(`/document-access/admin/list${status ? `?status=${status}` : ''}`),
+  adminCancel: (id, note)  => api.patch(`/document-access/admin/${id}/cancel`, { note }),
+}
+
+/* Admin credential document review */
+export const credentialReviewApi = {
+  list:     (status)               => api.get(`/admin/credentials?status=${status || 'pending'}`),
+  document: (caregiverId, credId)  => api.get(`/admin/credentials/${caregiverId}/${credId}/document`),
+  approve:  (caregiverId, credId)  => api.post(`/admin/credentials/${caregiverId}/${credId}/approve`, {}),
+  decline:  (caregiverId, credId, reason) => api.post(`/admin/credentials/${caregiverId}/${credId}/decline`, { reason }),
+}
 
 export const verificationApi = {
   getPending:  ()                           => api.get('/verification/pending'),

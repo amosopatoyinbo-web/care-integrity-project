@@ -25,6 +25,7 @@ import AdminLogin          from './pages/onboarding/AdminLogin'
 import AdminDashboard      from './pages/onboarding/AdminDashboard'
 import ForgotPassword      from './pages/onboarding/ForgotPassword'
 import ResetPassword       from './pages/onboarding/ResetPassword'
+import VerifyEmployment    from './pages/VerifyEmployment'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
@@ -42,6 +43,7 @@ const STANDALONE = new Set([
   '/admin/dashboard',
   '/forgot-password',
   '/reset-password',
+  '/verify-employment', // HR confirmation link (public)
 ])
 
 function Layout({ children }) {
@@ -102,6 +104,7 @@ export default function App() {
           {/* ── Auth pages (standalone — no Navbar/Footer) ── */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password"  element={<ResetPassword />} />
+          <Route path="/verify-employment/:token" element={<VerifyEmployment />} />
         </Routes>
       </Layout>
     </BrowserRouter>
