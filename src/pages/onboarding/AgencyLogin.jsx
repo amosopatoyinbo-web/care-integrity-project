@@ -114,7 +114,7 @@ export default function AgencyLogin() {
       // Check if user is actually an agency
       if (user.role !== 'agency') {
         console.error('[AgencyLogin] Wrong role - expected agency, got:', user.role)
-        throw new Error('This account is registered as a caregiver. Please use the Caregiver Login page.')
+        throw new Error('This account is registered as a professional. Please use the Professional Login page.')
       }
 
       console.log('[AgencyLogin] Login successful, setting tokens and redirecting')
@@ -265,7 +265,7 @@ export default function AgencyLogin() {
 
         {/* Wrong page? */}
         <div className="login-switch">
-          Are you a caregiver? <Link to="/caregiver/login">Caregiver Sign In →</Link>
+          Are you a healthcare professional? <Link to="/caregiver/login">Professional Sign In →</Link>
         </div>
 
         {/* Back to site */}

@@ -114,7 +114,7 @@ export function DocumentAccessControl({ caregiverId, credential, request, onChan
       )}
       {status === 'pending' && (
         <>
-          <span className="tb-access__hint">Requested. Waiting for the caregiver to respond.</span>
+          <span className="tb-access__hint">Requested. Waiting for the professional to respond.</span>
           <button type="button" className="tb-link" disabled={busy} onClick={() => run(() => documentAccessApi.withdraw(request._id))}>Withdraw</button>
         </>
       )}
@@ -133,7 +133,7 @@ export function DocumentAccessControl({ caregiverId, credential, request, onChan
             </button>
             <button type="button" className="btn btn-sm btn-outline" disabled={busy} onClick={() => setAsking(false)}>Cancel</button>
           </div>
-          <span className="tb-access__hint">The caregiver decides. Our team is notified of every request.</span>
+          <span className="tb-access__hint">The professional decides. Our team is notified of every request.</span>
         </div>
       )}
       {error && <span className="tb-access__error" role="alert">{error}</span>}

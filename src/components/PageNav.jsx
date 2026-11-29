@@ -7,7 +7,7 @@ import './PageNav.css'
 const LINKS = [
   { to: '/', label: 'Home' },
   { to: '/how-it-works', label: 'How It Works' },
-  { to: '/for-caregivers', label: 'For Caregivers' },
+  { to: '/for-caregivers', label: 'For Healthcare Professionals' },
   { to: '/for-agencies', label: 'For Agencies' },
 ]
 

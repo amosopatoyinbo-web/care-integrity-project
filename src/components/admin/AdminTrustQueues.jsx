@@ -17,10 +17,10 @@ async function openSigned(getUrl) {
 
 /* Asks for a required reason. Resolves the text, or null when cancelled. */
 function askReason(title, label, confirmText = 'Send') {
-  return promptDialog({ title, label, required: true, confirmText, placeholder: 'The caregiver will see this message.' })
+  return promptDialog({ title, label, required: true, confirmText, placeholder: 'The professional will see this message.' })
 }
 
-const STATUS_LABEL = { pending: 'Pending review', needs_info: 'Waiting on caregiver', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
+const STATUS_LABEL = { pending: 'Pending review', needs_info: 'Waiting on professional', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
 
 /* ── Employment verification queue ── */
 function EmploymentQueue() {
@@ -37,8 +37,8 @@ function EmploymentQueue() {
 
   async function act(item, kind) {
     let reason
-    if (kind === 'decline') { reason = await askReason('Decline this position', 'Reason for declining (sent to the caregiver)', 'Decline'); if (!reason) return }
-    if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the caregiver)'); if (!reason) return }
+    if (kind === 'decline') { reason = await askReason('Decline this position', 'Reason for declining (sent to the professional)', 'Decline'); if (!reason) return }
+    if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the professional)'); if (!reason) return }
     if (kind === 'approve' && !(await confirmDialog({
       title: 'Approve this position?',
       message: `Approve ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show a Verified badge.`,
@@ -50,7 +50,7 @@ function EmploymentQueue() {
       if (kind === 'decline') await employmentVerificationApi.decline(item._id, reason)
       if (kind === 'request-info') await employmentVerificationApi.requestInfo(item._id, reason)
       if (kind === 'resend') await employmentVerificationApi.resendHr(item._id)
-      toast.success({ approve: 'Position verified.', decline: 'Position declined. The caregiver has been told why.', 'request-info': 'Request sent to the caregiver.', resend: 'HR email sent again.' }[kind])
+      toast.success({ approve: 'Position verified.', decline: 'Position declined. The professional has been told why.', 'request-info': 'Request sent to the professional.', resend: 'HR email sent again.' }[kind])
       await load()
     } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }
@@ -94,7 +94,7 @@ function EmploymentQueue() {
             <button type="button" className="atq-toggle" onClick={() => setOpen(isOpen ? null : item._id)} aria-expanded={isOpen}>{isOpen ? 'Hide details' : 'Review details'}</button>
             {isOpen && (
               <div className="atq-details">
-                {item.note && <p><strong>Caregiver note:</strong> {item.note}</p>}
+                {item.note && <p><strong>Professional note:</strong> {item.note}</p>}
                 <p><strong>Evidence:</strong></p>
                 <ul className="atq-files">
                   {(item.evidence || []).map(ev => (
@@ -143,12 +143,12 @@ function CredentialQueue() {
   async function act(row, approve) {
     const key = `${row.caregiverId}:${row.credentialId}`
     let reason
-    if (!approve) { reason = await askReason("Can't verify this credential", 'Why could it not be verified? (sent to the caregiver)'); if (!reason) return }
+    if (!approve) { reason = await askReason("Can't verify this credential", 'Why could it not be verified? (sent to the professional)'); if (!reason) return }
     setBusy(key)
     try {
       if (approve) await credentialReviewApi.approve(row.caregiverId, row.credentialId)
       else await credentialReviewApi.decline(row.caregiverId, row.credentialId, reason)
-      toast.success(approve ? `${row.name} verified for ${row.caregiverName}.` : 'Marked as not verified. The caregiver has been told why.')
+      toast.success(approve ? `${row.name} verified for ${row.caregiverName}.` : 'Marked as not verified. The professional has been told why.')
       await load()
     } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }

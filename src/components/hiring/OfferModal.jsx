@@ -27,7 +27,7 @@ export default function OfferModal({ req, onClose, onUpdated }) {
   const [error, setError] = useState('')
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
   const revising = ['offer_sent', 'offer_pending_review', 'offer_changes_requested'].includes(req.status)
-  const name = req.caregiverId?.fullName || 'the caregiver'
+  const name = req.caregiverId?.fullName || 'the professional'
 
   async function submit(e) {
     e.preventDefault()
@@ -61,8 +61,8 @@ export default function OfferModal({ req, onClose, onUpdated }) {
       onUpdated(saved)
       onClose()
       toast.success(saved?.status === 'offer_pending_review'
-        ? 'Offer submitted. Our team will review it before it is sent to the caregiver.'
-        : 'Offer sent to the caregiver.')
+        ? 'Offer submitted. Our team will review it before it is sent to the professional.'
+        : 'Offer sent to the professional.')
     } catch (err) {
       setError(errorMessage(err, 'Could not send the offer.'))
       setBusy(false)
@@ -77,7 +77,7 @@ export default function OfferModal({ req, onClose, onUpdated }) {
           <button type="button" className="hj-icon-btn" onClick={onClose} aria-label="Close" disabled={busy}><FiX /></button>
         </div>
         <div className="hj-modal__body">
-          <p className="hj-hint">Offer for {name}. {revising ? 'Saving sends the updated offer to the caregiver.' : 'The caregiver can accept or decline.'}</p>
+          <p className="hj-hint">Offer for {name}. {revising ? 'Saving sends the updated offer to the professional.' : 'The professional can accept or decline.'}</p>
 
           <label className="hj-label" htmlFor="hj-role">Role *</label>
           <input id="hj-role" className="hj-input" value={form.role} onChange={set('role')} maxLength={120} required />

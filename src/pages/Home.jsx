@@ -15,7 +15,7 @@ const steps = [
     num: '01',
     label: 'Equip',
     color: 'var(--trust-blue)',
-    desc: 'Prepare caregivers before expecting them to perform.',
+    desc: 'Prepare care professionals before expecting them to perform.',
   },
   {
     num: '02',
@@ -111,7 +111,7 @@ const equippedFlow = [
 const accountFlow = [
   { step: 'FACT',       desc: 'Document what happened and what was observed.' },
   { step: 'EVIDENCE',   desc: 'Associate supporting evidence where appropriate.' },
-  { step: 'RESPONSE',   desc: 'Caregiver is notified and given an opportunity to respond.' },
+  { step: 'RESPONSE',   desc: 'Care professional is notified and given an opportunity to respond.' },
   { step: 'RESOLUTION', desc: 'Outcome is recorded. History remains auditable.' },
 ]
 
@@ -134,12 +134,12 @@ const settings = [
 
 const foundingIncluded = [
   'Organization profile',
-  'Caregiver management',
+  'Care professional management',
   'Employment verification',
   'Professional recognition tools',
   'Care Integrity Standards access',
   'Accountability documentation tools',
-  'Caregiver response framework',
+  'Care professional response framework',
   'Early feature access',
   'Direct feedback channel',
 ]
@@ -281,7 +281,7 @@ export default function Home() {
                       <h3 className="h-how__card-title" style={{ color: '#0F4C81' }}>Equip</h3>
                     </div>
                     <p className="h-how__card-headline">Prepare Before You Perform</p>
-                    <p className="h-how__card-desc">Great care starts with preparation. Caregivers need clear expectations, practical guidance, and the tools to provide professional care with confidence.</p>
+                    <p className="h-how__card-desc">Great care starts with preparation. Care professionals need clear expectations, practical guidance, and the tools to provide professional care with confidence.</p>
                     <div className="h-how__card-tags">
                       <span className="h-how__tag" style={{ background: 'rgba(15,76,129,0.08)', color: '#0F4C81' }}>Preparation</span>
                       <span className="h-how__tag" style={{ background: 'rgba(15,76,129,0.08)', color: '#0F4C81' }}>Knowledge</span>
@@ -303,7 +303,7 @@ export default function Home() {
                       <h3 className="h-how__card-title" style={{ color: '#2EAF8F' }}>Demonstrate</h3>
                     </div>
                     <p className="h-how__card-headline">Professionalism in Action</p>
-                    <p className="h-how__card-desc">Professional care is demonstrated through everyday behavior&mdash;how caregivers communicate, respond, protect dignity, and carry out their responsibilities.</p>
+                    <p className="h-how__card-desc">Professional care is demonstrated through everyday behavior&mdash;how care professionals communicate, respond, protect dignity, and carry out their responsibilities.</p>
                     <div className="h-how__card-tags">
                       <span className="h-how__tag" style={{ background: 'rgba(46,175,143,0.1)', color: '#1d8a70' }}>Behavior</span>
                       <span className="h-how__tag" style={{ background: 'rgba(46,175,143,0.1)', color: '#1d8a70' }}>Communication</span>
@@ -325,7 +325,7 @@ export default function Home() {
                       <h3 className="h-how__card-title" style={{ color: '#b8960d' }}>Recognize</h3>
                     </div>
                     <p className="h-how__card-headline">Good Care Deserves to Be Seen</p>
-                    <p className="h-how__card-desc">Professional caregiving happens in the small moments. Recognize caregivers who consistently demonstrate the standards that strengthen trust and quality of care.</p>
+                    <p className="h-how__card-desc">Professional caregiving happens in the small moments. Recognize care professionals who consistently demonstrate the standards that strengthen trust and quality of care.</p>
                     <div className="h-how__card-tags">
                       <span className="h-how__tag" style={{ background: 'rgba(212,175,55,0.12)', color: '#b8960d' }}>Recognition</span>
                       <span className="h-how__tag" style={{ background: 'rgba(212,175,55,0.12)', color: '#b8960d' }}>Achievement</span>
@@ -398,7 +398,7 @@ export default function Home() {
         <div className="section-pad-inner h-cg__inner">
 
           <div className="h-cg__text">
-            <p className="eyebrow" style={{ color: 'var(--integrity-green)' }}>For Caregivers</p>
+            <p className="eyebrow" style={{ color: 'var(--integrity-green)' }}>For Healthcare Professionals</p>
             <h2 className="section-heading" id="cg-heading">
               Your Work Matters.<br />Your Reputation Should, Too.
             </h2>
@@ -410,7 +410,7 @@ export default function Home() {
               The Care Integrity Project helps caregivers build a professional reputation
               that reflects how they care.
             </p>
-            <ul className="h-cg__benefits" aria-label="Caregiver benefits" role="list">
+            <ul className="h-cg__benefits" aria-label="Care professional benefits" role="list">
               {caregiverBenefits.map((b) => (
                 <li key={b} className="h-cg__benefit" role="listitem">
                   <span className="h-cg__check" aria-hidden="true">&#10003;</span>
@@ -443,7 +443,7 @@ export default function Home() {
                 <div className="h-cpm__avatar">JD</div>
                 <div>
                   <div className="h-cpm__name">Jane Doe</div>
-                  <div className="h-cpm__role">Professional Caregiver</div>
+                  <div className="h-cpm__role">Healthcare Professional</div>
                 </div>
               </div>
               <div className="h-cpm__section">
@@ -488,7 +488,7 @@ export default function Home() {
             <h2 className="section-heading h-ag__heading" id="ag-heading">
               Hire With More Confidence.<br />Recognize Great Caregivers.
             </h2>
-            <p className="h-ag__subhead">Don&rsquo;t just hire caregivers. Equip them.</p>
+            <p className="h-ag__subhead">Don&rsquo;t just hire care professionals. Equip them.</p>
             <p className="h-ag__body">
               The Care Integrity Project is not another system for managing schedules,
               payroll, or employee files. It is designed to help caregiving organizations

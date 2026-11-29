@@ -196,7 +196,7 @@ function Step2({ data, set, validationErrors, onRoleChange }) {
         <Input id="serviceArea" placeholder="e.g. Seattle, WA" value={data.serviceArea} onChange={v => set('serviceArea', v)} />
       </Field>
       <Field label="Professional Bio" id="bio" hint="Appears on your public profile.">
-        <Textarea id="bio" placeholder="I am a dedicated caregiver with a passion for..." value={data.bio} onChange={v => set('bio', v)} rows={4} />
+        <Textarea id="bio" placeholder="I am a dedicated professional with a passion for..." value={data.bio} onChange={v => set('bio', v)} rows={4} />
       </Field>
       <Field label="Care Philosophy" id="philosophy" hint="Optional.">
         <Textarea id="philosophy" placeholder="My approach to care is centered on..." value={data.philosophy} onChange={v => set('philosophy', v)} rows={3} />
@@ -273,10 +273,10 @@ function Step4({ data, set, onUploadBusy, role }) {
 
       <div className="ob-section-label" style={{ marginTop: 36 }}>Employment History</div>
       <div className="ob-verification-note">
-        <span className="ob-badge ob-badge--reported">Caregiver Reported</span>
+        <span className="ob-badge ob-badge--reported">Self-reported</span>
         <span className="ob-badge ob-badge--pending">Pending Verification</span>
         <span className="ob-badge ob-badge--verified">Verified</span>
-        <p>Employment is initially Caregiver Reported. Agencies can verify directly.</p>
+        <p>Employment starts as self-reported. Our team verifies it with evidence from your employer.</p>
       </div>
       {data.employment.map((e, i) => (
         <div key={i} className="ob-card-entry">
@@ -718,7 +718,7 @@ export default function CaregiverOnboarding() {
           <img src="/Main Logo.png" alt="The Care Integrity Project" className="ob-logo" />
         </Link>
         <div className="ob-page__top-right">
-          <p className="ob-page__tag">Caregiver Registration</p>
+          <p className="ob-page__tag">Professional Registration</p>
           <p className="ob-page__signin">
             Already have an account?{' '}
             <a href="/caregiver/login" className="ob-page__signin-link">Sign in</a>

@@ -9,10 +9,10 @@ const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day:
 
 const SWITCHES = [
   { key: 'offerReviewRequired', title: 'Review job offers before they are sent',
-    on: 'Offers wait in the queue below. The caregiver only sees an offer after you approve it.',
-    off: 'Offers go straight to the caregiver (automatic).' },
+    on: 'Offers wait in the queue below. The professional only sees an offer after you approve it.',
+    off: 'Offers go straight to the professional (automatic).' },
   { key: 'hireReviewRequired', title: 'Approve hires before they become active',
-    on: 'Confirmed hires wait for your approval before they are added to the caregiver’s employment history.',
+    on: 'Confirmed hires wait for your approval before they are added to the professional’s employment history.',
     off: 'Hires become active as soon as the agency confirms (automatic).' },
 ]
 
@@ -58,13 +58,13 @@ function Queue({ stage }) {
     let reason
     if (action === 'approve') {
       const ok = await confirmDialog(stage === 'offer'
-        ? { title: 'Approve this offer?', message: `The offer (${item.offer?.role || 'role'}) from ${who} will be sent to the caregiver now.`, confirmText: 'Approve and send' }
-        : { title: 'Approve this hire?', message: `The hire ${who} becomes active and is added to the caregiver’s employment history.`, confirmText: 'Approve hire' })
+        ? { title: 'Approve this offer?', message: `The offer (${item.offer?.role || 'role'}) from ${who} will be sent to the professional now.`, confirmText: 'Approve and send' }
+        : { title: 'Approve this hire?', message: `The hire ${who} becomes active and is added to the professional’s employment history.`, confirmText: 'Approve hire' })
       if (!ok) return
     } else {
       reason = await promptDialog(action === 'request-changes'
         ? { title: 'Request changes', label: 'What should the agency change? (sent to the agency)', required: true, confirmText: 'Send to agency' }
-        : { title: stage === 'offer' ? 'Decline this offer' : 'Decline this hire', label: stage === 'offer' ? 'Reason (sent to the agency)' : 'Reason (sent to the agency and the caregiver)', required: true, confirmText: 'Decline', danger: true })
+        : { title: stage === 'offer' ? 'Decline this offer' : 'Decline this hire', label: stage === 'offer' ? 'Reason (sent to the agency)' : 'Reason (sent to the agency and the professional)', required: true, confirmText: 'Decline', danger: true })
       if (!reason) return
     }
     setBusy(item._id)
@@ -96,7 +96,7 @@ function Queue({ stage }) {
                 <p className="atq-card__meta">
                   Submitted {fmt(r.submittedAt)}{r.reviewedAt ? ` · reviewed ${fmt(r.reviewedAt)}` : ''}
                   {item.agencyId?.verificationStatus && ` · agency ${item.agencyId.verificationStatus === 'verified' ? 'verified' : 'not verified'}`}
-                  {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View caregiver</a></>}
+                  {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View professional</a></>}
                 </p>
               </div>
               <span className={`atq-pill atq-pill--${r.state === 'approved' ? 'approved' : r.state === 'declined' ? 'declined' : 'pending'}`}>{STATE_LABEL[r.state] || r.state}</span>

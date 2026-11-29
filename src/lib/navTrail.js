@@ -18,7 +18,7 @@ const PUBLIC_TRAILS = {
   '/about': 'About',
   '/standards': 'Our 10 Standards',
   '/how-it-works': 'How It Works',
-  '/for-caregivers': 'For Caregivers',
+  '/for-caregivers': 'For Healthcare Professionals',
   '/for-agencies': 'For Agencies',
   '/founding-agency': 'Founding Agency Program',
   '/privacy': 'Privacy Policy',
@@ -39,11 +39,11 @@ export function getTrail(pathname, search = '') {
     case '/agency/profile/edit':
       return [dash, { label: 'Edit Profile' }]
     case '/caregivers/browse':
-      return [dash, { label: 'Browse Caregivers' }]
+      return [dash, { label: 'Browse Professionals' }]
     case '/caregiver/profile': {
       const p = new URLSearchParams(search)
       if (p.get('view') === 'agency') {
-        return [dash, { label: 'Browse Caregivers', to: '/caregivers/browse' }, { label: 'Profile' }]
+        return [dash, { label: 'Browse Professionals', to: '/caregivers/browse' }, { label: 'Profile' }]
       }
       return [dash, { label: 'My Profile' }]
     }

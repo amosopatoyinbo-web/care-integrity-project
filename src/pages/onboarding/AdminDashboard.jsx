@@ -107,15 +107,15 @@ export default function AdminDashboard() {
 
   async function handleDeleteCaregiver(caregiverId, caregiverName) {
     const confirmed = await confirmDialog({
-      title: `Delete caregiver "${caregiverName}"?`,
+      title: `Delete professional "${caregiverName}"?`,
       message:
         `This will permanently delete:\n` +
-        `• Caregiver profile\n` +
+        `• Professional profile\n` +
         `• Associated user account\n` +
-        `• All caregiver data\n` +
+        `• All professional data\n` +
         `• Training progress & certificates\n\n` +
         `This action cannot be undone.`,
-      confirmText: 'Delete caregiver',
+      confirmText: 'Delete professional',
       danger: true,
     })
     
@@ -125,9 +125,9 @@ export default function AdminDashboard() {
       await caregiverApi.deleteById(caregiverId)
       // Remove from local state immediately
       setCaregivers(caregivers.filter(c => c._id !== caregiverId))
-      toast.success('Caregiver deleted successfully')
+      toast.success('Professional deleted successfully')
     } catch (err) {
-      toast.error(`Failed to delete caregiver: ${err.message || 'Unknown error'}`)
+      toast.error(`Failed to delete professional: ${err.message || 'Unknown error'}`)
     }
   }
 
@@ -387,7 +387,7 @@ export default function AdminDashboard() {
 
         {/* Registered Caregivers */}
         <section>
-          <h1 style={{ marginBottom: '8px' }}>Registered Caregivers</h1>
+          <h1 style={{ marginBottom: '8px' }}>Registered Professionals</h1>
           <p style={{ color: 'var(--charcoal-pale)', marginBottom: '24px' }}>
             View all caregiver registrations on the platform.
           </p>
@@ -415,7 +415,7 @@ export default function AdminDashboard() {
               ))}
             </div>
           ) : (
-            <p style={{ color: 'var(--charcoal-pale)', fontStyle: 'italic' }}>No caregivers registered yet.</p>
+            <p style={{ color: 'var(--charcoal-pale)', fontStyle: 'italic' }}>No professionals registered yet.</p>
           )}
         </section>
 

@@ -26,12 +26,12 @@ const reasons = [
 
 const included = [
   'Organization profile',
-  'Caregiver management',
+  'Care professional management',
   'Employment verification',
   'Professional recognition tools',
   'Care Integrity Standards access',
   'Accountability documentation tools',
-  'Caregiver response framework',
+  'Care professional response framework',
   'Early feature access',
   'Direct feedback channel to our team',
 ]
@@ -39,7 +39,7 @@ const included = [
 const asks = [
   'Participate actively during the 6-month pilot period',
   'Provide honest feedback on what\'s working and what isn\'t',
-  'Engage with at least a small cohort of your caregivers on the platform',
+  'Engage with at least a small cohort of your care professionals on the platform',
   'Communicate openly about your organization\'s needs and challenges',
   'Help us build something that works in the real world-not just in theory',
 ]

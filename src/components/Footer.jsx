@@ -4,7 +4,7 @@ import './Footer.css'
 const quickLinks = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/for-caregivers', label: 'For Caregivers' },
+  { to: '/for-caregivers', label: 'For Healthcare Professionals' },
   { to: '/for-agencies', label: 'For Agencies & Employers' },
   { to: '/standards', label: 'Our Standards' },
   { to: '/how-it-works', label: 'How It Works' },
@@ -58,7 +58,7 @@ export default function Footer() {
               </div>
               <div className="footer__contact-item">
                 <span className="footer__contact-icon">📍</span>
-                <span>Serving caregivers nationwide</span>
+                <span>Serving healthcare professionals nationwide</span>
               </div>
             </div>
             <Link to="/founding-agency" className="btn btn-gold footer__cta">

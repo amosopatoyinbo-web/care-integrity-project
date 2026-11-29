@@ -144,7 +144,7 @@ export default function AdminAccountApprovals() {
     const ok = await confirmDialog({
       title: next ? 'Require approval for new accounts?' : 'Stop requiring approval?',
       message: next
-        ? 'New caregivers and agencies must upload verification documents and wait for your approval before using the platform. Existing accounts are not affected.'
+        ? 'New professionals and agencies must upload verification documents and wait for your approval before using the platform. Existing accounts are not affected.'
         : 'New accounts will be active immediately after registration. Accounts already waiting stay in the queue until you decide.',
       confirmText: next ? 'Turn on' : 'Turn off',
     })
@@ -159,7 +159,7 @@ export default function AdminAccountApprovals() {
   return (
     <section className="atq" aria-label="Account approvals">
       <h2 className="atq-title">Account Approvals</h2>
-      <p className="atq-sub">Verify that new caregivers and agencies are real before they can use the platform.</p>
+      <p className="atq-sub">Verify that new professionals and agencies are real before they can use the platform.</p>
       <div className="ahr-switches">
         <div className={`ahr-switch${on ? ' is-on' : ''}`}>
           <div className="ahr-switch__text">

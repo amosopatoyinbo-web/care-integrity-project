@@ -13,7 +13,7 @@ const standards = [
     num: '02',
     name: 'Dependability',
     tagline: 'Be someone people can count on.',
-    desc: 'Dependability means showing up-physically and professionally. It means following through on commitments, communicating when plans change, and being the kind of caregiver that clients, families, and colleagues can count on. In caregiving, reliability is not optional. People depend on you.',
+    desc: 'Dependability means showing up-physically and professionally. It means following through on commitments, communicating when plans change, and being the kind of care professional that clients, families, and colleagues can count on. In caregiving, reliability is not optional. People depend on you.',
     tags: ['Reliability', 'Follow-through', 'Communication', 'Consistency'],
   },
   {
@@ -62,7 +62,7 @@ const standards = [
     num: '09',
     name: 'Advocacy',
     tagline: 'When something matters, speak up appropriately.',
-    desc: 'Advocacy means noticing when something is wrong and doing something about it-through the right channels, in the right way. It means supporting the preferences and rights of the people in your care, communicating concerns to appropriate parties, and not staying silent when someone\'s wellbeing is at risk. Good caregivers are informed advocates.',
+    desc: 'Advocacy means noticing when something is wrong and doing something about it-through the right channels, in the right way. It means supporting the preferences and rights of the people in your care, communicating concerns to appropriate parties, and not staying silent when someone\'s wellbeing is at risk. Good care professionals are informed advocates.',
     tags: ['Speaking Up', 'Support', 'Escalation', 'Rights'],
   },
   {

@@ -330,11 +330,11 @@ export default function AgencyProfileEdit() {
               onChange={e => setProfile({ ...profile, size: e.target.value })}
             >
               <option value="">Select size...</option>
-              <option value="1-10">1-10 caregivers</option>
-              <option value="11-50">11-50 caregivers</option>
-              <option value="51-200">51-200 caregivers</option>
-              <option value="201-500">201-500 caregivers</option>
-              <option value="501+">501+ caregivers</option>
+              <option value="1-10">1-10 professionals</option>
+              <option value="11-50">11-50 professionals</option>
+              <option value="51-200">51-200 professionals</option>
+              <option value="201-500">201-500 professionals</option>
+              <option value="501+">501+ professionals</option>
             </select>
           </div>
 
@@ -346,7 +346,7 @@ export default function AgencyProfileEdit() {
               rows={4}
               value={profile.description}
               onChange={e => setProfile({ ...profile, description: e.target.value })}
-              placeholder="Tell caregivers about your organization, values, and what makes you unique..."
+              placeholder="Tell professionals about your organization, values, and what makes you unique..."
             />
           </div>
 

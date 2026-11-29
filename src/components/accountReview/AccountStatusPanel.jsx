@@ -69,7 +69,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
           <p className="acr-panel__text">
             {STATE_TEXT[s.state]}{' '}
             {s.state !== 'rejected' && (type === 'agency'
-              ? 'Until then you can complete your profile, but you cannot search caregivers or send requests.'
+              ? 'Until then you can complete your profile, but you cannot search professionals or send requests.'
               : 'Until then your profile is hidden from agencies. You can still complete your profile and use Training.')}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}

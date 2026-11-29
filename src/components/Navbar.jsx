@@ -32,7 +32,7 @@ const navItems = [
   {
     label: 'Join',
     dropdown: [
-      { to: '/for-caregivers',  label: 'For Caregivers',         desc: 'Build your professional profile' },
+      { to: '/for-caregivers',  label: 'For Healthcare Professionals',         desc: 'Build your professional profile' },
       { to: '/for-agencies',    label: 'For Agencies & Employers', desc: 'Equip and recognize your workforce' },
       { to: '/founding-agency', label: 'Founding Agency Program', desc: 'Help shape the platform — Limited Early Access' },
     ],
@@ -232,7 +232,7 @@ export default function Navbar() {
             </button>
             {mobileExpanded === 'join' && (
               <ul className="navbar__mobile-sub">
-                <li><NavLink to="/for-caregivers"  onClick={close} className={({ isActive }) => `navbar__mobile-sub-link${isActive ? ' active' : ''}`}>For Caregivers</NavLink></li>
+                <li><NavLink to="/for-caregivers"  onClick={close} className={({ isActive }) => `navbar__mobile-sub-link${isActive ? ' active' : ''}`}>For Healthcare Professionals</NavLink></li>
                 <li><NavLink to="/for-agencies"    onClick={close} className={({ isActive }) => `navbar__mobile-sub-link${isActive ? ' active' : ''}`}>For Agencies &amp; Employers</NavLink></li>
                 <li><NavLink to="/founding-agency" onClick={close} className={({ isActive }) => `navbar__mobile-sub-link${isActive ? ' active' : ''}`}>Founding Agency Program</NavLink></li>
               </ul>

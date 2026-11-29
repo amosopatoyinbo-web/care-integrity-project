@@ -122,12 +122,12 @@ export default function About() {
               <ul className="about__what-list">
                 {[
                   'A professional standard for caregiving',
-                  'Tools to equip caregivers before expecting performance',
+                  'Tools to equip care professionals before expecting performance',
                   'A framework for recognizing demonstrated professionalism',
                   'Fair, documented accountability when concerns arise',
-                  'A portable professional profile for every caregiver',
+                  'A portable professional profile for every care professional',
                   'A platform that supports growth over time',
-                  'Infrastructure that serves caregivers, employers, and those in care',
+                  'Infrastructure that serves care professionals, employers, and those in care',
                 ].map((item) => (
                   <li key={item} className="about__what-item about__what-item--building">
                     <span className="about__what-marker about__what-marker--building">✓</span>
@@ -146,10 +146,10 @@ export default function About() {
           <h2 className="section-heading">Our Core Values</h2>
           <div className="about__values-grid">
             {[
-              { title: 'Warm',         desc: 'We approach caregivers and organizations with empathy and respect.' },
+              { title: 'Warm',         desc: 'We approach care professionals and organizations with empathy and respect.' },
               { title: 'Trustworthy',  desc: 'Every feature we build is grounded in integrity and transparency.' },
               { title: 'Professional', desc: 'We treat caregiving as the profession it deserves to be.' },
-              { title: 'Modern',       desc: 'Contemporary tools that meet caregivers and agencies where they are.' },
+              { title: 'Modern',       desc: 'Contemporary tools that meet care professionals and agencies where they are.' },
               { title: 'Human',        desc: 'People are at the center of everything we build.' },
             ].map((v) => (
               <div key={v.title} className="card about__value-card">

@@ -115,7 +115,7 @@ export default function CaregiverBrowse() {
     setError('')
     caregiverApi.list({ ...params, page })
       .then(res => { if (!alive) return; setCaregivers(res.data || []); setTotal(res.pagination?.total || 0) })
-      .catch(err => { if (alive) setError(err.message || 'Could not load caregivers.') })
+      .catch(err => { if (alive) setError(err.message || 'Could not load professionals.') })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
   }, [paramsKey, page]) // eslint-disable-line react-hooks/exhaustive-deps

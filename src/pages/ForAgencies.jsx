@@ -4,7 +4,7 @@ import './ForAgencies.css'
 const features = [
   {
     title: 'Equip Before You Expect',
-    desc: 'Give caregivers access to our 10 Care Integrity Standards before they\'re expected to perform. Build a foundation of shared professional expectations from day one.',
+    desc: 'Give care professionals access to our 10 Care Integrity Standards before they\'re expected to perform. Build a foundation of shared professional expectations from day one.',
   },
   {
     title: 'Recognize What Goes Right',
@@ -12,15 +12,15 @@ const features = [
   },
   {
     title: 'Account Fairly',
-    desc: 'When concerns arise, document them fairly, with evidence, and give caregivers the opportunity to respond. A complete picture-not just one side of the story.',
+    desc: 'When concerns arise, document them fairly, with evidence, and give care professionals the opportunity to respond. A complete picture-not just one side of the story.',
   },
   {
     title: 'See More Than a Résumé',
-    desc: 'Access caregiver profiles that show verified employment history, demonstrated standards, recognition received, and professional context-not just dates and titles.',
+    desc: 'Access care professional profiles that show verified employment history, demonstrated standards, recognition received, and professional context-not just dates and titles.',
   },
   {
     title: 'Build Your Workforce',
-    desc: 'Attract and retain caregivers who value professionalism. When your organization is known for equipping and recognizing its workforce, the right caregivers take notice.',
+    desc: 'Attract and retain care professionals who value professionalism. When your organization is known for equipping and recognizing its workforce, the right care professionals take notice.',
   },
 ]
 
@@ -33,7 +33,7 @@ export default function ForAgencies() {
           <h1 className="agencies__hero-title">
             Hire With More Confidence.
             <br />
-            <span className="agencies__hero-emphasis">Recognize Great Caregivers.</span>
+            <span className="agencies__hero-emphasis">Recognize Great Care Professionals.</span>
           </h1>
           <p className="agencies__hero-sub">
             The Care Integrity Project gives agencies and employers a better way to equip,
@@ -125,10 +125,10 @@ export default function ForAgencies() {
           <h2 className="section-heading">The Outcomes You're Looking For</h2>
           <div className="agencies__outcomes-grid">
             {[
-              { num: '01', heading: 'More Informed Hiring', desc: 'Access caregiver profiles that show professional context beyond a résumé-verified positions, demonstrated standards, and recognition history.' },
-              { num: '02', heading: 'Stronger Retention', desc: 'Caregivers who feel recognized and professionally supported stay longer. Recognition isn\'t just nice-it\'s a retention strategy.' },
-              { num: '03', heading: 'Consistent Standards', desc: 'Shared professional standards across your organization mean every caregiver starts from the same professional foundation.' },
-              { num: '04', heading: 'Fair Accountability', desc: 'When something goes wrong, handle it with documentation, evidence, and caregiver response-protecting everyone involved.' },
+              { num: '01', heading: 'More Informed Hiring', desc: 'Access care professional profiles that show professional context beyond a résumé-verified positions, demonstrated standards, and recognition history.' },
+              { num: '02', heading: 'Stronger Retention', desc: 'Care professionals who feel recognized and professionally supported stay longer. Recognition isn\'t just nice-it\'s a retention strategy.' },
+              { num: '03', heading: 'Consistent Standards', desc: 'Shared professional standards across your organization mean every care professional starts from the same professional foundation.' },
+              { num: '04', heading: 'Fair Accountability', desc: 'When something goes wrong, handle it with documentation, evidence, and care professional response-protecting everyone involved.' },
             ].map((o) => (
               <div key={o.num} className="card agencies__outcome-card">
                 <span className="agencies__outcome-num">{o.num}</span>

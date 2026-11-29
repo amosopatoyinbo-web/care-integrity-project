@@ -27,7 +27,7 @@ export default function AgencyJourneyPanel({ req, onUpdated }) {
   const [passConfirm, setPassConfirm] = useState(false)
   const [busy, setBusy]               = useState(false)
   const [error, setError]             = useState('')
-  const name = req.caregiverId?.fullName || 'this caregiver'
+  const name = req.caregiverId?.fullName || 'this professional'
   const ended = interviewEndedAt(req, now)
   const s = req.status
   const inInterview = s === 'scheduled' || s === 'completed'
@@ -57,7 +57,7 @@ export default function AgencyJourneyPanel({ req, onUpdated }) {
             <MeetingDetails req={req} role="agency" onUpdated={onUpdated} />
             {s === 'scheduled' && (
               <p className="hj-hint">
-                {req.caregiverConfirmed ? 'The caregiver confirmed this time.' : 'Waiting for the caregiver to confirm this time.'}
+                {req.caregiverConfirmed ? 'The professional confirmed this time.' : 'Waiting for the professional to confirm this time.'}
               </p>
             )}
           </Accordion>

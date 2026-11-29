@@ -35,7 +35,7 @@ export default function InterviewRequestModal({ caregiverName, caregiverId, onCl
 
   async function handleSend(e) {
     e.preventDefault()
-    if (!caregiverId) { setError('Caregiver ID is missing.'); return }
+    if (!caregiverId) { setError('Professional ID is missing.'); return }
     setLoad(true)
     setError('')
     try {
@@ -82,7 +82,7 @@ export default function InterviewRequestModal({ caregiverName, caregiverId, onCl
           <>
             <div className="irm-header">
               <h2 className="irm-title" id="irm-title">Request an Interview</h2>
-              <p className="irm-sub">Connect with <strong>{caregiverName}</strong>. Your message will be shared with this caregiver.</p>
+              <p className="irm-sub">Connect with <strong>{caregiverName}</strong>. Your message will be shared with this professional.</p>
             </div>
 
             <form onSubmit={handleSend} className="irm-form" noValidate>
@@ -130,7 +130,7 @@ export default function InterviewRequestModal({ caregiverName, caregiverId, onCl
 
               <div className="irm-privacy">
                 <span aria-hidden="true">🔒</span>
-                <span>The caregiver's personal contact information remains private. They decide whether to accept or decline.</span>
+                <span>The professional's personal contact information remains private. They decide whether to accept or decline.</span>
               </div>
               <div className="irm-actions">
                 <button type="button" className="btn btn-blue-outline" onClick={onClose}>Cancel</button>

@@ -176,7 +176,7 @@ export default function CaregiverLogin() {
         </Link>
 
         {/* Heading */}
-        <h1 className="login-heading">Caregiver Sign In</h1>
+        <h1 className="login-heading">Professional Sign In</h1>
         <p className="login-sub">Sign in to access your professional profile.</p>
 
         {/* Error banner */}

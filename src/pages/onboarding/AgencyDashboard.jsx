@@ -117,7 +117,7 @@ function AgencyRequestCard({ req, onUpdated }) {
       {req.status === 'accepted' && req.caregiverProposedTime && !scheduling && (
         <div className="adb-proposal">
           <div>
-            <strong>Caregiver suggested:</strong> {fmtDateTime(req.caregiverProposedTime)}
+            <strong>Professional suggested:</strong> {fmtDateTime(req.caregiverProposedTime)}
             {req.caregiverProposedNote && <div className="adb-proposal__note">"{req.caregiverProposedNote}"</div>}
           </div>
           <button
@@ -149,7 +149,7 @@ function AgencyRequestCard({ req, onUpdated }) {
             min={minScheduleValue()}
             onChange={e => setWhen(e.target.value)}
           />
-          <p className="adb-hint">The caregiver must confirm this time before they receive the meeting link.</p>
+          <p className="adb-hint">The professional must confirm this time before they receive the meeting link.</p>
           <div className="adb-req-card__actions">
             <button className="btn btn-blue btn-sm adb-tap" onClick={submitSchedule} disabled={busy || !when}>
               {busy ? 'Scheduling…' : 'Confirm Schedule'}
@@ -187,7 +187,7 @@ function AccountabilityForm({ knownCaregivers, onDone, onRefresh }) {
     const lower = term.toLowerCase()
     const exact = knownCaregivers.filter(c => c.fullName?.toLowerCase() === lower)
     if (exact.length === 1) return exact[0]._id
-    if (exact.length > 1) throw new Error('More than one caregiver has that name. Please enter the caregiver ID.')
+    if (exact.length > 1) throw new Error('More than one professional has that name. Please enter the professional ID.')
     // Fall back to searching the caregiver directory (first few pages)
     const matches = []
     for (let page = 1; page <= 5; page++) {
@@ -197,8 +197,8 @@ function AccountabilityForm({ knownCaregivers, onDone, onRefresh }) {
       if (rows.length === 0 || page >= Math.ceil((res?.pagination?.total || 0) / 12)) break
     }
     if (matches.length === 1) return matches[0]._id
-    if (matches.length > 1) throw new Error('More than one caregiver has that name. Please enter the caregiver ID.')
-    throw new Error('No caregiver found with that name. Enter their full name as shown on their profile, or their caregiver ID.')
+    if (matches.length > 1) throw new Error('More than one professional has that name. Please enter the professional ID.')
+    throw new Error('No professional found with that name. Enter their full name as shown on their profile, or their professional ID.')
   }
 
   async function handleSubmit(e) {
@@ -229,14 +229,14 @@ function AccountabilityForm({ knownCaregivers, onDone, onRefresh }) {
   return (
     <form onSubmit={handleSubmit} className="adb-form">
       <div className="adb-field">
-        <label className="adb-label" htmlFor="acct-who">Caregiver Name or ID <span className="adb-req">*</span></label>
+        <label className="adb-label" htmlFor="acct-who">Professional Name or ID <span className="adb-req">*</span></label>
         <input
           id="acct-who"
           className="adb-input"
           list="acct-known-caregivers"
           value={who}
           onChange={e => setWho(e.target.value)}
-          placeholder="Full name or caregiver ID"
+          placeholder="Full name or professional ID"
           required
         />
         <datalist id="acct-known-caregivers">
@@ -417,7 +417,7 @@ export default function AgencyDashboard() {
   )
 
   const STAT_CARDS = [
-    { key: 'caregivers',     label: 'Caregivers',              value: hiredCaregivers.length,      sub: 'Hired by you',                 color: 'var(--trust-blue)' },
+    { key: 'caregivers',     label: 'Professionals',           value: hiredCaregivers.length,      sub: 'Hired by you',                 color: 'var(--trust-blue)' },
     { key: 'requests',       label: 'Interview Requests',      value: requests.length,             sub: `${pending.length} awaiting`,   color: 'var(--integrity-green)' },
     { key: 'verifications',  label: 'Employment Verifications',value: pendingVerif.length,         sub: 'Pending review',               color: 'var(--calm-aqua)' },
     { key: 'recognition',    label: 'Recognition Given',       value: recognition.length,          sub: 'All time',                     color: 'var(--accent-gold)' },
@@ -425,9 +425,9 @@ export default function AgencyDashboard() {
   ].filter(c => featureOn(c.key))
 
   const QUICK_ACTIONS = [
-    { label: 'Browse Caregivers',      icon: FiUsers,       to: '/caregivers/browse', primary: true },
+    { label: 'Browse Professionals',      icon: FiUsers,       to: '/caregivers/browse', primary: true },
     { label: 'Verify Employment',      icon: FiCheckSquare, tab: 'verifications' },
-    { label: 'Recognize a Caregiver',  icon: FiAward,       tab: 'recognition' },
+    { label: 'Recognize a Professional',  icon: FiAward,       tab: 'recognition' },
     { label: 'Interview Requests',     icon: FiCalendar,    tab: 'requests' },
     { label: 'Accountability Reports', icon: FiFileText,    tab: 'accountability' },
   ].filter(a => featureOn(a.tab))
@@ -439,7 +439,7 @@ export default function AgencyDashboard() {
 
   const NAV_ITEMS = [
     { key: 'overview',       label: 'Overview' },
-    { key: 'caregivers',     label: 'Caregivers' },
+    { key: 'caregivers',     label: 'Professionals' },
     { key: 'requests',       label: 'Interview Requests', count: pending.length },
     { key: 'verifications',  label: 'Employment Verification', count: pendingVerif.length },
     { key: 'recognition',    label: 'Professional Recognition' },
@@ -508,7 +508,7 @@ export default function AgencyDashboard() {
         show={isNewProfile(agency)}
         onTab={goTab}
         heading={`Welcome to The Care Integrity Project${agency?.name ? `, ${agency.name}` : ''}`}
-        intro="Let's finish your organization profile so caregivers know who they are talking to. It only takes a few minutes."
+        intro="Let's finish your organization profile so professionals know who they are talking to. It only takes a few minutes."
       />
 
       <div className="adb-layout">
@@ -553,7 +553,7 @@ export default function AgencyDashboard() {
               </div>
 
               <form className="adb-search" onSubmit={handleSearch} role="search">
-                <div className="adb-search__title">Find a caregiver</div>
+                <div className="adb-search__title">Find a professional</div>
                 <div className="adb-search__row">
                   <div className="adb-search__field">
                     <FiSearch aria-hidden="true" />
@@ -563,7 +563,7 @@ export default function AgencyDashboard() {
                       placeholder="Search by name, role or service area…"
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
-                      aria-label="Search caregivers"
+                      aria-label="Search professionals"
                     />
                   </div>
                   <button type="submit" className="btn btn-blue adb-tap">Search</button>
@@ -612,7 +612,7 @@ export default function AgencyDashboard() {
           {tab === 'requests' && (
             <div className="adb-panel">
               <div className="adb-panel__header"><span className="adb-section-title">Interview Requests</span></div>
-              <p className="adb-panel__note">Caregiver contact information remains private until they accept your request.</p>
+              <p className="adb-panel__note">Professional contact information remains private until they accept your request.</p>
 
               <div className="adb-tabs" role="tablist" aria-label="Interview request status">
                 {REQUEST_TABS.map(t => {
@@ -646,7 +646,7 @@ export default function AgencyDashboard() {
                 </div>
               )}
               <div style={{ marginTop: 20 }}>
-                <Link to="/caregivers/browse" className="btn btn-blue adb-tap">Browse Caregiver Profiles</Link>
+                <Link to="/caregivers/browse" className="btn btn-blue adb-tap">Browse Professional Profiles</Link>
               </div>
             </div>
           )}
@@ -655,7 +655,7 @@ export default function AgencyDashboard() {
           {tab === 'verifications' && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Employment Verification</div>
-              <p className="adb-panel__note">Caregivers who listed your organization as an employer. Confirm or dispute each position; our verification team reviews your answer with the caregiver's evidence and makes the final decision.</p>
+              <p className="adb-panel__note">Professionals who listed your organization as an employer. Confirm or dispute each position; our verification team reviews your answer with the professional's evidence and makes the final decision.</p>
               {pendingVerif.length > 0 ? pendingVerif.map((item, i) => (
                 <div key={i} className="adb-list-item">
                   <div className="adb-list-item__avatar">{item.caregiverName?.split(' ').map(n=>n[0]).join('') || 'CG'}</div>
@@ -690,7 +690,7 @@ export default function AgencyDashboard() {
           {tab === 'recognition' && features.recognition && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Professional Recognition</div>
-              <p className="adb-panel__note">Recognize caregivers for specific Care Integrity Standards. Recognition becomes a permanent part of their profile.</p>
+              <p className="adb-panel__note">Recognize professionals for specific Care Integrity Standards. Recognition becomes a permanent part of their profile.</p>
               {recognition.length > 0 ? recognition.map((r, i) => (
                 <div key={i} className="adb-list-item">
                   <div className="adb-list-item__avatar">{r.caregiverId?.fullName?.split(' ').map(n=>n[0]).join('') || 'CG'}</div>
@@ -711,7 +711,7 @@ export default function AgencyDashboard() {
           {tab === 'accountability' && features.accountability && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Accountability Reports</div>
-              <p className="adb-panel__note">Document concerns using the FACT → EVIDENCE → RESPONSE → RESOLUTION process. Caregivers are always given an opportunity to respond.</p>
+              <p className="adb-panel__note">Document concerns using the FACT → EVIDENCE → RESPONSE → RESOLUTION process. Professionals are always given an opportunity to respond.</p>
               {accountability.length > 0 ? accountability.map((a, i) => (
                 <div key={i} className="adb-list-item">
                   <div className="adb-list-item__avatar">{a.caregiverId?.fullName?.split(' ').map(n=>n[0]).join('') || 'CG'}</div>
@@ -749,8 +749,8 @@ export default function AgencyDashboard() {
           {tab === 'caregivers' && (
             <div className="adb-panel">
               <div className="adb-panel__header">
-                <span className="adb-section-title">Your Caregivers</span>
-                <Link to="/caregivers/browse" className="adb-panel__viewall">Browse all caregivers →</Link>
+                <span className="adb-section-title">Your Professionals</span>
+                <Link to="/caregivers/browse" className="adb-panel__viewall">Browse all professionals →</Link>
               </div>
               {hiredCaregivers.length > 0 ? (
                 <div className="adb-cg-grid">
@@ -769,8 +769,8 @@ export default function AgencyDashboard() {
                 </div>
               ) : (
                 <div className="adb-empty">
-                  <p style={{ marginBottom: 14 }}>You have not hired any caregivers yet.</p>
-                  <Link to="/caregivers/browse" className="btn btn-blue adb-tap">Browse Caregivers</Link>
+                  <p style={{ marginBottom: 14 }}>You have not hired any professionals yet.</p>
+                  <Link to="/caregivers/browse" className="btn btn-blue adb-tap">Browse Professionals</Link>
                 </div>
               )}
               <p className="adb-hint" style={{ marginTop: 16 }}>

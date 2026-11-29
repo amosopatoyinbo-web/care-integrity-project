@@ -23,11 +23,11 @@ export function agencyChecklist(a) {
   if (!a) return []
   const edit = section => `/agency/profile/edit#${section}`
   return [
-    { key: 'logo',        label: 'Upload your logo',                 hint: 'Your logo appears on requests caregivers receive.', done: has(a.logoUrl), to: edit('sec-logo') },
-    { key: 'details',     label: 'Organization name, type and location', hint: 'The basics caregivers look for.',             done: has(a.name) && has(a.orgType) && has(a.location), to: edit('sec-details') },
+    { key: 'logo',        label: 'Upload your logo',                 hint: 'Your logo appears on requests professionals receive.', done: has(a.logoUrl), to: edit('sec-logo') },
+    { key: 'details',     label: 'Organization name, type and location', hint: 'The basics professionals look for.',             done: has(a.name) && has(a.orgType) && has(a.location), to: edit('sec-details') },
     { key: 'description', label: 'Describe your organization',       hint: 'Who you serve and what it is like to work with you.', done: has(a.description), to: edit('sec-description') },
     { key: 'care',        label: 'Care types and service areas',     hint: 'Pick at least one of each.',                       done: has(a.careTypes) && (has(a.serviceAreas) || has(a.serviceArea)), to: edit('sec-caretypes') },
-    { key: 'more',        label: 'Website, year established and size', hint: 'Helps caregivers trust your organization.',     done: has(a.website) && has(a.yearEstablished) && has(a.size), to: edit('sec-website') },
+    { key: 'more',        label: 'Website, year established and size', hint: 'Helps professionals trust your organization.',     done: has(a.website) && has(a.yearEstablished) && has(a.size), to: edit('sec-website') },
   ]
 }
 

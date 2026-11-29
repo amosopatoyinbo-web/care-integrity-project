@@ -18,7 +18,7 @@ import { documentAccessApi } from '../../lib/api'
 /* ── Status badge map ─────────────────────────────────── */
 const STATUS_MAP = {
   'verified':           { label: 'Verified',             cls: 'badge--verified' },
-  'caregiver_reported': { label: 'Caregiver Reported',   cls: 'badge--reported' },
+  'caregiver_reported': { label: 'Self-reported',   cls: 'badge--reported' },
   'employer_submitted': { label: 'Employer Submitted',   cls: 'badge--employer' },
   'pending_verification':{ label: 'Pending Verification', cls: 'badge--pending' },
   'disputed':           { label: 'Disputed',             cls: 'badge--disputed' },
@@ -36,7 +36,7 @@ function PrivacyGuard() {
       <span className="cp-privacy-banner__lock" aria-hidden="true">🔒</span>
       <div>
         <strong>Contact information is private.</strong>
-        <p>Use <em>Request an Interview</em> to connect with this caregiver. Personal email, phone, and address are never shared publicly.</p>
+        <p>Use <em>Request an Interview</em> to connect with this professional. Personal email, phone, and address are never shared publicly.</p>
       </div>
     </div>
   )
@@ -102,7 +102,7 @@ export default function CaregiverProfile() {
           // Agency or public viewing - MUST have ID parameter
           const id = params.get('id')
           if (!id) {
-            setError('No caregiver selected. Please browse caregivers to view a profile.')
+            setError('No professional selected. Please browse professionals to view a profile.')
             setLoading(false)
             return
           }
@@ -221,7 +221,7 @@ export default function CaregiverProfile() {
 
   const dashCrumb = { label: 'Dashboard', to: homePath() }
   const baseTrail = isAgency
-    ? [dashCrumb, { label: 'Browse Caregivers', to: '/caregivers/browse' }, { label: 'Profile' }]
+    ? [dashCrumb, { label: 'Browse Professionals', to: '/caregivers/browse' }, { label: 'Profile' }]
     : [dashCrumb, { label: 'My Profile' }]
 
   if (loading) return (
@@ -243,12 +243,12 @@ export default function CaregiverProfile() {
       <div style={{ textAlign: 'center', padding: '80px 24px', maxWidth: '500px', margin: '0 auto' }}>
         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🔍</div>
         <h2 style={{ color: 'var(--charcoal)', marginBottom: '12px', fontSize: '1.5rem' }}>
-          {error?.includes('No caregiver selected') ? 'No Caregiver Selected' : 'Profile Not Found'}
+          {error?.includes('No professional selected') ? 'No Professional Selected' : 'Profile Not Found'}
         </h2>
         <p style={{ color: 'var(--charcoal-light)', marginBottom: '24px' }}>
           {error || 'The profile you\'re looking for doesn\'t exist or has been removed.'}
         </p>
-        {isAgency && error?.includes('No caregiver selected') && (
+        {isAgency && error?.includes('No professional selected') && (
           <Link to="/caregivers/browse" className="btn btn-blue">
             Browse Caregivers
           </Link>
@@ -292,7 +292,7 @@ export default function CaregiverProfile() {
       </div>
       <SubNav trail={
         isAgency
-          ? [dashCrumb, { label: 'Browse Caregivers', to: '/caregivers/browse' }, { label: profile.fullName || 'Profile' }]
+          ? [dashCrumb, { label: 'Browse Professionals', to: '/caregivers/browse' }, { label: profile.fullName || 'Profile' }]
           : previewMode
             ? [dashCrumb, { label: 'My Profile' }, { label: 'Public Preview' }]
             : [dashCrumb, { label: 'My Profile' }]

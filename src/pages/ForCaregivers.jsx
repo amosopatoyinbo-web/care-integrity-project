@@ -16,7 +16,7 @@ const features = [
   },
   {
     title: 'Demonstrate Professionalism',
-    desc: 'Show-not just tell-what kind of caregiver you are. Your consistent behavior builds your reputation.',
+    desc: 'Show-not just tell-what kind of care professional you are. Your consistent behavior builds your reputation.',
   },
   {
     title: 'Receive Recognition',
@@ -67,7 +67,7 @@ export default function ForCaregivers() {
       {/* What Caregivers Can Do */}
       <section className="caregivers__features section-pad">
         <div className="section-pad-inner">
-          <h2 className="section-heading">What Caregivers Can Do</h2>
+          <h2 className="section-heading">What Healthcare Professionals Can Do</h2>
           <p className="section-subheading caregivers__features-sub">
             Your profile is your professional home. Here's what you can build inside it.
           </p>
@@ -104,7 +104,7 @@ export default function ForCaregivers() {
             </p>
             <div className="caregivers__profile-note">
               <span>
-                Your profile is <strong>caregiver-controlled</strong>. You decide what
+                Your profile is <strong>controlled by you</strong>. You decide what
                 is visible, and you always have the right to respond to any accountability
                 matters.
               </span>
@@ -118,10 +118,10 @@ export default function ForCaregivers() {
                 <div className="mock-card__avatar">JD</div>
                 <div className="mock-card__identity">
                   <h3 className="mock-card__name">Jane Doe</h3>
-                  <p className="mock-card__role">Caregiver</p>
+                  <p className="mock-card__role">Healthcare Professional</p>
                   <p className="mock-card__location">Seattle, WA</p>
                 </div>
-                <div className="mock-card__badge">Caregiver-Reported</div>
+                <div className="mock-card__badge">Self-reported</div>
               </div>
 
               <div className="mock-card__section">

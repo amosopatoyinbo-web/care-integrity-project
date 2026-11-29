@@ -18,7 +18,7 @@ const ORG_TYPES     = ['Home Care Agency', 'Assisted Living Facility', 'Memory C
 const CARE_TYPES    = ['Personal Care', 'Companion Care', 'Home Health', 'Dementia / Memory Care', 'Hospice / Palliative', 'Post-Surgery Recovery', 'Pediatric Care', 'Disability Support']
 const SERVICE_AREAS = ['Seattle Metro', 'Portland Metro', 'Los Angeles', 'San Francisco Bay Area', 'New York Metro', 'Chicago Metro', 'Houston Metro', 'Phoenix Metro', 'Other / Nationwide']
 const SETTINGS      = ['Private Home', 'Assisted Living', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing', 'Community-Based', 'Group Home']
-const FOCUS         = ['Professional Development', 'Caregiver Recognition', 'Quality Assurance', 'Employment Verification', 'Fair Accountability', 'Culture Building']
+const FOCUS         = ['Caregiver Development', 'Professional Recognition', 'Quality Assurance', 'Employment Verification', 'Fair Accountability', 'Culture Building']
 const SIZES         = ['1–10 caregivers', '11–25 caregivers', '26–50 caregivers', '51–100 caregivers', '100+ caregivers']
 
 function Field({ label, id, required, hint, children }) {
@@ -97,7 +97,7 @@ function Step2({ data, set, validationErrors }) {
     <div className="ob-step">
       <div className="ob-step__header">
         <h2 className="ob-step__title">Organization Profile</h2>
-        <p className="ob-step__sub">Tell caregivers about your organization.</p>
+        <p className="ob-step__sub">Tell professionals about your organization.</p>
       </div>
       <div className="ob-photo-upload">
         <div className="ob-photo-upload__preview ob-photo-upload__preview--square">
@@ -117,7 +117,7 @@ function Step2({ data, set, validationErrors }) {
       <Field label="Website" id="website"><Input id="website" type="url" placeholder="https://yourorganization.com" value={data.website} onChange={v => set('website', v)} /></Field>
       <div className="ob-row-2">
         <Field label="Year Established" id="year"><Input id="year" type="number" placeholder="e.g. 2008" value={data.year} onChange={v => set('year', v)} /></Field>
-        <Field label="Number of Caregivers" id="size"><Select id="size" options={SIZES} value={data.size} onChange={v => set('size', v)} /></Field>
+        <Field label="Number of Professionals" id="size"><Select id="size" options={SIZES} value={data.size} onChange={v => set('size', v)} /></Field>
       </div>
       <Field label="Organization Description" id="desc" hint="Describe your mission and approach.">
         <Textarea id="desc" placeholder="We are a mission-driven caregiving organization…" value={data.desc} onChange={v => set('desc', v)} rows={4} />
@@ -131,7 +131,7 @@ function Step3({ data, set }) {
     <div className="ob-step">
       <div className="ob-step__header">
         <h2 className="ob-step__title">Services & Focus</h2>
-        <p className="ob-step__sub">Help caregivers understand what you do.</p>
+        <p className="ob-step__sub">Help professionals understand what you do.</p>
       </div>
       <Field label="Care Types Offered" id="careTypes" hint="Select all that apply.">
         <ChipSelect options={CARE_TYPES} selected={data.careTypes} onChange={v => set('careTypes', v)} />
@@ -176,7 +176,7 @@ function Step4({ data, set, onUploadBusy, verifyOn, children }) {
       <div className="ag-pending-notice">
         <div className="ag-pending-badge">Verification Pending</div>
         <p>{verifyOn
-          ? 'Our team reviews every new agency. You can complete your profile right away, and you can search caregivers and send requests once your account is approved.'
+          ? 'Our team reviews every new agency. You can complete your profile right away, and you can search professionals and send requests once your account is approved.'
           : 'Your profile will be reviewed after submission. You can begin using the platform while verification is in progress.'}</p>
       </div>
     </div>

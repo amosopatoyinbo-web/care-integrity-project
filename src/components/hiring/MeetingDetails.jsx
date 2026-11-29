@@ -56,7 +56,7 @@ export default function MeetingDetails({ req, role, onUpdated }) {
       )}
 
       {isAgency && req.meetLink && !req.caregiverConfirmed && (
-        <p className="hj-hint">The caregiver receives this link after they confirm the time.</p>
+        <p className="hj-hint">The professional receives this link after they confirm the time.</p>
       )}
 
       {canSetLink && !editing && (

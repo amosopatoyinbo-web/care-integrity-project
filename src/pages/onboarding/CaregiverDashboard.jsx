@@ -622,7 +622,7 @@ export default function CaregiverDashboard() {
       <div className="cgd-layout">
 
         {/* Sidebar nav (slides in as an overlay on mobile) */}
-        <nav className={`cgd-nav${navOpen ? ' cgd-nav--open' : ''}`} aria-label="Caregiver dashboard navigation">
+        <nav className={`cgd-nav${navOpen ? ' cgd-nav--open' : ''}`} aria-label="Professional dashboard navigation">
           <div className="cgd-nav__greeting">
             <ProfileAvatar 
               photoUrl={profile?.photoUrl} 
