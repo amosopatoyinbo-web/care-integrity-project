@@ -352,7 +352,7 @@ a.cgd-nav__item { text-decoration: none; box-sizing: border-box; }
 .cgd-ov-stat__label { font-weight: 700; font-size: 0.84rem; color: var(--trust-blue); }
 .cgd-ov-stat__sub { font-size: 0.74rem; color: var(--charcoal-pale); }
 
-.cgd-ov-label { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--charcoal-pale); margin-bottom: 12px; }
+.cgd-ov-label { display: block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--charcoal-pale); margin-bottom: 12px; }
 
 .cgd-ov-next { display: flex; align-items: center; gap: 16px; border-left: 4px solid var(--integrity-green); }
 .cgd-ov-next__icon {

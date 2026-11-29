@@ -167,7 +167,7 @@ export default function About() {
           <h2 className="about__cta-heading">Ready to Get Started?</h2>
           <div className="about__cta-btns">
             <Link to="/caregiver/register" className="btn btn-white">
-              I'm a Caregiver
+              I'm a Healthcare Professional
             </Link>
             <Link to="/agency/register" className="btn btn-white-outline">
               I'm an Agency

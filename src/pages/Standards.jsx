@@ -92,7 +92,7 @@ export default function Standards() {
             What Does Professional Caregiving Look Like?
           </h1>
           <p className="standards__hero-sub">
-            A caregiver's job description tells them what to do.
+            A care professional's job description tells them what to do.
             Our standards help define <em>how to care</em>.
           </p>
         </div>

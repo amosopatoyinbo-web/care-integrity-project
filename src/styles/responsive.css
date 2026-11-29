@@ -146,3 +146,11 @@ img, video { max-width: 100%; }
   .cp-topbar__right .btn { padding: 7px 10px; font-size: 0.72rem; }
   .cgd-ov-welcome__title, .adb-welcome__heading { font-size: 1.2rem; }
 }
+
+/* Touch screens: minimum tap sizes for small controls found in the mobile audit. */
+@media (hover: none) and (pointer: coarse) {
+  button[aria-label="Show password"], button[aria-label="Hide password"] { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .cip-subnav__crumbs a, .cip-subnav__crumb-btn { display: inline-flex; align-items: center; min-height: 36px; }
+  .cbs-clear, .adb-panel__viewall { min-height: 36px; padding: 0 4px; }
+  .cgd-nav__item, .adb-nav__item, .cbs-active__chip { min-height: 40px; }
+}

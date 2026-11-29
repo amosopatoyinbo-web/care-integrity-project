@@ -702,7 +702,7 @@ export default function AgencyDashboard() {
                 </div>
               )) : <div className="adb-empty">No recognitions given yet.</div>}
               <p style={{ marginTop: 20, fontSize: '0.84rem', color: 'var(--charcoal-light)' }}>
-                To recognize a caregiver, visit their profile and use the recognition action from there.
+                To recognize a professional, visit their profile and use the recognition action from there.
               </p>
             </div>
           )}

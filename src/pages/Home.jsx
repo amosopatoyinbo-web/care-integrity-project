@@ -170,7 +170,7 @@ export default function Home() {
             </p>
             <div className="h-hero__ctas">
               <Link to="/caregiver/register" className="btn btn-green btn-lg">
-                I&rsquo;m a Caregiver
+                I&rsquo;m a Healthcare Professional
               </Link>
               <Link to="/agency/register" className="btn btn-white-outline btn-lg">
                 I&rsquo;m an Agency / Employer
@@ -531,7 +531,7 @@ export default function Home() {
               What Does Professional Caregiving Look Like?
             </h2>
             <p className="section-subheading">
-              A caregiver&rsquo;s job description tells them what to do.
+              A care professional&rsquo;s job description tells them what to do.
               Our standards help define <em>how to care</em>.
             </p>
           </div>
@@ -756,7 +756,7 @@ export default function Home() {
           </p>
           <div className="h-final__ctas">
             <Link to="/caregiver/register" className="btn btn-green btn-lg">
-              I&rsquo;m a Caregiver
+              I&rsquo;m a Healthcare Professional
             </Link>
             <Link to="/agency/register" className="btn btn-white-outline btn-lg">
               I&rsquo;m an Agency / Employer

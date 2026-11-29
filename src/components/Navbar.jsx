@@ -168,7 +168,7 @@ export default function Navbar() {
             ) : (
               <>
                 <Link to="/caregiver/login" className="btn btn-green-outline btn-sm">
-                  Caregiver Login
+                  Professional Login
                 </Link>
                 <Link to="/agency/login" className="btn btn-blue-outline btn-sm">
                   Agency Login
@@ -250,7 +250,7 @@ export default function Navbar() {
           ) : (
             <>
               <Link to="/caregiver/login" className="btn btn-green-outline" onClick={close}>
-                Caregiver Login
+                Professional Login
               </Link>
               <Link to="/agency/login" className="btn btn-blue-outline" onClick={close}>
                 Agency Login
