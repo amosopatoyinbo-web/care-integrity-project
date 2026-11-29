@@ -30,7 +30,7 @@
 
 /* ── Logo ── */
 .login-logo-link { display: block; margin-bottom: 32px; }
-.login-logo      { height: 56px; width: auto; display: block; }
+.login-logo      { height: 56px; width: auto; display: block; margin: 0 auto; }
 
 /* ── Tabs ── */
 .login-tabs {
@@ -275,3 +275,6 @@
   margin-bottom: 20px;
   box-shadow: 0 4px 16px rgba(46,175,143,0.3);
 }
+
+/* Official tagline under the logo */
+.login-tagline { display: block; margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--trust-blue, #0f4c81); letter-spacing: 0.01em; }

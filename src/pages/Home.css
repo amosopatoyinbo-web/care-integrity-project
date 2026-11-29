@@ -1681,3 +1681,11 @@
     transition: none;
   }
 }
+
+/* ── Campaign band (above the footer) ───────────────── */
+.h-campaign { background: #f1f6f0; border-top: 1px solid rgba(120, 160, 115, 0.35); }
+.h-campaign__inner { max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; text-align: center; }
+.h-campaign__leaf { width: 56px; height: 56px; border-radius: 50%; }
+.h-campaign__message { margin: 0; font-family: var(--font-heading); font-size: clamp(1.15rem, 2.4vw, 1.6rem); font-weight: 700; color: var(--trust-blue); line-height: 1.35; }
+.h-campaign__btn { min-height: 44px; }
+@media (max-width: 600px) { .h-campaign__inner { flex-direction: column; gap: 14px; padding: 32px 20px; } }

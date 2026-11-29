@@ -447,3 +447,6 @@
   margin-top: 8px;
   margin-left: 28px;
 }
+
+/* Official tagline in the registration header */
+.ob-page__brand-tagline { margin: 2px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--trust-blue, #0f4c81); }

@@ -39,8 +39,7 @@
   width: auto;
   display: block;
   object-fit: contain;
-  /* Invert to white so it shows clearly on the dark blue footer */
-  filter: brightness(0) invert(1);
+  /* Official white logo: white lettering, green leaf. */
 }
 
 .footer__blurb {

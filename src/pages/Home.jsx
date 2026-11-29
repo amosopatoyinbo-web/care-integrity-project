@@ -156,12 +156,12 @@ export default function Home() {
         <div className="h-hero__overlay" aria-hidden="true"></div>
         <div className="h-hero__inner">
           <div className="h-hero__text">
-            <p className="h-hero__eyebrow">A Professional Standard for Caregiving</p>
+            <p className="h-hero__eyebrow">Equipping caregivers. Elevating Care.</p>
             <h1 className="h-hero__heading" id="hero-heading">
               Caregiving Deserves<br />a Professional Standard.
             </h1>
             <p className="h-hero__tagline">
-              Because care is more than a job. It is a responsibility.
+              More than a platform. A movement to elevate care.
             </p>
             <p className="h-hero__body">
               The Care Integrity Project helps define, equip, recognize, and grow
@@ -766,6 +766,15 @@ export default function Home() {
             Trusted Care &middot; Stronger Communities &middot; A Brighter Future
           </p>
           <p className="h-final__name">THE CARE INTEGRITY PROJECT</p>
+        </div>
+      </section>
+
+      {/* ── Campaign band ───────────────────────── */}
+      <section className="h-campaign" aria-label="Our campaign">
+        <div className="h-campaign__inner">
+          <img src="/icon-192.png" alt="" className="h-campaign__leaf" aria-hidden="true" />
+          <p className="h-campaign__message">More than a platform. A movement to elevate care.</p>
+          <Link to="/caregiver/register" className="btn btn-blue h-campaign__btn">Join the movement</Link>
         </div>
       </section>
 

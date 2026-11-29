@@ -100,6 +100,7 @@ export default function AdminLogin() {
         {/* Logo */}
         <Link to="/" className="login-logo-link">
           <img src="/Main Logo.png" alt="The Care Integrity Project" className="login-logo" />
+              <span className="login-tagline">Equipping caregivers. Elevating Care.</span>
         </Link>
 
         {/* Heading */}

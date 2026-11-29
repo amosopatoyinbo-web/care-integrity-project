@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authApi, auth } from '../../lib/api'
 import OTPVerification from '../../components/OTPVerification'
@@ -173,6 +173,7 @@ export default function CaregiverLogin() {
         {/* Logo */}
         <Link to="/" className="login-logo-link">
           <img src="/Main Logo.png" alt="The Care Integrity Project" className="login-logo" />
+              <span className="login-tagline">Equipping caregivers. Elevating Care.</span>
         </Link>
 
         {/* Heading */}
@@ -257,7 +258,7 @@ export default function CaregiverLogin() {
 
         {/* Register link */}
         <Link to="/caregiver/register" className="btn btn-green-outline login-register-btn">
-          Create Caregiver Profile
+          Create Professional Profile
         </Link>
 
         {/* Wrong page? */}

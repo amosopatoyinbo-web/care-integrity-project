@@ -19,7 +19,7 @@ export default function Footer() {
           {/* Column 1: About */}
           <div className="footer__col">
             <div className="footer__logo">
-              <img src="/Main Logo.png" alt="The Care Integrity Project" className="footer__logo-img" onError={(e) => e.target.src='/image 5.png'} />
+              <img src="/Footer Logo.png" alt="The Care Integrity Project" className="footer__logo-img" />
             </div>
             <p className="footer__blurb">
               We believe caregivers should be equipped before they are expected to perform-
@@ -27,7 +27,7 @@ export default function Footer() {
               standard for caregiving across every setting.
             </p>
             <p className="footer__tagline">
-              "Because care is more than a job. It is a responsibility."
+              Equipping caregivers. Elevating Care.
             </p>
           </div>
 

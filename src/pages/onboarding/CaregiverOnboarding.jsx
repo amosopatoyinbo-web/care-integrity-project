@@ -726,6 +726,7 @@ export default function CaregiverOnboarding() {
         </Link>
         <div className="ob-page__top-right">
           <p className="ob-page__tag">Professional Registration</p>
+          <p className="ob-page__brand-tagline">Equipping caregivers. Elevating Care.</p>
           <p className="ob-page__signin">
             Already have an account?{' '}
             <a href="/caregiver/login" className="ob-page__signin-link">Sign in</a>

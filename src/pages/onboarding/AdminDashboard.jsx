@@ -657,7 +657,7 @@ function CaregiverCard({ caregiver, onDelete }) {
           }}
           onClick={() => onDelete(caregiver._id, caregiver.fullName)}
         >
-          🗑️ Delete Caregiver Profile
+          🗑️ Delete Professional Profile
         </button>
       </div>
     </div>

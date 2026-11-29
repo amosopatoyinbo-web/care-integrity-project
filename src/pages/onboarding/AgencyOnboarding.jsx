@@ -531,6 +531,7 @@ export default function AgencyOnboarding() {
         <Link to="/" className="ob-logo-link"><img src="/Main Logo.png" alt="The Care Integrity Project" className="ob-logo" /></Link>
         <div className="ob-page__top-right">
           <p className="ob-page__tag">Agency Registration</p>
+          <p className="ob-page__brand-tagline">Equipping caregivers. Elevating Care.</p>
           <p className="ob-page__signin">
             Already have an account?{' '}
             <a href="/agency/login" className="ob-page__signin-link">Sign in</a>

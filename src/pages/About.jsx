@@ -8,9 +8,9 @@ export default function About() {
       <section className="about__hero">
         <div className="about__hero-inner">
           <h1 className="about__hero-title">
-            Caregiving Is More Than a Job.
+            Equipping caregivers.
             <br />
-            <span className="about__hero-emphasis">It is a responsibility.</span>
+            <span className="about__hero-emphasis">Elevating Care.</span>
           </h1>
           <p className="about__hero-sub">
             The Care Integrity Project was created to bring a professional standard to
