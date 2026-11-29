@@ -305,6 +305,20 @@ export const documentAccessApi = {
 }
 
 /* Admin credential document review */
+export const accountReviewApi = {
+  policy:      ()                       => api.get('/account-review/policy'),
+  me:          ()                       => api.get('/account-review/me'),
+  addDocument: (kind, doc)              => api.post('/account-review/documents', { kind, key: doc.key, token: doc.token, name: doc.filename, consent: true }),
+  file:        (id)                     => api.get(`/account-review/documents/${id}/file`),
+  submit:      (npiNumber)              => api.post('/account-review/submit', npiNumber !== undefined ? { npiNumber } : {}),
+}
+export const adminAccountsApi = {
+  settings:       ()                    => api.get('/admin/accounts/settings'),
+  updateSettings: (accountReviewRequired) => api.put('/admin/accounts/settings', { accountReviewRequired }),
+  queue:          (type, state)         => api.get(`/admin/accounts/queue?type=${type}&state=${state || 'submitted'}`),
+  file:           (id)                  => api.get(`/admin/accounts/documents/${id}/file`),
+  act:            (type, id, action, reason) => api.post(`/admin/accounts/${type}/${id}/${action}`, reason ? { reason } : {}),
+}
 export const hiringReviewApi = {
   settings:       ()                  => api.get('/admin/hiring/settings'),
   updateSettings: (patch)             => api.put('/admin/hiring/settings', patch),

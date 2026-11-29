@@ -16,6 +16,7 @@ import { caregiverChecklist, progress, isNewProfile } from '../../components/pro
 import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
+import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -666,6 +667,7 @@ export default function CaregiverDashboard() {
                 </p>
               </div>
 
+              <AccountStatusPanel type="caregiver" />
               <ProfileCompletionCard items={checklist} userId={pcUserId} onTab={goTab} />
 
               <div className="cgd-ov-stats">

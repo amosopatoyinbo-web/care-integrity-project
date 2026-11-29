@@ -1,9 +1,10 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BackButton from '../../components/BackButton'
 import ProgressBar from '../../components/onboarding/ProgressBar'
 import ChipSelect from '../../components/onboarding/ChipSelect'
-import { authApi, agencyApi, uploadApi, auth } from '../../lib/api'
+import { authApi, agencyApi, uploadApi, auth, accountReviewApi } from '../../lib/api'
+import RegistrationVerification, { attachRegistrationDocs } from '../../components/accountReview/RegistrationVerification'
 import OTPVerification from '../../components/OTPVerification'
 import './AgencyOnboarding.css'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
@@ -148,7 +149,7 @@ function Step3({ data, set }) {
   )
 }
 
-function Step4({ data, set, onUploadBusy }) {
+function Step4({ data, set, onUploadBusy, verifyOn, children }) {
   return (
     <div className="ob-step">
       <div className="ob-step__header">
@@ -163,15 +164,20 @@ function Step4({ data, set, onUploadBusy }) {
       <Field label="Business Address" id="address" required><Input id="address" placeholder="Full street address" value={data.address} onChange={v => set('address', v)} /></Field>
       <Field label="Authorized Representative" id="rep" required hint="Person legally authorized to act on behalf of the organization."><Input id="rep" placeholder="Full name" value={data.rep} onChange={v => set('rep', v)} /></Field>
       <Field label="Business Email" id="bizEmail" required><Input id="bizEmail" type="email" placeholder="official@organization.com" value={data.bizEmail} onChange={v => set('bizEmail', v)} /></Field>
-      <div className="ob-section-label" style={{ marginTop: 24 }}>Supporting Documents (Optional)</div>
+      <div className="ob-section-label" style={{ marginTop: 24 }}>{verifyOn ? 'Business Registration (required for approval)' : 'Supporting Documents (Optional)'}</div>
       <div style={{ marginBottom: 8 }}>
         {/* Stored privately the moment it is chosen; only our verification team can open it. */}
-        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label="Upload verification document" />
+        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label={verifyOn ? 'Upload business registration' : 'Upload verification document'} />
       </div>
-      <p className="ob-hint">Business license, certificate of incorporation, or other verification document.</p>
+      <p className="ob-hint">{verifyOn
+        ? 'Certificate of organization or good standing from the Secretary of State.'
+        : 'Business license, certificate of incorporation, or other verification document.'}</p>
+      {children}
       <div className="ag-pending-notice">
         <div className="ag-pending-badge">Verification Pending</div>
-        <p>Your profile will be reviewed after submission. You can begin using the platform while verification is in progress.</p>
+        <p>{verifyOn
+          ? 'Our team reviews every new agency. You can complete your profile right away, and you can search caregivers and send requests once your account is approved.'
+          : 'Your profile will be reviewed after submission. You can begin using the platform while verification is in progress.'}</p>
       </div>
     </div>
   )
@@ -195,6 +201,12 @@ export default function AgencyOnboarding() {
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
   const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
+  // Account verification documents (shown only while the admin approval switch is on)
+  const [policy, setPolicy] = useState(null)
+  const [verify, setVerify] = useState({ docs: {}, consent: false, npi: '' })
+  const [verifyBusy, setVerifyBusy] = useState({})
+  useEffect(() => { accountReviewApi.policy().then(setPolicy).catch(() => {}) }, [])
+  const verifyOn = !!policy?.accountReviewRequired
   const emailStatus = useEmailAvailability(s1.email)
   const [docBusy, setDocBusy] = useState(false)
 
@@ -290,7 +302,7 @@ export default function AgencyOnboarding() {
     }
     if (step === 4) {
       return s4.legalName && s4.address && s4.rep && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
-        && !docBusy
+        && !docBusy && !Object.values(verifyBusy).some(Boolean)
     }
     return true
   }
@@ -455,6 +467,15 @@ export default function AgencyOnboarding() {
         }
       }
 
+      // Account verification: the business registration above plus the documents from the verification block.
+      if (verifyOn) {
+        const docs = { ...verify.docs, ...(s4.doc?.key ? { business_registration: s4.doc } : {}) }
+        if (Object.values(docs).some(Boolean)) {
+          const v = await attachRegistrationDocs(docs, { npi: verify.npi })
+          if (v.failed.length) toast.error(`Your account was created, but we could not attach: ${v.failed.join(', ')}. Please upload ${v.failed.length === 1 ? 'it' : 'them'} again from your dashboard.`, { duration: 15000 })
+        }
+      }
+
       // Step 5: Navigate to dashboard
       console.log('[AgencyOnboarding] Registration complete! Navigating to dashboard...')
       navigate('/agency/dashboard')
@@ -520,7 +541,16 @@ export default function AgencyOnboarding() {
           {step === 1 && <Step1 data={s1} set={setter(setS1)} error={apiError} validationErrors={validationErrors} emailStatus={emailStatus} />}
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
-          {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} />}
+          {step === 4 && (
+        <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} verifyOn={verifyOn}>
+          {verifyOn && (
+            <RegistrationVerification type="agency" value={verify.docs} onChange={docs => setVerify(v => ({ ...v, docs }))}
+              consent={verify.consent} onConsent={consent => setVerify(v => ({ ...v, consent }))}
+              npi={verify.npi} onNpi={npi => setVerify(v => ({ ...v, npi }))}
+              onUploadBusy={(k, b) => setVerifyBusy(prev => ({ ...prev, [k]: b }))} />
+          )}
+        </Step4>
+      )}
         </div>
         {apiError && step === 4 && (
           <p className="ob-error ob-error--banner" role="alert" style={{ padding: '0 0 12px' }}>{apiError}</p>

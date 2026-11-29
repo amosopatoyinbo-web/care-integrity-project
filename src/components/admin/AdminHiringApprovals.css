@@ -28,3 +28,11 @@
 @media (max-width: 600px) {
   .ahr-switch { align-items: flex-start; }
 }
+
+/* Account approvals (admin). aac- prefix. */
+.aac-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin: 10px 0; }
+.aac-details div { min-width: 0; }
+.aac-details dt { font-size: 0.72rem; color: var(--charcoal-pale, #888); }
+.aac-details dd { margin: 2px 0 0; font-size: 0.86rem; color: var(--charcoal, #222); overflow-wrap: anywhere; }
+.aac-docs { margin: 8px 0; font-size: 0.86rem; }
+.aac-lookups { margin: 6px 0 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.8; }

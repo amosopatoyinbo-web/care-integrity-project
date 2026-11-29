@@ -16,6 +16,7 @@ import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiri
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
 import { agencyChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
+import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
 
 /* ── Helpers ─────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -534,6 +535,7 @@ export default function AgencyDashboard() {
                 <p className="adb-welcome__sub">{agency?.location} · {agency?.size}</p>
               </div>
 
+              <AccountStatusPanel type="agency" />
               <ProfileCompletionCard items={checklist} userId={pcUserId} onTab={goTab} title="Complete your organization profile" />
 
               <div className="adb-stat-grid">

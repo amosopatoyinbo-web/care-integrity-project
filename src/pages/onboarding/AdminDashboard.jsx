@@ -7,6 +7,7 @@ import { homePath } from '../../lib/navTrail'
 import './AgencyDashboard.css'
 import AdminTrustQueues from '../../components/admin/AdminTrustQueues'
 import AdminHiringApprovals from '../../components/admin/AdminHiringApprovals'
+import AdminAccountApprovals from '../../components/admin/AdminAccountApprovals'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 export default function AdminDashboard() {
@@ -162,6 +163,9 @@ export default function AdminDashboard() {
       <div className="adb-container" style={{ padding: '40px', maxWidth: '1200px', margin: '0 auto' }}>
         
         {error && <div className="cgd-error" role="alert">{error}</div>}
+
+        {/* New account approval switch and queue */}
+        <AdminAccountApprovals />
 
         {/* Employment verification, credential reviews and document access requests */}
         <AdminTrustQueues />

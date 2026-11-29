@@ -1,10 +1,11 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BackButton from '../../components/BackButton'
 import ProgressBar from '../../components/onboarding/ProgressBar'
 import ChipSelect from '../../components/onboarding/ChipSelect'
 import OTPVerification from '../../components/OTPVerification'
-import { authApi, caregiverApi, uploadApi, auth } from '../../lib/api'
+import { authApi, caregiverApi, uploadApi, auth, accountReviewApi } from '../../lib/api'
+import RegistrationVerification, { attachRegistrationDocs } from '../../components/accountReview/RegistrationVerification'
 import { EMPLOYMENT_STATUS_OPTIONS, US_STATES } from '../../constants/professionalCategories'
 import { getCategory, groupedCategories, categoryLabel, CATEGORY_FIELDS, optionsFor, incompatibleSelections, pruneSelections } from '../../constants/categories'
 import './CaregiverOnboarding.css'
@@ -351,6 +352,12 @@ export default function CaregiverOnboarding() {
   const onUploadBusy = (i, busy) => setUploadsBusy(prev => ({ ...prev, [i]: busy }))
   const anyUploadBusy = Object.values(uploadsBusy).some(Boolean)
 
+  // Account verification documents (shown only while the admin approval switch is on)
+  const [policy, setPolicy] = useState(null)
+  const [verify, setVerify] = useState({ docs: {}, consent: false })
+  useEffect(() => { accountReviewApi.policy().then(setPolicy).catch(() => {}) }, [])
+  const verifyOn = !!policy?.accountReviewRequired
+
   /* Changing category: drop Experience-step selections that don't apply to the new role
      (after confirming), and clear license fields if the new role has no credential question. */
   async function handleRoleChange(newRole) {
@@ -634,6 +641,10 @@ export default function CaregiverOnboarding() {
         }
       }
       sessionStorage.removeItem('cip_pending_profile_data') // never re-add from an old session
+      if (verifyOn && Object.values(verify.docs).some(Boolean)) {
+        const v = await attachRegistrationDocs(verify.docs)
+        if (v.failed.length) toast.error(`Your account was created, but we could not attach: ${v.failed.join(', ')}. Please upload ${v.failed.length === 1 ? 'it' : 'them'} again from your dashboard.`, { duration: 15000 })
+      }
       if (notSaved.length) {
         // The account exists; tell the user exactly what to re-add from the dashboard.
         // Toast stays visible after the redirect to the profile page.
@@ -724,6 +735,11 @@ export default function CaregiverOnboarding() {
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} onRoleChange={handleRoleChange} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} role={s2.role} />}
           {step === 4 && <Step4 data={s4} set={setter(setS4)} onUploadBusy={onUploadBusy} role={s2.role} />}
+      {step === 4 && verifyOn && (
+        <RegistrationVerification type="caregiver" licensed={policy.licensedRoles?.includes(s2.role)} value={verify.docs}
+          onChange={docs => setVerify(v => ({ ...v, docs }))} consent={verify.consent} onConsent={consent => setVerify(v => ({ ...v, consent }))}
+          onUploadBusy={(k, b) => onUploadBusy(`verify-${k}`, b)} />
+      )}
           {step === 5 && <Step5 data={s5} set={setter(setS5)} />}
         </div>
 
