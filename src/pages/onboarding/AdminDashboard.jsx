@@ -8,6 +8,7 @@ import './AgencyDashboard.css'
 import AdminTrustQueues from '../../components/admin/AdminTrustQueues'
 import AdminHiringApprovals from '../../components/admin/AdminHiringApprovals'
 import AdminAccountApprovals from '../../components/admin/AdminAccountApprovals'
+import AdminFeatureSwitches from '../../components/admin/AdminFeatureSwitches'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 export default function AdminDashboard() {
@@ -172,6 +173,9 @@ export default function AdminDashboard() {
 
         {/* Hiring approval switches and the offer/hire review queues */}
         <AdminHiringApprovals />
+
+        {/* Recognition / accountability on-off switches */}
+        <AdminFeatureSwitches />
 
         {/* Training Statistics */}
         {trainingStats && (

@@ -3,16 +3,16 @@ import { FiCheckCircle, FiAlertCircle, FiClock, FiFileText } from 'react-icons/f
 import { documentAccessApi } from '../../lib/api'
 import './TrustBadges.css'
 
-/* Verified / Unverified badge. `status` is the stored record status:
-   'verified' -> Verified; everything else -> Unverified (with "under review" when pending). */
+/* Verified / Self-reported badge. `status` is the stored record status:
+   'verified' -> Verified; everything else -> Self-reported (with "in review" when pending). */
 export function TrustBadge({ status, compact = false }) {
   if (status === 'verified') {
     return <span className="tb tb--verified" title="Reviewed and approved by The Care Integrity Project"><FiCheckCircle aria-hidden="true" /> Verified</span>
   }
   return (
-    <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Verification in progress' : 'Not yet verified by The Care Integrity Project'}>
+    <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Verification in progress' : 'Added by the professional; not yet verified by The Care Integrity Project'}>
       {status === 'pending_verification' ? <FiClock aria-hidden="true" /> : <FiAlertCircle aria-hidden="true" />}
-      {status === 'pending_verification' && !compact ? 'Unverified · in review' : 'Unverified'}
+      {status === 'pending_verification' && !compact ? 'Self-reported · in review' : 'Self-reported'}
     </span>
   )
 }

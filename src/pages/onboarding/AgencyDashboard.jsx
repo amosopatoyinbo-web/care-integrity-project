@@ -17,6 +17,7 @@ import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCom
 import { agencyChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
+import { useFeatures } from '../../lib/features'
 
 /* ── Helpers ─────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -278,6 +279,8 @@ function AccountabilityForm({ knownCaregivers, onDone, onRefresh }) {
 const REQUEST_TABS = REQUEST_TAB_DEFS
 
 export default function AgencyDashboard() {
+  const features = useFeatures() // admin switches: recognition, accountability
+  const featureOn = k => (k === 'recognition' || k === 'accountability') ? features[k] : true
   const [tab, setTab]                   = useState('overview')
   const [reqTab, setReqTab]             = useState('all')
   const [navOpen, setNavOpen]           = useState(false)
@@ -419,7 +422,7 @@ export default function AgencyDashboard() {
     { key: 'verifications',  label: 'Employment Verifications',value: pendingVerif.length,         sub: 'Pending review',               color: 'var(--calm-aqua)' },
     { key: 'recognition',    label: 'Recognition Given',       value: recognition.length,          sub: 'All time',                     color: 'var(--accent-gold)' },
     { key: 'accountability', label: 'Accountability Reports',  value: accountability.length,       sub: 'Documented',                   color: '#c0392b' },
-  ]
+  ].filter(c => featureOn(c.key))
 
   const QUICK_ACTIONS = [
     { label: 'Browse Caregivers',      icon: FiUsers,       to: '/caregivers/browse', primary: true },
@@ -427,7 +430,7 @@ export default function AgencyDashboard() {
     { label: 'Recognize a Caregiver',  icon: FiAward,       tab: 'recognition' },
     { label: 'Interview Requests',     icon: FiCalendar,    tab: 'requests' },
     { label: 'Accountability Reports', icon: FiFileText,    tab: 'accountability' },
-  ]
+  ].filter(a => featureOn(a.tab))
 
   const checklist = agencyChecklist(agency)
   const profileIncomplete = checklist.length > 0 && progress(checklist).done < checklist.length
@@ -442,7 +445,7 @@ export default function AgencyDashboard() {
     { key: 'recognition',    label: 'Professional Recognition' },
     { key: 'accountability', label: 'Accountability Reports' },
     { key: 'profile',        label: 'Organization Profile', dot: profileIncomplete },
-  ]
+  ].filter(n => featureOn(n.key))
 
   if (loading) return (
     <div className="adb-page">
@@ -684,7 +687,7 @@ export default function AgencyDashboard() {
           )}
 
           {/* ── Recognition ── */}
-          {tab === 'recognition' && (
+          {tab === 'recognition' && features.recognition && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Professional Recognition</div>
               <p className="adb-panel__note">Recognize caregivers for specific Care Integrity Standards. Recognition becomes a permanent part of their profile.</p>
@@ -705,7 +708,7 @@ export default function AgencyDashboard() {
           )}
 
           {/* ── Accountability Reports ── */}
-          {tab === 'accountability' && (
+          {tab === 'accountability' && features.accountability && (
             <div className="adb-panel">
               <div className="adb-section-title" style={{ marginBottom: 12 }}>Accountability Reports</div>
               <p className="adb-panel__note">Document concerns using the FACT → EVIDENCE → RESPONSE → RESOLUTION process. Caregivers are always given an opportunity to respond.</p>

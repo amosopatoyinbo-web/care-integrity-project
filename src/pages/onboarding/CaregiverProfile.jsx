@@ -3,6 +3,7 @@ import { FiArrowLeft } from 'react-icons/fi'
 import { Link, useSearchParams, useLocation } from 'react-router-dom'
 import InterviewRequestModal from './InterviewRequestModal'
 import { caregiverApi, recognitionApi, auth } from '../../lib/api'
+import { useFeatures } from '../../lib/features'
 import trainingApi from '../../lib/trainingApi'
 import { formatTravelDistance, formatWorkAreas } from '../../constants/locations'
 import ProfileAvatar from '../../components/ProfileAvatar'
@@ -42,6 +43,7 @@ function PrivacyGuard() {
 }
 
 export default function CaregiverProfile() {
+  const features = useFeatures() // admin switch: recognition (standards come from recognition)
   const [params]          = useSearchParams()
   const location = useLocation()
   const viewMode          = params.get('view') ?? 'public'
@@ -344,7 +346,7 @@ export default function CaregiverProfile() {
           )}
 
           {/* Standards */}
-          {profile.standards?.length > 0 && (
+          {features.recognition && profile.standards?.length > 0 && (
             <div className="cp-sidebar-section">
               <div className="cp-sidebar-label">Standards Demonstrated</div>
               <div className="cp-standards-chips">
@@ -354,7 +356,7 @@ export default function CaregiverProfile() {
           )}
 
           {/* Recognition */}
-          {recognition.length > 0 && (
+          {features.recognition && recognition.length > 0 && (
             <div className="cp-sidebar-section">
               <div className="cp-sidebar-label">Professional Recognition</div>
               {recognition.map((r, i) => (

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FiSearch, FiSliders, FiX, FiCheckCircle, FiChevronDown } from 'react-icons/fi'
 import { caregiverApi, auth, authApi } from '../../lib/api'
 import RecognitionModal from './RecognitionModal'
+import { useFeatures } from '../../lib/features'
 import InterviewRequestModal from './InterviewRequestModal'
 import { fixMojibake } from '../../lib/fixText'
 import { formatTravelDistance, getCountyShortName } from '../../constants/locations'
@@ -70,6 +71,7 @@ function ChipFilter({ label, options, selected, onToggle }) {
 }
 
 export default function CaregiverBrowse() {
+  const features = useFeatures() // admin switch: recognition
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [q, setQ] = useState(searchParams.get('q') || '')
@@ -307,7 +309,7 @@ export default function CaregiverBrowse() {
                       <div className="cbs-trust">
                         {cg.verifiedEmploymentCount > 0
                           ? <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedEmploymentCount} verified position{cg.verifiedEmploymentCount === 1 ? '' : 's'}</span>
-                          : <span className="cbs-trust__item">Employment unverified</span>}
+                          : <span className="cbs-trust__item">Employment self-reported</span>}
                         {cg.verifiedCredentialCount > 0 && <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedCredentialCount} verified credential{cg.verifiedCredentialCount === 1 ? '' : 's'}</span>}
                       </div>
                       {cg.employmentStatus && <p className="cbr-card__status cbs-status">{statusLabel(cg.employmentStatus)}</p>}
@@ -359,7 +361,7 @@ export default function CaregiverBrowse() {
                     <div className="cbr-card__footer">
                       <Link to={`/caregiver/profile?view=agency&id=${cg._id}`} className="btn btn-blue-outline btn-sm" style={{ flex: 1 }}>View Profile</Link>
                       <button className="btn btn-blue btn-sm" style={{ flex: 1 }} onClick={() => setInterviewCaregiver(cg)}>Connect</button>
-                      <button className="btn btn-green btn-sm" style={{ flex: 1 }} onClick={() => setRecognitionCaregiver(cg)}>Give Recognition</button>
+                      {features.recognition && <button className="btn btn-green btn-sm" style={{ flex: 1 }} onClick={() => setRecognitionCaregiver(cg)}>Give Recognition</button>}
                     </div>
                   </div>
                 )
@@ -385,7 +387,7 @@ export default function CaregiverBrowse() {
           onClose={() => setInterviewCaregiver(null)}
         />
       )}
-      {recognitionCaregiver && (
+      {recognitionCaregiver && features.recognition && (
         <RecognitionModal
           caregiver={recognitionCaregiver}
           onClose={() => setRecognitionCaregiver(null)}

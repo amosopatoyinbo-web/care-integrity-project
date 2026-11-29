@@ -17,6 +17,7 @@ import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestMod
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
+import { useFeatures } from '../../lib/features'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -355,6 +356,7 @@ const TAB_LABELS = {
 
 /* ── Main dashboard ───────────────────────────────────── */
 export default function CaregiverDashboard() {
+  const features = useFeatures() // admin switch: recognition
   const [tab, setTab]               = useState('overview')
   const navigate                    = useNavigate()
   const location                    = useLocation()
@@ -385,7 +387,7 @@ export default function CaregiverDashboard() {
   const latestVerification = empId => verifications.find(v => String(v.employmentId) === String(empId))
 
   async function cancelVerification(req) {
-    if (!req || !(await confirmDialog({ title: 'Cancel verification request?', message: 'The position will stay on your profile as unverified.', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true }))) return
+    if (!req || !(await confirmDialog({ title: 'Cancel verification request?', message: 'The position will stay on your profile as self-reported.', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true }))) return
     try {
       await employmentVerificationApi.cancel(req._id)
       setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
@@ -523,7 +525,7 @@ export default function CaregiverDashboard() {
     { key: 'requests',    value: openOffers.length,                label: 'Job Offers',          sub: 'Waiting for your answer', color: '#d4af37' },
     { key: 'recognition', value: recognition.length,               label: 'Recognition',         sub: 'From employers',         color: '#7b5cd6' },
     { key: 'employment',  value: profile?.employment?.length || 0, label: 'Employment Records',  sub: 'On your profile',        color: '#2f8fbf' },
-  ]
+  ].filter(s => s.key !== 'recognition' || features.recognition)
 
   if (loading) return (
     <div className="cgd-page">
@@ -639,7 +641,7 @@ export default function CaregiverDashboard() {
             { key: 'credentials', label: 'Credentials & Training' },
             { key: 'employment',  label: 'Employment History' },
             { key: 'recognition', label: 'Recognition' },
-          ].map(item => (
+          ].filter(n => n.key !== 'recognition' || features.recognition).map(item => (
             <button key={item.key} className={`cgd-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => { setTab(item.key); setNavOpen(false) }}>
               {item.label}
               {item.count > 0 && <span className="cgd-nav__count">{item.count}</span>}
@@ -906,7 +908,7 @@ export default function CaregiverDashboard() {
           )}
 
           {/* ── Recognition ── */}
-          {tab === 'recognition' && (
+          {tab === 'recognition' && features.recognition && (
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Professional Recognition</h2>
