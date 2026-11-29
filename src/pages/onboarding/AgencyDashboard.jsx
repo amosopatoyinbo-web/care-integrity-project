@@ -41,6 +41,11 @@ const REQ_STATUS = {
   offer_accepted: { label: 'Offer Accepted', cls: 'adb-badge--accepted' },
   offer_declined: { label: 'Offer Declined', cls: 'adb-badge--declined' },
   not_selected:   { label: 'Not Selected',   cls: 'adb-badge--grey'     },
+  offer_pending_review:    { label: 'Offer In Review',   cls: 'adb-badge--review'   },
+  offer_changes_requested: { label: 'Changes Requested', cls: 'adb-badge--pending'  },
+  offer_rejected:          { label: 'Offer Not Approved', cls: 'adb-badge--declined' },
+  hire_pending_review:     { label: 'Hire In Review',    cls: 'adb-badge--review'   },
+  hire_rejected:           { label: 'Hire Not Approved', cls: 'adb-badge--declined' },
 }
 function RequestBadge({ status }) {
   const s = REQ_STATUS[status] || REQ_STATUS.pending

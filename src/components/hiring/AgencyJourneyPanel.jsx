@@ -108,6 +108,56 @@ export default function AgencyJourneyPanel({ req, onUpdated }) {
         </>
       )}
 
+      {s === 'offer_pending_review' && (
+        <>
+          <div className="hj-note">
+            <p>Your offer is waiting for platform review. We will send it to {name} once it is approved, and email you the outcome.</p>
+            <button className="btn btn-blue-outline btn-sm hj-tap" onClick={() => setOfferOpen(true)}>Edit offer</button>
+          </div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'offer_changes_requested' && (
+        <>
+          <div className="hj-prompt">
+            <h4>Changes needed before your offer can be sent</h4>
+            {req.platformReview?.offer?.note && <blockquote className="hj-review-note">{req.platformReview.offer.note}</blockquote>}
+            <div className="hj-actions">
+              <button className="btn btn-green btn-sm hj-tap" onClick={() => setOfferOpen(true)}>Edit offer</button>
+            </div>
+          </div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'offer_rejected' && (
+        <>
+          <div className="hj-note hj-note--closed">
+            Our team could not approve this offer, so it was not sent to {name}.
+            {req.platformReview?.offer?.note && <blockquote className="hj-review-note">{req.platformReview.offer.note}</blockquote>}
+          </div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'hire_pending_review' && (
+        <>
+          <div className="hj-note">Hire confirmed. Waiting for platform approval before it becomes active. We will email you the outcome.</div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'hire_rejected' && (
+        <>
+          <div className="hj-note hj-note--closed">
+            Our team could not approve the hire of {name}.
+            {req.platformReview?.hire?.note && <blockquote className="hj-review-note">{req.platformReview.hire.note}</blockquote>}
+          </div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
       {s === 'offer_declined' && (
         <>
           <div className="hj-note hj-note--closed">{name} declined the offer.</div>

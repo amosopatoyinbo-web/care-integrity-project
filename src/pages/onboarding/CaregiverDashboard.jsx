@@ -42,6 +42,9 @@ const STATUS_MAP = {
   offer_accepted: { label: 'Offer Accepted', cls: 'cgd-badge--accepted' },
   offer_declined: { label: 'Offer Declined', cls: 'cgd-badge--declined' },
   not_selected:   { label: 'Not Selected',   cls: 'cgd-badge--grey'     },
+  cancelled:      { label: 'Closed',         cls: 'cgd-badge--grey'     },
+  hire_pending_review: { label: 'Hire Pending Approval', cls: 'cgd-badge--pending'  },
+  hire_rejected:       { label: 'Hire Not Approved',     cls: 'cgd-badge--declined' },
 }
 function StatusBadge({ status }) {
   const s = STATUS_MAP[status] || STATUS_MAP.pending

@@ -54,6 +54,27 @@ export default function CaregiverJourneyPanel({ req, onUpdated, onOpenEmployment
         </>
       )}
 
+      {s === 'hire_pending_review' && (
+        <>
+          <div className="hj-note hj-note--good">{agency} confirmed your hire. Our team is completing a final review, and we will email you once it is active.</div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'hire_rejected' && (
+        <>
+          <div className="hj-note hj-note--closed">
+            Our team could not approve this hire on the platform.
+            {req.platformReview?.hire?.note && <blockquote className="hj-review-note">{req.platformReview.hire.note}</blockquote>}
+          </div>
+          <Accordion title="Offer details"><OfferTerms offer={req.offer} /></Accordion>
+        </>
+      )}
+
+      {s === 'cancelled' && (
+        <div className="hj-note hj-note--closed">This opportunity with {agency} has been closed.</div>
+      )}
+
       {s === 'hired' && (
         <>
           <div className="hj-note hj-note--good">

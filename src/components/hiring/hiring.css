@@ -85,3 +85,6 @@ textarea.hj-input { min-height: 0; resize: vertical; }
   .hj-actions .btn { flex: 1 1 auto; }
   .hj-terms__row dt { flex-basis: 90px; }
 }
+
+/* Platform review message shown to the agency/caregiver */
+.hj-review-note { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid rgba(15,76,129,0.35); background: rgba(15,76,129,0.04); border-radius: 6px; font-size: 0.86rem; line-height: 1.55; white-space: pre-line; }

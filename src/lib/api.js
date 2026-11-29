@@ -305,6 +305,12 @@ export const documentAccessApi = {
 }
 
 /* Admin credential document review */
+export const hiringReviewApi = {
+  settings:       ()                  => api.get('/admin/hiring/settings'),
+  updateSettings: (patch)             => api.put('/admin/hiring/settings', patch),
+  queue:          (stage, status)     => api.get(`/admin/hiring/queue?stage=${stage}&status=${status || 'pending'}`),
+  act:            (id, stage, action, reason) => api.post(`/admin/hiring/${id}/${stage}/${action}`, reason ? { reason } : {}),
+}
 export const credentialReviewApi = {
   list:     (status)               => api.get(`/admin/credentials?status=${status || 'pending'}`),
   document: (caregiverId, credId)  => api.get(`/admin/credentials/${caregiverId}/${credId}/document`),

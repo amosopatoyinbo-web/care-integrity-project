@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FiX } from 'react-icons/fi'
 import { requestApi } from '../../lib/api'
 import { EMPLOYMENT_TYPES, PAY_UNITS, CURRENCIES, errorMessage } from './hiringJourney'
+import { toast } from '../feedback/feedback'
 
 const pad = n => String(n).padStart(2, '0')
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -25,7 +26,7 @@ export default function OfferModal({ req, onClose, onUpdated }) {
   const [busy, setBusy]   = useState(false)
   const [error, setError] = useState('')
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
-  const revising = req.status === 'offer_sent'
+  const revising = ['offer_sent', 'offer_pending_review', 'offer_changes_requested'].includes(req.status)
   const name = req.caregiverId?.fullName || 'the caregiver'
 
   async function submit(e) {
@@ -56,8 +57,12 @@ export default function OfferModal({ req, onClose, onUpdated }) {
     setBusy(true)
     try {
       const updated = await requestApi.sendOffer(req._id, payload)
-      onUpdated(updated.data || updated)
+      const saved = updated.data || updated
+      onUpdated(saved)
       onClose()
+      toast.success(saved?.status === 'offer_pending_review'
+        ? 'Offer submitted. Our team will review it before it is sent to the caregiver.'
+        : 'Offer sent to the caregiver.')
     } catch (err) {
       setError(errorMessage(err, 'Could not send the offer.'))
       setBusy(false)

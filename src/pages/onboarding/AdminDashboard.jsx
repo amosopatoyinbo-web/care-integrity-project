@@ -6,6 +6,7 @@ import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
 import './AgencyDashboard.css'
 import AdminTrustQueues from '../../components/admin/AdminTrustQueues'
+import AdminHiringApprovals from '../../components/admin/AdminHiringApprovals'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 export default function AdminDashboard() {
@@ -164,6 +165,9 @@ export default function AdminDashboard() {
 
         {/* Employment verification, credential reviews and document access requests */}
         <AdminTrustQueues />
+
+        {/* Hiring approval switches and the offer/hire review queues */}
+        <AdminHiringApprovals />
 
         {/* Training Statistics */}
         {trainingStats && (

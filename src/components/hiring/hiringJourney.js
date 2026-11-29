@@ -24,7 +24,7 @@ export function interviewEndedAt(req, now = Date.now()) {
   return !Number.isNaN(start) && now >= start + INTERVIEW_END_DELAY_MS
 }
 
-const CLOSED = ['declined', 'withdrawn', 'cancelled', 'not_selected', 'offer_declined']
+const CLOSED = ['declined', 'withdrawn', 'cancelled', 'not_selected', 'offer_declined', 'offer_rejected', 'hire_rejected']
 
 /** Where a request sits on the stepper. `current` is a step index; `closed` means the journey stopped there. */
 export function journeyPosition(req, now = Date.now()) {
@@ -37,8 +37,8 @@ export function journeyPosition(req, now = Date.now()) {
     else current = interviewEndedAt(req, now) ? 4 : 3
   }
   else if (s === 'completed' || s === 'not_selected') current = 4
-  else if (s === 'offer_sent' || s === 'offer_declined') current = 5
-  else if (s === 'offer_accepted') current = 6
+  else if (['offer_sent', 'offer_declined', 'offer_pending_review', 'offer_changes_requested', 'offer_rejected'].includes(s)) current = 5
+  else if (s === 'offer_accepted' || s === 'hire_pending_review' || s === 'hire_rejected') current = 6
   else if (s === 'hired') current = 6
   return { current, closed, complete: s === 'hired' }
 }
@@ -49,7 +49,7 @@ export function needsAction(req, role, now = Date.now()) {
   if (role === 'agency') {
     if (s === 'accepted') return true
     if (s === 'scheduled' || s === 'completed') return interviewEndedAt(req, now)
-    return s === 'offer_accepted'
+    return s === 'offer_accepted' || s === 'offer_changes_requested'
   }
   if (s === 'pending' || s === 'offer_sent') return true
   return s === 'scheduled' && !req.caregiverConfirmed
@@ -60,9 +60,9 @@ const TAB_STATUSES = {
   pending:   ['pending'],
   accepted:  ['accepted'],
   interviews:['scheduled', 'completed'],
-  offers:    ['offer_sent', 'offer_accepted'],
+  offers:    ['offer_sent', 'offer_accepted', 'offer_pending_review', 'offer_changes_requested', 'hire_pending_review'],
   hired:     ['hired'],
-  closed:    ['declined', 'not_selected', 'offer_declined'],
+  closed:    ['declined', 'not_selected', 'offer_declined', 'offer_rejected', 'hire_rejected'],
 }
 
 export const REQUEST_TAB_DEFS = [
