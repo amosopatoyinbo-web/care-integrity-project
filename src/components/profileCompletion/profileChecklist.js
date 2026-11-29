@@ -10,6 +10,7 @@ export function caregiverChecklist(p) {
   return [
     { key: 'photo',      label: 'Add a profile photo',              hint: 'Profiles with a photo get more interview requests.', done: has(p.photoUrl), to: edit('sec-photo') },
     { key: 'basics',     label: 'Role, service area and experience', hint: 'Tell agencies what you do and where.',               done: has(p.role) && has(p.serviceArea) && has(p.yearsExp), to: edit('sec-role') },
+    { key: 'zip',        label: 'Add your ZIP code',                hint: 'Lets agencies find you in distance searches. Only the approximate area is used.', done: has(p.zipCode), to: edit('sec-role') },
     { key: 'bio',        label: 'Write your professional bio',      hint: 'A few sentences about your experience.',            done: has(p.bio), to: edit('sec-bio') },
     { key: 'philosophy', label: 'Share your care philosophy',       hint: 'How you approach caregiving.',                      done: has(p.carePhilosophy), to: edit('sec-philosophy') },
     { key: 'care',       label: 'Choose care types and settings',   hint: 'Pick at least one of each.',                        done: has(p.careTypes) && has(p.careSettings), to: edit('sec-caretypes') },
@@ -25,6 +26,7 @@ export function agencyChecklist(a) {
   return [
     { key: 'logo',        label: 'Upload your logo',                 hint: 'Your logo appears on requests professionals receive.', done: has(a.logoUrl), to: edit('sec-logo') },
     { key: 'details',     label: 'Organization name, type and location', hint: 'The basics professionals look for.',             done: has(a.name) && has(a.orgType) && has(a.location), to: edit('sec-details') },
+    { key: 'zip',         label: 'Add your ZIP code',                hint: 'The starting point when you search for professionals by distance.', done: has(a.zipCode), to: edit('sec-details') },
     { key: 'description', label: 'Describe your organization',       hint: 'Who you serve and what it is like to work with you.', done: has(a.description), to: edit('sec-description') },
     { key: 'care',        label: 'Care types and service areas',     hint: 'Pick at least one of each.',                       done: has(a.careTypes) && (has(a.serviceAreas) || has(a.serviceArea)), to: edit('sec-caretypes') },
     { key: 'more',        label: 'Website, year established and size', hint: 'Helps professionals trust your organization.',     done: has(a.website) && has(a.yearEstablished) && has(a.size), to: edit('sec-website') },

@@ -195,6 +195,9 @@ function Step2({ data, set, validationErrors, onRoleChange }) {
       <Field label="Primary Service Area" id="serviceArea" required hint="City, region, or zip code." error={validationErrors.serviceArea}>
         <Input id="serviceArea" placeholder="e.g. Seattle, WA" value={data.serviceArea} onChange={v => set('serviceArea', v)} />
       </Field>
+      <Field label="ZIP Code" id="zipCode" required hint="5-digit US ZIP. Used for distance search; only the approximate area is shown." error={validationErrors.zipCode}>
+        <Input id="zipCode" placeholder="e.g. 40202" value={data.zipCode || ''} onChange={v => set('zipCode', v.replace(/\D/g, '').slice(0, 5))} />
+      </Field>
       <Field label="Professional Bio" id="bio" hint="Appears on your public profile.">
         <Textarea id="bio" placeholder="I am a dedicated professional with a passion for..." value={data.bio} onChange={v => set('bio', v)} rows={4} />
       </Field>
@@ -343,7 +346,7 @@ export default function CaregiverOnboarding() {
     photo: null, photoPreview: '', fullName: '', role: '', 
     employmentStatus: 'open_to_opportunities', 
     licenseNumber: '', licensingState: '', licenseExpiry: '', 
-    years: '', serviceArea: '', bio: '', philosophy: '' 
+    years: '', serviceArea: '', zipCode: '', bio: '', philosophy: '' 
   })
   const [s3, setS3] = useState({ careExp: [], settings: [], careTypes: [], skills: [] })
   // Live email check (step 1) and in-progress document uploads (step 4)
@@ -445,6 +448,9 @@ export default function CaregiverOnboarding() {
       if (!s2.serviceArea || s2.serviceArea.trim().length === 0) {
         errors.serviceArea = 'Please enter your primary service area'
       }
+      if (!/^\d{5}$/.test(String(s2.zipCode || '').trim())) {
+        errors.zipCode = 'Please enter a 5-digit US ZIP code'
+      }
     }
 
     if (stepNum === 5) {
@@ -463,7 +469,7 @@ export default function CaregiverOnboarding() {
         && emailStatus !== 'taken' && emailStatus !== 'checking'
     }
     if (step === 2) {
-      return s2.fullName && s2.role && s2.years && s2.serviceArea
+      return s2.fullName && s2.role && s2.years && s2.serviceArea && /^\d{5}$/.test(String(s2.zipCode || '').trim())
     }
     if (step === 4) return !anyUploadBusy
     if (step === 5) return s5.committed
@@ -560,6 +566,7 @@ export default function CaregiverOnboarding() {
         licensingState: s2.licensingState || undefined,
         licenseExpiry:  s2.licenseExpiry || undefined,
         serviceArea:    s2.serviceArea,
+        zipCode:        s2.zipCode,
         yearsExp:       s2.years,
         bio:            s2.bio,
         carePhilosophy: s2.philosophy,

@@ -113,6 +113,7 @@ function Step2({ data, set, validationErrors }) {
       <Field label="Organization Name" id="orgName" required error={validationErrors.orgName}><Input id="orgName" placeholder="Full organization name" value={data.orgName} onChange={v => set('orgName', v)} /></Field>
       <Field label="Organization Type" id="orgType" required error={validationErrors.orgType}><Select id="orgType" options={ORG_TYPES} value={data.orgType} onChange={v => set('orgType', v)} /></Field>
       <Field label="Primary Location" id="location" required error={validationErrors.location}><Input id="location" placeholder="City, State" value={data.location} onChange={v => set('location', v)} /></Field>
+      <Field label="ZIP Code" id="zipCode" required hint="5-digit US ZIP of your main office. Used as the centre of distance searches." error={validationErrors.zipCode}><Input id="zipCode" placeholder="e.g. 40202" value={data.zipCode || ''} onChange={v => set('zipCode', v.replace(/\D/g, '').slice(0, 5))} /></Field>
       <Field label="Service Area" id="serviceArea" hint="Geographic area where you operate."><Input id="serviceArea" placeholder="e.g. Greater Seattle area" value={data.serviceArea} onChange={v => set('serviceArea', v)} /></Field>
       <Field label="Website" id="website"><Input id="website" type="url" placeholder="https://yourorganization.com" value={data.website} onChange={v => set('website', v)} /></Field>
       <div className="ob-row-2">
@@ -198,7 +199,7 @@ export default function AgencyOnboarding() {
   const [otpExpirySeconds, setOtpExpirySeconds] = useState(600)
 
   const [s1, setS1] = useState({ email: '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false })
-  const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
+  const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', zipCode: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
   const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
   // Account verification documents (shown only while the admin approval switch is on)
@@ -266,6 +267,9 @@ export default function AgencyOnboarding() {
       if (!s2.location || s2.location.trim().length === 0) {
         errors.location = 'Primary location is required'
       }
+      if (!/^\d{5}$/.test(String(s2.zipCode || '').trim())) {
+        errors.zipCode = 'Please enter a 5-digit US ZIP code'
+      }
     }
 
     if (stepNum === 4) {
@@ -298,7 +302,7 @@ export default function AgencyOnboarding() {
         && emailStatus !== 'taken' && emailStatus !== 'checking'
     }
     if (step === 2) {
-      return s2.orgName && s2.orgType && s2.location
+      return s2.orgName && s2.orgType && s2.location && /^\d{5}$/.test(String(s2.zipCode || '').trim())
     }
     if (step === 4) {
       return s4.legalName && s4.address && s4.rep && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
@@ -399,6 +403,7 @@ export default function AgencyOnboarding() {
         name:             s2.orgName,
         orgType:          s2.orgType,
         location:         s2.location,
+        zipCode:          s2.zipCode,
         serviceArea:      s2.serviceArea,
         website:          s2.website,
         yearEstablished:  s2.year,

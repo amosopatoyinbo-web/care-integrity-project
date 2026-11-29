@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FiSearch, FiSliders, FiX, FiCheckCircle, FiChevronDown } from 'react-icons/fi'
-import { caregiverApi, auth, authApi } from '../../lib/api'
+import { caregiverApi, agencyApi, auth, authApi } from '../../lib/api'
 import RecognitionModal from './RecognitionModal'
 import { useFeatures } from '../../lib/features'
 import InterviewRequestModal from './InterviewRequestModal'
@@ -32,6 +32,9 @@ const PAGE_SIZE = 12
 const YEARS = [['', 'Any experience'], ['1', '1+ years'], ['3', '3+ years'], ['6', '6+ years'], ['10', '10+ years']]
 const TRAVEL = [['', 'Any distance'], ['10', 'At least 10 miles'], ['20', 'At least 20 miles'], ['30', 'At least 30 miles'], ['50', '50+ miles']]
 const SORTS = [['relevance', 'Most relevant'], ['verified', 'Most verified'], ['experience', 'Most experience'], ['newest', 'Newest']]
+const RADII = [['10', 'Within 10 miles'], ['25', 'Within 25 miles'], ['50', 'Within 50 miles'], ['100', 'Within 100 miles']]
+// A ZIP, or a place name with a state ("Louisville, KY") before we search by distance.
+const usableNear = v => /^\d{5}$/.test(v) || /[a-z]{2,}.*[\s,][a-z]{2,}/i.test(v)
 /* Chip filters: state key -> dataset key in constants/categories.js, and the label shown */
 const CHIP_FILTERS = [
   ['skills', 'skills', 'Skills'],
@@ -43,6 +46,7 @@ const CHIP_FILTERS = [
 const EMPTY = {
   category: '', skills: [], certifications: [], services: [], experience: [], settings: [],
   license: false, verified: false, verifiedCreds: false, employmentStatus: '', minYears: '', minTravel: '', location: '',
+  near: '', radius: '25', travelCovers: false,
 }
 
 /* Collapsible chip group with "show more". */
@@ -78,6 +82,7 @@ export default function CaregiverBrowse() {
   const [debouncedQ, setDebouncedQ] = useState(q)
   const [filters, setFilters] = useState(EMPTY)
   const [debouncedLocation, setDebouncedLocation] = useState('')
+  const [debouncedNear, setDebouncedNear] = useState('')
   const [sort, setSort] = useState('relevance')
   const [page, setPage] = useState(1)
   const [caregivers, setCaregivers] = useState([])
@@ -91,6 +96,19 @@ export default function CaregiverBrowse() {
   // Debounce typing in the keyword and location boxes
   useEffect(() => { const t = setTimeout(() => setDebouncedQ(q.trim()), 400); return () => clearTimeout(t) }, [q])
   useEffect(() => { const t = setTimeout(() => setDebouncedLocation(filters.location.trim()), 400); return () => clearTimeout(t) }, [filters.location])
+  useEffect(() => { const t = setTimeout(() => setDebouncedNear(filters.near.trim()), 500); return () => clearTimeout(t) }, [filters.near])
+
+  // Agencies: start distance search from their own ZIP code (they can change it).
+  useEffect(() => {
+    if (auth.getUser()?.role !== 'agency') return
+    agencyApi.getMe().then(a => { if (a?.zipCode) setFilters(f => (f.near ? f : { ...f, near: a.zipCode })) }).catch(() => {})
+  }, [])
+  const nearActive = usableNear(debouncedNear)
+  // Nearest first while searching by distance; back to relevance when the distance search is cleared.
+  useEffect(() => {
+    if (nearActive && sort === 'relevance') setSort('distance')
+    if (!nearActive && sort === 'distance') setSort('relevance')
+  }, [nearActive]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Options follow the selected category; with no category, show everything
   const optionsFor = key => (filters.category ? getCategory(filters.category)[key] : allOptions(key))
@@ -103,7 +121,8 @@ export default function CaregiverBrowse() {
     license: filters.license ? '1' : '', verified: filters.verified ? '1' : '', verifiedCreds: filters.verifiedCreds ? '1' : '',
     employmentStatus: filters.employmentStatus, minYears: filters.minYears, minTravel: filters.minTravel,
     location: debouncedLocation, sort, limit: PAGE_SIZE,
-  }), [debouncedQ, filters, debouncedLocation, sort])
+    ...(nearActive ? { near: debouncedNear, radius: filters.radius, travelCovers: filters.travelCovers ? '1' : '' } : {}),
+  }), [debouncedQ, filters, debouncedLocation, debouncedNear, nearActive, sort])
 
   // Any change to the search goes back to page 1
   const paramsKey = JSON.stringify(params)
@@ -148,7 +167,8 @@ export default function CaregiverBrowse() {
   if (filters.minYears) active.push({ label: YEARS.find(y => y[0] === filters.minYears)[1], clear: () => set('minYears', '') })
   if (filters.minTravel) active.push({ label: `Travels ${TRAVEL.find(t => t[0] === filters.minTravel)[1].toLowerCase()}`, clear: () => set('minTravel', '') })
   if (filters.employmentStatus) active.push({ label: EMPLOYMENT_STATUS_OPTIONS.find(o => o.value === filters.employmentStatus)?.label, clear: () => set('employmentStatus', '') })
-  if (filters.location) active.push({ label: `Near ${filters.location}`, clear: () => set('location', '') })
+  if (filters.location) active.push({ label: `Area: ${filters.location}`, clear: () => set('location', '') })
+  if (nearActive) active.push({ label: `${RADII.find(r => r[0] === filters.radius)?.[1] || 'Within 25 miles'} of ${debouncedNear}${filters.travelCovers ? ' (willing to travel)' : ''}`, clear: () => setFilters(f => ({ ...f, near: '', travelCovers: false })) })
   if (filters.license) active.push({ label: 'License on file', clear: () => set('license', false) })
   if (filters.verified) active.push({ label: 'Verified employment', clear: () => set('verified', false) })
   if (filters.verifiedCreds) active.push({ label: 'Verified credentials', clear: () => set('verifiedCreds', false) })
@@ -178,9 +198,24 @@ export default function CaregiverBrowse() {
         {filters.category && <span className="cbs-field__hint">Skills and certifications below are for this category.</span>}
       </label>
 
+      <div className="cbs-field cbs-distance">
+        <label className="cbs-field__label" htmlFor="cbs-near">Distance</label>
+        <input id="cbs-near" className="cbs-input" value={filters.near} onChange={e => set('near', e.target.value)} placeholder="ZIP code or City, State" autoComplete="postal-code" />
+        <select className="cbs-select" aria-label="Search radius" value={filters.radius} onChange={e => set('radius', e.target.value)}>
+          {RADII.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        <label className="cbs-check">
+          <input type="checkbox" checked={filters.travelCovers} onChange={e => set('travelCovers', e.target.checked)} />
+          <span>Only professionals willing to travel this far</span>
+        </label>
+        {filters.near.trim() && !usableNear(filters.near.trim())
+          ? <span className="cbs-field__hint cbs-field__hint--warn" role="status">Enter a 5-digit ZIP code, or a city with its state (for example "Louisville, KY").</span>
+          : <span className="cbs-field__hint">Uses each profile's ZIP code. Professionals without a ZIP don't appear in distance results.</span>}
+      </div>
+
       <label className="cbs-field">
-        <span className="cbs-field__label">Location</span>
-        <input className="cbs-input" value={filters.location} onChange={e => set('location', e.target.value)} placeholder="City, county or ZIP" />
+        <span className="cbs-field__label">Area name</span>
+        <input className="cbs-input" value={filters.location} onChange={e => set('location', e.target.value)} placeholder="City, county or region" />
       </label>
 
       <div className="cbs-row">
@@ -261,7 +296,7 @@ export default function CaregiverBrowse() {
           <label className="cbs-sort">
             <span>Sort</span>
             <select className="cbs-select" value={sort} onChange={e => setSort(e.target.value)}>
-              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {[...(nearActive ? [['distance', 'Nearest']] : []), ...SORTS].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
         </div>
@@ -313,7 +348,7 @@ export default function CaregiverBrowse() {
                         {cg.verifiedCredentialCount > 0 && <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedCredentialCount} verified credential{cg.verifiedCredentialCount === 1 ? '' : 's'}</span>}
                       </div>
                       {cg.employmentStatus && <p className="cbr-card__status cbs-status">{statusLabel(cg.employmentStatus)}</p>}
-                      <p className="cbr-card__area">{fixMojibake(cg.serviceArea)}</p>
+                      <p className="cbr-card__area">{fixMojibake(cg.serviceArea)}{cg.distanceMiles != null && <span className="cbs-distance-tag"> · about {cg.distanceMiles < 1 ? 'less than 1' : Math.round(cg.distanceMiles)} mile{Math.round(cg.distanceMiles) === 1 ? '' : 's'} away</span>}</p>
                       {cg.yearsExp && <p className="cbr-card__years">{fixMojibake(cg.yearsExp)} experience</p>}
 
                       {(verifiedCreds.length > 0 || otherCreds.length > 0) && (

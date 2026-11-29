@@ -83,3 +83,8 @@
   .cbs-drawer-close { display: inline-flex; align-items: center; justify-content: center; }
   .cbs-filters .cbs-apply { display: block; position: sticky; bottom: 0; width: 100%; min-height: 48px; margin-top: 6px; }
 }
+
+/* Distance (radius) search */
+.cbs-distance { display: flex; flex-direction: column; gap: 8px; }
+.cbs-distance-tag { color: var(--integrity-green-dark, #1f8a6f); font-weight: 600; }
+.cbs-field__hint--warn { color: #a05a00; }

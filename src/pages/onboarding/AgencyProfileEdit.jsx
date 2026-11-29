@@ -143,6 +143,7 @@ export default function AgencyProfileEdit() {
         name: profile.name,
         orgType: profile.orgType,
         location: profile.location,
+        zipCode: profile.zipCode ?? undefined,
         serviceArea: profile.serviceArea,
         website: profile.website,
         yearEstablished: profile.yearEstablished,
@@ -282,6 +283,20 @@ export default function AgencyProfileEdit() {
               placeholder="e.g., Seattle, WA"
               required
             />
+          </div>
+          {/* ZIP code (distance search centre) */}
+          <div className="ob-field">
+            <label className="ob-label" htmlFor="zipCode">ZIP Code</label>
+            <input
+              id="zipCode"
+              type="text"
+              inputMode="numeric"
+              className="ob-input"
+              value={profile.zipCode || ''}
+              onChange={e => setProfile({ ...profile, zipCode: e.target.value.replace(/\D/g, '').slice(0, 5) })}
+              placeholder="e.g., 40202"
+            />
+            <p className="ob-hint">Your main office ZIP. Used as the starting point when you search for professionals by distance.</p>
           </div>
 
           {/* Service Area */}

@@ -159,6 +159,7 @@ export default function CaregiverProfileEdit() {
         licensingState: profile.licensingState || undefined,
         licenseExpiry: profile.licenseExpiry || undefined,
         serviceArea: profile.serviceArea,
+        zipCode: profile.zipCode ?? undefined,
         yearsExp: profile.yearsExp,
         bio: profile.bio,
         carePhilosophy: profile.carePhilosophy,
@@ -376,6 +377,20 @@ export default function CaregiverProfileEdit() {
               placeholder="e.g., Greater Seattle Area"
               required
             />
+          </div>
+          {/* ZIP code (distance search) */}
+          <div className="cp-field">
+            <label className="cp-label" htmlFor="zipCode">ZIP Code</label>
+            <input
+              id="zipCode"
+              type="text"
+              inputMode="numeric"
+              className="cp-input"
+              value={profile.zipCode || ''}
+              onChange={e => setProfile({ ...profile, zipCode: e.target.value.replace(/\D/g, '').slice(0, 5) })}
+              placeholder="e.g., 40202"
+            />
+            <small className="cp-hint">Lets agencies find you in distance searches. Only the approximate area is used; your ZIP is not shown on your profile.</small>
           </div>
 
           {/* Years of Experience */}
