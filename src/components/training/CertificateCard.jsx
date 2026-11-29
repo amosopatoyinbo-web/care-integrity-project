@@ -1,3 +1,5 @@
+import { toast } from '../feedback/feedback';
+
 const CertificateCard = ({ certificate }) => {
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
@@ -75,8 +77,9 @@ const CertificateCard = ({ certificate }) => {
           </button>
           <button
             onClick={() => {
-              navigator.clipboard.writeText(certificate.certificateNumber);
-              alert('Certificate number copied to clipboard!');
+              Promise.resolve(navigator.clipboard?.writeText(certificate.certificateNumber))
+                .then(() => toast.success('Certificate number copied to clipboard!'))
+                .catch(() => toast.error('Could not copy. Certificate number: ' + certificate.certificateNumber));
             }}
             className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm font-medium"
           >

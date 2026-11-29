@@ -11,6 +11,7 @@ import './CaregiverOnboarding.css'
 import { FiLock, FiEye, FiEyeOff, FiCamera } from 'react-icons/fi'
 import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
 import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
+import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 const STEPS = ['Account', 'About You', 'Experience', 'Training', 'Commitment']
 
@@ -352,12 +353,14 @@ export default function CaregiverOnboarding() {
 
   /* Changing category: drop Experience-step selections that don't apply to the new role
      (after confirming), and clear license fields if the new role has no credential question. */
-  function handleRoleChange(newRole) {
+  async function handleRoleChange(newRole) {
     const current = { careExperience: s3.careExp, careSettings: s3.settings, careTypes: s3.careTypes, skills: s3.skills }
     const removed = Object.values(incompatibleSelections(newRole, current)).flat()
-    if (removed.length && !window.confirm(
-      `Switching to ${categoryLabel(newRole)} will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}\n\nContinue?`
-    )) return
+    if (removed.length && !(await confirmDialog({
+      title: `Switch to ${categoryLabel(newRole)}?`,
+      message: `This will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}`,
+      confirmText: 'Switch category',
+    }))) return
     if (removed.length) {
       const kept = pruneSelections(newRole, current)
       setS3({ careExp: kept.careExperience, settings: kept.careSettings, careTypes: kept.careTypes, skills: kept.skills })
@@ -633,7 +636,8 @@ export default function CaregiverOnboarding() {
       sessionStorage.removeItem('cip_pending_profile_data') // never re-add from an old session
       if (notSaved.length) {
         // The account exists; tell the user exactly what to re-add from the dashboard.
-        alert(`Your account was created, but we could not save: ${notSaved.join(', ')}.\n\nPlease add ${notSaved.length === 1 ? 'it' : 'them'} again from your dashboard (Credentials & Training / Employment History).`)
+        // Toast stays visible after the redirect to the profile page.
+        toast.error(`Your account was created, but we could not save: ${notSaved.join(', ')}.\n\nPlease add ${notSaved.length === 1 ? 'it' : 'them'} again from your dashboard (Credentials & Training / Employment History).`, { duration: 15000 })
       }
       if (notSaved.length || s4.credentials.length || s4.employment.length) {
         try { updatedProfile = await caregiverApi.getMe() } catch { /* keep earlier profile */ }
@@ -664,7 +668,7 @@ export default function CaregiverOnboarding() {
       
       // Don't throw - let the error handler in OTPVerification deal with it
       // This prevents the component from breaking
-      alert(`Registration failed!\n\nError: ${err.message}\nStatus: ${err.status || 'unknown'}\n\nPlease check the console for details.`)
+      toast.error(`Registration failed: ${err.message || 'Unknown error'}. Please try again.`, { duration: 10000 })
       throw err
     }
   }

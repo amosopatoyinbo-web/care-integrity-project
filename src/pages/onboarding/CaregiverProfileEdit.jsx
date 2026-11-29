@@ -10,6 +10,7 @@ import { homePath } from '../../lib/navTrail'
 import './CaregiverProfile.css'
 import '../../components/PhotoUpload.css'
 import useScrollToHash from '../../components/profileCompletion/useScrollToHash'
+import { confirmDialog } from '../../components/feedback/feedback'
 
 export default function CaregiverProfileEdit() {
   const navigate = useNavigate()
@@ -201,11 +202,13 @@ export default function CaregiverProfileEdit() {
   }
 
   /* Changing category: remove experience/settings/services/skills that don't apply (after confirming). */
-  function handleRoleChange(newRole) {
+  async function handleRoleChange(newRole) {
     const removed = Object.values(incompatibleSelections(newRole, profile)).flat()
-    if (removed.length && !window.confirm(
-      `Switching to ${categoryLabel(newRole)} will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}\n\nContinue?`
-    )) return
+    if (removed.length && !(await confirmDialog({
+      title: `Switch to ${categoryLabel(newRole)}?`,
+      message: `This will remove ${removed.length} selection${removed.length === 1 ? '' : 's'} that don't apply to this role:\n\n${removed.slice(0, 8).join(', ')}${removed.length > 8 ? ', …' : ''}`,
+      confirmText: 'Switch category',
+    }))) return
     setProfile(prev => ({
       ...prev,
       role: newRole,

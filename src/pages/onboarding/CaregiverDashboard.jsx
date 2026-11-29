@@ -15,6 +15,7 @@ import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCom
 import { caregiverChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
 import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
+import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -380,13 +381,13 @@ export default function CaregiverDashboard() {
   const latestVerification = empId => verifications.find(v => String(v.employmentId) === String(empId))
 
   async function cancelVerification(req) {
-    if (!req || !window.confirm('Cancel this verification request? The position will stay on your profile as unverified.')) return
+    if (!req || !(await confirmDialog({ title: 'Cancel verification request?', message: 'The position will stay on your profile as unverified.', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true }))) return
     try {
       await employmentVerificationApi.cancel(req._id)
       setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
       await loadTrust()
       setRecordNotice('Verification request cancelled.')
-    } catch (err) { alert(err.message || 'Could not cancel the request.') }
+    } catch (err) { toast.error(err.message || 'Could not cancel the request.') }
   }
   function handleVerificationSent(saved) {
     setVerifications(list => [saved, ...list.filter(v => v._id !== saved._id)])
@@ -395,13 +396,13 @@ export default function CaregiverDashboard() {
     setRecordNotice('Sent for verification. We will email you with the outcome.')
   }
   async function decideDocRequest(req, action) {
-    if (action === 'revoke' && !window.confirm(`Revoke ${req.agency?.name || 'this agency'}'s access to ${req.credentialName}?`)) return
+    if (action === 'revoke' && !(await confirmDialog({ title: 'Revoke access?', message: `Revoke ${req.agency?.name || 'this agency'}'s access to ${req.credentialName}?`, confirmText: 'Revoke access', danger: true }))) return
     setDocBusy(req._id)
     try {
       const updated = await documentAccessApi.decide(req._id, action)
       setDocRequests(list => list.map(r => (r._id === updated._id ? updated : r)))
       setRecordNotice({ approve: 'Access approved for 30 days.', deny: 'Request declined.', revoke: 'Access revoked.' }[action])
-    } catch (err) { alert(err.message || 'Could not update the request.') }
+    } catch (err) { toast.error(err.message || 'Could not update the request.') }
     finally { setDocBusy(null) }
   }
 

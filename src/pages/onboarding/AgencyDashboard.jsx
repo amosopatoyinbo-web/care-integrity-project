@@ -15,6 +15,7 @@ import AgencyJourneyPanel from '../../components/hiring/AgencyJourneyPanel'
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
 import { agencyChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
+import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 /* ── Helpers ─────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -654,19 +655,19 @@ export default function AgencyDashboard() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-green btn-sm" onClick={async () => {
-                      if (!window.confirm(`Confirm that ${item.caregiverName} worked at your organization as ${item.employment?.role}?`)) return
+                      if (!(await confirmDialog({ title: 'Confirm employment?', message: `Confirm that ${item.caregiverName} worked at your organization as ${item.employment?.role}?`, confirmText: 'Confirm employment' }))) return
                       try {
                         const res = await verificationApi.action(item.caregiverId, item.employment._id, 'verify')
-                        alert(res?.message || 'Thank you. Sent to our verification team.')
-                      } catch (err) { alert(err.message || 'Could not send your confirmation.') }
+                        toast.success(res?.message || 'Thank you. Sent to our verification team.')
+                      } catch (err) { toast.error(err.message || 'Could not send your confirmation.') }
                       loadData()
                     }}>Confirm employment</button>
                     <button className="btn btn-sm" style={{ border: '1.5px solid #c0392b', color: '#c0392b', background: 'transparent' }} onClick={async () => {
-                      if (!window.confirm(`Report that ${item.caregiverName}'s listed position is not accurate?`)) return
+                      if (!(await confirmDialog({ title: 'Dispute this position?', message: `Report that ${item.caregiverName}'s listed position is not accurate?`, confirmText: 'Report as inaccurate', danger: true }))) return
                       try {
                         const res = await verificationApi.action(item.caregiverId, item.employment._id, 'dispute')
-                        alert(res?.message || 'Thank you. Sent to our verification team.')
-                      } catch (err) { alert(err.message || 'Could not send your response.') }
+                        toast.success(res?.message || 'Thank you. Sent to our verification team.')
+                      } catch (err) { toast.error(err.message || 'Could not send your response.') }
                       loadData()
                     }}>Dispute</button>
                   </div>

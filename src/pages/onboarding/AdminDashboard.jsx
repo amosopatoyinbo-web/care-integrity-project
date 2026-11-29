@@ -6,6 +6,7 @@ import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
 import './AgencyDashboard.css'
 import AdminTrustQueues from '../../components/admin/AdminTrustQueues'
+import { toast, confirmDialog } from '../../components/feedback/feedback'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -72,20 +73,22 @@ export default function AdminDashboard() {
         a._id === agencyId ? { ...a, verificationStatus: newStatus } : a
       ))
     } catch (err) {
-      alert('Failed to update verification status')
+      toast.error('Failed to update verification status')
     }
   }
 
   async function handleDeleteAgency(agencyId, agencyName) {
-    const confirmed = window.confirm(
-      `⚠️ DELETE AGENCY: "${agencyName}"?\n\n` +
-      `This will PERMANENTLY delete:\n` +
-      `• Agency profile\n` +
-      `• Associated user account\n` +
-      `• All agency data\n\n` +
-      `⚠️ THIS ACTION CANNOT BE UNDONE!\n\n` +
-      `Type the agency name to confirm deletion.`
-    )
+    const confirmed = await confirmDialog({
+      title: `Delete agency "${agencyName}"?`,
+      message:
+        `This will permanently delete:\n` +
+        `• Agency profile\n` +
+        `• Associated user account\n` +
+        `• All agency data\n\n` +
+        `This action cannot be undone.`,
+      confirmText: 'Delete agency',
+      danger: true,
+    })
     
     if (!confirmed) return
 
@@ -93,23 +96,25 @@ export default function AdminDashboard() {
       await agencyApi.deleteById(agencyId)
       // Remove from local state immediately
       setAgencies(agencies.filter(a => a._id !== agencyId))
-      alert('✓ Agency deleted successfully')
+      toast.success('Agency deleted successfully')
     } catch (err) {
-      alert(`❌ Failed to delete agency: ${err.message || 'Unknown error'}`)
+      toast.error(`Failed to delete agency: ${err.message || 'Unknown error'}`)
     }
   }
 
   async function handleDeleteCaregiver(caregiverId, caregiverName) {
-    const confirmed = window.confirm(
-      `⚠️ DELETE CAREGIVER: "${caregiverName}"?\n\n` +
-      `This will PERMANENTLY delete:\n` +
-      `• Caregiver profile\n` +
-      `• Associated user account\n` +
-      `• All caregiver data\n` +
-      `• Training progress & certificates\n\n` +
-      `⚠️ THIS ACTION CANNOT BE UNDONE!\n\n` +
-      `Click OK to confirm deletion.`
-    )
+    const confirmed = await confirmDialog({
+      title: `Delete caregiver "${caregiverName}"?`,
+      message:
+        `This will permanently delete:\n` +
+        `• Caregiver profile\n` +
+        `• Associated user account\n` +
+        `• All caregiver data\n` +
+        `• Training progress & certificates\n\n` +
+        `This action cannot be undone.`,
+      confirmText: 'Delete caregiver',
+      danger: true,
+    })
     
     if (!confirmed) return
 
@@ -117,9 +122,9 @@ export default function AdminDashboard() {
       await caregiverApi.deleteById(caregiverId)
       // Remove from local state immediately
       setCaregivers(caregivers.filter(c => c._id !== caregiverId))
-      alert('✓ Caregiver deleted successfully')
+      toast.success('Caregiver deleted successfully')
     } catch (err) {
-      alert(`❌ Failed to delete caregiver: ${err.message || 'Unknown error'}`)
+      toast.error(`Failed to delete caregiver: ${err.message || 'Unknown error'}`)
     }
   }
 

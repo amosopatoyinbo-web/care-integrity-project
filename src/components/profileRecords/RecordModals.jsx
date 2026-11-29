@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FiX } from 'react-icons/fi'
 import { caregiverApi, agencyApi, employmentVerificationApi } from '../../lib/api'
 import SecureDocUpload from '../onboarding/SecureDocUpload'
+import { toast } from '../feedback/feedback'
 import './RecordModals.css'
 
 /* Opens the caregiver's own credential document through a short-lived link.
@@ -13,7 +14,7 @@ export async function openCredentialDocument(credentialId) {
     if (tab) { tab.opener = null; tab.location.href = url } else window.location.href = url
   } catch (err) {
     tab?.close()
-    alert(err.message || 'Could not open the document. Please try again.')
+    toast.error(err.message || 'Could not open the document. Please try again.')
   }
 }
 

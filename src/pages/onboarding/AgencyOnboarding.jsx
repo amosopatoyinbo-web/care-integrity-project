@@ -9,6 +9,7 @@ import './AgencyOnboarding.css'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
 import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
 import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
+import { toast } from '../../components/feedback/feedback'
 
 const STEPS = ['Account', 'Organization', 'Services', 'Verification']
 
@@ -449,7 +450,8 @@ export default function AgencyOnboarding() {
           await agencyApi.updateMe({ verificationDocKey: s4.doc.key, verificationDocToken: s4.doc.token })
         } catch (docErr) {
           console.warn('[AgencyOnboarding] Verification document not attached:', docErr.message)
-          alert('Your account was created, but your verification document could not be attached. Our team will contact you, or you can send it again later.')
+          // Toast stays visible after the redirect to the dashboard.
+          toast.error('Your account was created, but your verification document could not be attached. Our team will contact you, or you can send it again later.', { duration: 12000 })
         }
       }
 

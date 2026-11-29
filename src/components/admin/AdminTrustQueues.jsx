@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { employmentVerificationApi, credentialReviewApi, documentAccessApi } from '../../lib/api'
+import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
 import './AdminTrustQueues.css'
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
@@ -11,13 +12,12 @@ async function openSigned(getUrl) {
   try {
     const { url } = await getUrl()
     if (tab) { tab.opener = null; tab.location.href = url } else window.location.href = url
-  } catch (err) { tab?.close(); alert(err.message || 'Could not open the document.') }
+  } catch (err) { tab?.close(); toast.error(err.message || 'Could not open the document.') }
 }
 
-/* Asks for a required reason, then runs the action. */
-function askReason(label) {
-  const r = window.prompt(label)
-  return r === null ? null : r.trim()
+/* Asks for a required reason. Resolves the text, or null when cancelled. */
+function askReason(title, label, confirmText = 'Send') {
+  return promptDialog({ title, label, required: true, confirmText, placeholder: 'The caregiver will see this message.' })
 }
 
 const STATUS_LABEL = { pending: 'Pending review', needs_info: 'Waiting on caregiver', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
@@ -31,23 +31,28 @@ function EmploymentQueue() {
   const [open, setOpen] = useState(null)
   const load = useCallback(async () => {
     setLoading(true)
-    try { setData(await employmentVerificationApi.adminList(status)) } catch (err) { alert(err.message) } finally { setLoading(false) }
+    try { setData(await employmentVerificationApi.adminList(status)) } catch (err) { toast.error(err.message) } finally { setLoading(false) }
   }, [status])
   useEffect(() => { load() }, [load])
 
   async function act(item, kind) {
     let reason
-    if (kind === 'decline') { reason = askReason('Reason for declining (sent to the caregiver):'); if (!reason) return }
-    if (kind === 'request-info') { reason = askReason('What information is needed? (sent to the caregiver)'); if (!reason) return }
-    if (kind === 'approve' && !window.confirm(`Approve ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show a Verified badge.`)) return
+    if (kind === 'decline') { reason = await askReason('Decline this position', 'Reason for declining (sent to the caregiver)', 'Decline'); if (!reason) return }
+    if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the caregiver)'); if (!reason) return }
+    if (kind === 'approve' && !(await confirmDialog({
+      title: 'Approve this position?',
+      message: `Approve ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show a Verified badge.`,
+      confirmText: 'Approve',
+    }))) return
     setBusy(item._id)
     try {
       if (kind === 'approve') await employmentVerificationApi.approve(item._id)
       if (kind === 'decline') await employmentVerificationApi.decline(item._id, reason)
       if (kind === 'request-info') await employmentVerificationApi.requestInfo(item._id, reason)
       if (kind === 'resend') await employmentVerificationApi.resendHr(item._id)
+      toast.success({ approve: 'Position verified.', decline: 'Position declined. The caregiver has been told why.', 'request-info': 'Request sent to the caregiver.', resend: 'HR email sent again.' }[kind])
       await load()
-    } catch (err) { alert(err.message || 'Action failed.') } finally { setBusy(null) }
+    } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }
 
   return (
@@ -131,20 +136,21 @@ function CredentialQueue() {
   const [busy, setBusy] = useState(null)
   const load = useCallback(async () => {
     setLoading(true)
-    try { setData(await credentialReviewApi.list(status)) } catch (err) { alert(err.message) } finally { setLoading(false) }
+    try { setData(await credentialReviewApi.list(status)) } catch (err) { toast.error(err.message) } finally { setLoading(false) }
   }, [status])
   useEffect(() => { load() }, [load])
 
   async function act(row, approve) {
     const key = `${row.caregiverId}:${row.credentialId}`
     let reason
-    if (!approve) { reason = askReason('Why could it not be verified? (sent to the caregiver)'); if (!reason) return }
+    if (!approve) { reason = await askReason("Can't verify this credential", 'Why could it not be verified? (sent to the caregiver)'); if (!reason) return }
     setBusy(key)
     try {
       if (approve) await credentialReviewApi.approve(row.caregiverId, row.credentialId)
       else await credentialReviewApi.decline(row.caregiverId, row.credentialId, reason)
+      toast.success(approve ? `${row.name} verified for ${row.caregiverName}.` : 'Marked as not verified. The caregiver has been told why.')
       await load()
-    } catch (err) { alert(err.message || 'Action failed.') } finally { setBusy(null) }
+    } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }
 
   return (
@@ -191,15 +197,19 @@ function AccessQueue() {
   const [busy, setBusy] = useState(null)
   const load = useCallback(async () => {
     setLoading(true)
-    try { setList(await documentAccessApi.adminList(status)) } catch (err) { alert(err.message) } finally { setLoading(false) }
+    try { setList(await documentAccessApi.adminList(status)) } catch (err) { toast.error(err.message) } finally { setLoading(false) }
   }, [status])
   useEffect(() => { load() }, [load])
 
   async function cancel(r) {
-    const note = window.prompt('Cancel this request? Optional note:', '')
+    const note = await promptDialog({ title: 'Cancel this request?', label: 'Optional note', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true })
     if (note === null) return
     setBusy(r._id)
-    try { await documentAccessApi.adminCancel(r._id, note.trim() || undefined); await load() } catch (err) { alert(err.message) } finally { setBusy(null) }
+    try {
+      await documentAccessApi.adminCancel(r._id, note || undefined)
+      toast.success('Request cancelled.')
+      await load()
+    } catch (err) { toast.error(err.message) } finally { setBusy(null) }
   }
 
   return (
