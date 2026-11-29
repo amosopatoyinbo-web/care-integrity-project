@@ -198,7 +198,10 @@ export default function AgencyOnboarding() {
   const [verifiedToken, setVerifiedToken] = useState('')
   const [otpExpirySeconds, setOtpExpirySeconds] = useState(600)
 
-  const [s1, setS1] = useState({ email: '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false })
+  // Founding invitation: the invite link passes ?invite=<token>&email=<invited email>
+  const inviteParams = new URLSearchParams(window.location.search)
+  const inviteToken = inviteParams.get('invite') || (() => { try { return localStorage.getItem('cip_founding_invite') } catch { return null } })()
+  const [s1, setS1] = useState({ email: inviteParams.get('email') || '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false })
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', zipCode: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
   const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
@@ -396,6 +399,7 @@ export default function AgencyOnboarding() {
       // Step 2: Create agency account FIRST (without uploads)
       console.log('[AgencyOnboarding] Registering agency account...')
       const registrationResponse = await agencyApi.register({
+        ...(inviteToken ? { inviteToken } : {}),
         email:    s1.email,
         password: s1.password,
         phone:    s1.phone,

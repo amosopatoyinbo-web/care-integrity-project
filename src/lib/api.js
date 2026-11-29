@@ -305,6 +305,23 @@ export const documentAccessApi = {
 }
 
 /* Admin credential document review */
+export const billingApi = {
+  plans:    ()      => api.get('/billing/plans'),
+  invite:   (token) => api.get(`/billing/invite/${encodeURIComponent(token)}`),
+  me:       ()      => api.get('/billing/me'),
+  claim:    (token) => api.post('/billing/founding/claim', { token }),
+  activate: ()      => api.post('/billing/founding/activate', {}),
+}
+export const adminBillingApi = {
+  settings:       ()           => api.get('/admin/billing/settings'),
+  updateSettings: (patch)      => api.put('/admin/billing/settings', patch),
+  memberships:    ()           => api.get('/admin/billing/memberships'),
+  invites:        ()           => api.get('/admin/billing/invites'),
+  invite:         (data)       => api.post('/admin/billing/invites', data),
+  resend:         (id)         => api.post(`/admin/billing/invites/${id}/resend`, {}),
+  revoke:         (id)         => api.post(`/admin/billing/invites/${id}/revoke`, {}),
+  extend:         (id, days)   => api.post(`/admin/billing/invites/${id}/extend`, { days }),
+}
 export const accountReviewApi = {
   policy:      ()                       => api.get('/account-review/policy'),
   me:          ()                       => api.get('/account-review/me'),

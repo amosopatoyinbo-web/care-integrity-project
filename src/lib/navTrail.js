@@ -23,6 +23,7 @@ const PUBLIC_TRAILS = {
   '/founding-agency': 'Founding Agency Program',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms',
+  '/pricing': 'Packages & Pricing',
 }
 
 /* Default breadcrumb trail for a route. Pages with dynamic data pass their own `trail` to SubNav. */
@@ -38,6 +39,10 @@ export function getTrail(pathname, search = '') {
     case '/caregiver/profile/edit':
     case '/agency/profile/edit':
       return [dash, { label: 'Edit Profile' }]
+    case '/admin/billing':
+      return [dash, { label: 'Billing & Memberships' }]
+    case '/admin/founding-invites':
+      return [dash, { label: 'Billing & Memberships', to: '/admin/billing' }, { label: 'Founding Invitations' }]
     case '/caregivers/browse':
       return [dash, { label: 'Browse Professionals' }]
     case '/caregiver/profile': {

@@ -165,6 +165,12 @@ export default function AdminDashboard() {
         
         {error && <div className="cgd-error" role="alert">{error}</div>}
 
+        {/* Billing, memberships and Founding invitations */}
+        <div className="abl-quicklinks">
+          <Link to="/admin/billing" className="btn btn-blue">Billing &amp; Memberships</Link>
+          <Link to="/admin/founding-invites" className="btn btn-blue-outline">Founding Invitations</Link>
+        </div>
+
         {/* New account approval switch and queue */}
         <AdminAccountApprovals />
 

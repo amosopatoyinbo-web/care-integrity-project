@@ -34,7 +34,8 @@ const navItems = [
     dropdown: [
       { to: '/for-caregivers',  label: 'For Healthcare Professionals',         desc: 'Build your professional profile' },
       { to: '/for-agencies',    label: 'For Agencies & Employers', desc: 'Equip and recognize your workforce' },
-      { to: '/founding-agency', label: 'Founding Agency Program', desc: 'Help shape the platform — Limited Early Access' },
+      { to: '/founding-agency', label: 'Founding Agency Program', desc: 'By invitation · 30 days complimentary' },
+      { to: '/pricing',         label: 'Packages & Pricing',      desc: 'Free for professionals · plans for employers' },
     ],
   },
 ]

@@ -17,6 +17,7 @@ import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCom
 import { agencyChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
+import MembershipPanel, { MembershipBanner, useMembership } from '../../components/billing/MembershipPanel'
 import { useFeatures } from '../../lib/features'
 
 /* ── Helpers ─────────────────────────────────────────── */
@@ -281,7 +282,8 @@ const REQUEST_TABS = REQUEST_TAB_DEFS
 export default function AgencyDashboard() {
   const features = useFeatures() // admin switches: recognition, accountability
   const featureOn = k => (k === 'recognition' || k === 'accountability') ? features[k] : true
-  const [tab, setTab]                   = useState('overview')
+  const [tab, setTab]                   = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'membership' ? 'membership' : 'overview'))
+  const [membership, setMembership]     = useMembership()
   const [reqTab, setReqTab]             = useState('all')
   const [navOpen, setNavOpen]           = useState(false)
   const navigate                        = useNavigate()
@@ -444,6 +446,7 @@ export default function AgencyDashboard() {
     { key: 'verifications',  label: 'Employment Verification', count: pendingVerif.length },
     { key: 'recognition',    label: 'Professional Recognition' },
     { key: 'accountability', label: 'Accountability Reports' },
+    { key: 'membership',     label: 'Membership', dot: !!membership?.founding?.canActivate || (!!membership?.required && !membership?.access?.active) },
     { key: 'profile',        label: 'Organization Profile', dot: profileIncomplete },
   ].filter(n => featureOn(n.key))
 
@@ -539,6 +542,7 @@ export default function AgencyDashboard() {
               </div>
 
               <AccountStatusPanel type="agency" />
+              <MembershipBanner s={membership} onOpen={() => setTab('membership')} />
               <ProfileCompletionCard items={checklist} userId={pcUserId} onTab={goTab} title="Complete your organization profile" />
 
               <div className="adb-stat-grid">
@@ -776,6 +780,13 @@ export default function AgencyDashboard() {
               <p className="adb-hint" style={{ marginTop: 16 }}>
                 Personal contact information is never exposed while browsing. Reach out through interview requests.
               </p>
+            </div>
+          )}
+
+          {/* ── Membership ── */}
+          {tab === 'membership' && (
+            <div className="adb-panel">
+              <MembershipPanel s={membership} onChange={setMembership} />
             </div>
           )}
 

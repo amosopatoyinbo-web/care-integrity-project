@@ -1,0 +1,29 @@
+/* Agency membership panel + banner. Classes prefixed mb-. */
+.mb-panel { display: grid; gap: 18px; }
+.mb-title { margin: 0; font-family: var(--font-heading); font-size: 1.4rem; color: var(--trust-blue, #0f4c81); }
+.mb-muted { margin: 0; font-size: 0.86rem; color: var(--charcoal-light, #555); line-height: 1.6; }
+.mb-warn { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(232,163,23,0.12); font-size: 0.86rem; }
+.mb-status { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: var(--radius-md, 12px); border: 1px solid rgba(15,76,129,0.15); background: #fff; }
+.mb-status svg { flex-shrink: 0; font-size: 1.4rem; margin-top: 2px; }
+.mb-status div { display: flex; flex-direction: column; gap: 4px; }
+.mb-status strong { color: var(--charcoal, #222); }
+.mb-status span { font-size: 0.88rem; color: var(--charcoal-light, #555); line-height: 1.55; }
+.mb-status--on { border-color: rgba(46,175,143,0.45); background: rgba(46,175,143,0.05); }
+.mb-status--on svg { color: var(--integrity-green-dark, #1f8a6f); }
+.mb-status--off svg { color: #b9770e; }
+.mb-card { padding: 20px; border-radius: var(--radius-md, 12px); background: #fff; border: 1px solid rgba(15,76,129,0.12); display: grid; gap: 10px; }
+.mb-card h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-size: 1.05rem; color: var(--trust-blue, #0f4c81); }
+.mb-card p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--charcoal, #222); }
+.mb-card .btn { justify-self: start; min-height: 44px; }
+.mb-card--invite { border-color: rgba(120,160,115,0.6); background: #f4f8f3; }
+.mb-price strong { font-size: 1.4rem; font-family: var(--font-heading); }
+.mb-list { margin: 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.8; color: var(--charcoal, #222); }
+
+.mb-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin: 0 0 18px; border-radius: var(--radius-md, 12px); background: #fff; border: 1px solid rgba(15,76,129,0.18); font-size: 0.9rem; }
+.mb-banner svg { flex-shrink: 0; font-size: 1.2rem; color: var(--trust-blue, #0f4c81); }
+.mb-banner span { flex: 1; min-width: 200px; }
+.mb-banner .btn { min-height: 40px; }
+.mb-banner--invite { border-color: rgba(120,160,115,0.6); background: #f4f8f3; }
+.mb-banner--invite svg { color: #3f6b3a; }
+.mb-banner--locked { border-color: rgba(185,119,14,0.45); background: #fffaf0; }
+.mb-banner--locked svg { color: #b9770e; }

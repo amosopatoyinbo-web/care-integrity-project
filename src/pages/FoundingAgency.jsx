@@ -11,8 +11,8 @@ const reasons = [
     desc: 'Be known as an organization that doesn\'t just talk about professional caregiving-that actively invests in it. Founding Agencies are building something others will follow.',
   },
   {
-    title: 'Founding Pricing',
-    desc: 'Limited early access is available exclusively to founding participants. As the platform grows, this rate is locked in for those who helped build it.',
+    title: '30 Days Complimentary',
+    desc: 'Founding Agencies receive 30 days of complimentary access, starting when you activate it. No payment details are needed and you are never charged automatically.',
   },
   {
     title: 'Direct Partnership',
@@ -25,6 +25,9 @@ const reasons = [
 ]
 
 const included = [
+  'Search healthcare professionals',
+  'View professional profiles',
+  'Request interviews',
   'Organization profile',
   'Care professional management',
   'Employment verification',
@@ -37,7 +40,7 @@ const included = [
 ]
 
 const asks = [
-  'Participate actively during the 6-month pilot period',
+  'Participate actively during your 30-day Founding period',
   'Provide honest feedback on what\'s working and what isn\'t',
   'Engage with at least a small cohort of your care professionals on the platform',
   'Communicate openly about your organization\'s needs and challenges',
@@ -58,9 +61,9 @@ export default function FoundingAgency() {
             Be one of the first organizations building something different.
           </p>
           <p className="founding__hero-body">
-            We're looking for a small cohort of agencies and employers who believe
-            caregiving deserves a professional standard-and who want to help build it
-            from the ground up.
+            We're inviting a small cohort of about 5–10 agencies who believe caregiving
+            deserves a professional standard, and who want to help build it from the
+            ground up. Founding Agency Membership is by invitation only.
           </p>
         </div>
       </section>
@@ -92,18 +95,19 @@ export default function FoundingAgency() {
             Founding Agency Pilot
           </h2>
           <p className="section-subheading founding__pricing-sub">
-            Simple, transparent pricing for organizations building something new.
+            Complimentary access for invited agencies. When your 30 days end you can
+            continue with the Standard Employer Membership ($99/month), only if you choose to.
           </p>
 
           <div className="founding__pricing-card">
             <div className="founding__pricing-top">
               <div className="founding__pricing-label">FOUNDING AGENCY PILOT</div>
-              <div className="founding__pricing-duration">6 Months</div>
+              <div className="founding__pricing-duration">30 Days</div>
               <div className="founding__pricing-price">
-                <span className="founding__pricing-amount">Limited Early Access</span>
+                <span className="founding__pricing-amount">Complimentary</span>
               </div>
               <div className="founding__pricing-cohort">
-                Initial cohort: ~5–10 organizations
+                By invitation · about 5–10 organizations
               </div>
             </div>
 
@@ -118,12 +122,12 @@ export default function FoundingAgency() {
               ))}
             </ul>
 
-            <Link to="/agency/register" className="btn btn-blue founding__pricing-cta">
-              Apply to Become a Founding Agency
-            </Link>
+            <a href="mailto:Contact@thecareintegrityproject.com?subject=Founding%20Agency%20invitation" className="btn btn-blue founding__pricing-cta">
+              Request an Invitation
+            </a>
 
             <p className="founding__pricing-note">
-              Founding Agency participation is subject to program availability and acceptance.
+              Already invited? Open the link in your invitation email to sign up or sign in and activate. See all packages on the <Link to="/pricing">pricing page</Link>.
             </p>
           </div>
         </div>
@@ -170,9 +174,9 @@ export default function FoundingAgency() {
                 They'll help shape the foundation.
               </em>
             </p>
-            <Link to="/agency/register" className="btn btn-green founding__closing-btn">
-              Apply to Become a Founding Agency
-            </Link>
+            <a href="mailto:Contact@thecareintegrityproject.com?subject=Founding%20Agency%20invitation" className="btn btn-green founding__closing-btn">
+              Request an Invitation
+            </a>
           </div>
         </div>
       </section>

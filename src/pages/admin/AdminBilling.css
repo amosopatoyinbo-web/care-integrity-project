@@ -1,0 +1,26 @@
+/* Admin billing + founding invitations pages. Classes prefixed abl-. */
+.abl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.abl-head .btn { min-height: 44px; }
+.abl-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 4px 0 8px; }
+.abl-field { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid rgba(15,76,129,0.15); border-radius: var(--radius-md, 12px); background: #fff; }
+.abl-field__label { font-weight: 700; font-size: 0.9rem; color: var(--charcoal, #222); }
+.abl-field__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.88rem; }
+.abl-field__hint { font-size: 0.8rem; color: var(--charcoal-light, #555); line-height: 1.5; }
+.abl-input { width: 90px; min-height: 40px; padding: 8px 10px; border: 1.5px solid rgba(15,76,129,0.2); border-radius: 8px; font: inherit; }
+.abl-input--wide { width: 100%; }
+.abl-later { margin: 10px 0 0; font-size: 0.82rem; color: var(--charcoal-light, #555); }
+.abl-counts { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 14px; font-size: 0.9rem; color: var(--charcoal-light, #555); }
+.abl-counts strong { color: var(--charcoal, #222); font-size: 1.05rem; }
+.abl-table-wrap { overflow-x: auto; }
+.abl-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.abl-table th { text-align: left; padding: 10px 12px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--charcoal-light, #555); border-bottom: 1px solid rgba(15,76,129,0.15); white-space: nowrap; }
+.abl-table td { padding: 12px; border-bottom: 1px solid rgba(15,76,129,0.08); vertical-align: top; }
+.abl-sub { display: block; font-size: 0.8rem; color: var(--charcoal-light, #555); }
+.abl-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.abl-pill--on { background: rgba(46,175,143,0.14); color: #17694f; }
+.abl-pill--off { background: rgba(15,76,129,0.07); color: var(--charcoal-light, #555); }
+.abl-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.abl-actions .btn { min-height: 36px; }
+.abl-form { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr auto; gap: 12px; align-items: end; margin: 8px 0 4px; }
+.abl-form .btn { min-height: 44px; }
+@media (max-width: 860px) { .abl-form { grid-template-columns: 1fr; } }

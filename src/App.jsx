@@ -26,6 +26,10 @@ import AdminDashboard      from './pages/onboarding/AdminDashboard'
 import ForgotPassword      from './pages/onboarding/ForgotPassword'
 import ResetPassword       from './pages/onboarding/ResetPassword'
 import VerifyEmployment    from './pages/VerifyEmployment'
+import Pricing             from './pages/Pricing'
+import FoundingInvite      from './pages/FoundingInvite'
+import AdminBilling        from './pages/admin/AdminBilling'
+import AdminFoundingInvites from './pages/admin/AdminFoundingInvites'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
@@ -41,6 +45,8 @@ const STANDALONE = new Set([
   '/agency/login',
   '/admin/login',
   '/admin/dashboard',
+  '/admin/billing',
+  '/admin/founding-invites',
   '/forgot-password',
   '/reset-password',
   '/verify-employment', // HR confirmation link (public)
@@ -80,6 +86,8 @@ export default function App() {
           <Route path="/standards"       element={<Standards />} />
           <Route path="/how-it-works"    element={<HowItWorks />} />
           <Route path="/founding-agency" element={<FoundingAgency />} />
+          <Route path="/pricing"         element={<Pricing />} />
+          <Route path="/founding/invite/:token" element={<FoundingInvite />} />
           <Route path="/privacy"         element={<Privacy />} />
           <Route path="/terms"           element={<Terms />} />
 
@@ -100,6 +108,8 @@ export default function App() {
           {/* ── Admin ── */}
           <Route path="/admin/login"      element={<AdminLogin />} />
           <Route path="/admin/dashboard"  element={<AdminDashboard />} />
+          <Route path="/admin/billing"    element={<AdminBilling />} />
+          <Route path="/admin/founding-invites" element={<AdminFoundingInvites />} />
 
           {/* ── Auth pages (standalone — no Navbar/Footer) ── */}
           <Route path="/forgot-password" element={<ForgotPassword />} />

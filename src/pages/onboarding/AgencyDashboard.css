@@ -490,3 +490,7 @@ a.adb-nav__item { text-decoration: none; box-sizing: border-box; }
 
 /* Sidebar dot: organization profile incomplete */
 .adb-nav__dot { width: 8px; height: 8px; border-radius: 50%; background: #d4af37; margin-left: auto; flex-shrink: 0; }
+
+/* Admin dashboard: quick links to billing pages */
+.abl-quicklinks { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
+.abl-quicklinks .btn { min-height: 44px; }
