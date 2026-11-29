@@ -16,8 +16,16 @@ export function ProfileCompletionCard({ items, userId, onTab, title = 'Complete 
   const [dismissed, setDismissed] = useState(() => flags.cardDismissed(userId))
   // Collapsed by default; the user's choice is remembered on this device.
   const [expanded, setExpanded] = useState(() => flags.cardExpanded(userId))
+  const complete = items.length > 0 && done === total
+  const [leaving, setLeaving] = useState(false)
+  // A completed profile shows the "Profile complete" message briefly, then hides it for good.
+  useEffect(() => {
+    if (!complete || dismissed) return
+    const fade = setTimeout(() => setLeaving(true), 5000)
+    const hide = setTimeout(() => { flags.setCardDismissed(userId); setDismissed(true) }, 5600)
+    return () => { clearTimeout(fade); clearTimeout(hide) }
+  }, [complete, dismissed, userId])
   if (!items.length) return null
-  const complete = done === total
   if (complete && dismissed) return null
   const listId = `pc-list-${userId || 'me'}`
 
@@ -26,7 +34,7 @@ export function ProfileCompletionCard({ items, userId, onTab, title = 'Complete 
   }
 
   return (
-    <section className={`pc-card${complete ? ' pc-card--complete' : ''}${expanded ? ' is-open' : ''}`} aria-label="Profile completion">
+    <section className={`pc-card${complete ? ' pc-card--complete' : ''}${expanded ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`} aria-label="Profile completion">
       <div className="pc-card__head">
         {complete ? (
           <div>

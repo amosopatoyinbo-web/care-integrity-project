@@ -83,3 +83,8 @@
   .pc-modal { align-items: flex-end; padding: 0; }
   .pc-modal__box { max-width: none; border-radius: 16px 16px 0 0; max-height: 88vh; }
 }
+
+/* Completed card fades out on its own, then is removed */
+.pc-card { transition: opacity 0.5s ease, transform 0.5s ease; }
+.pc-card.is-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }
