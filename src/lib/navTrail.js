@@ -22,7 +22,9 @@ const PUBLIC_TRAILS = {
   '/for-agencies': 'For Agencies',
   '/founding-agency': 'Founding Agency Program',
   '/privacy': 'Privacy Policy',
-  '/terms': 'Terms',
+  '/terms': 'Terms of Service',
+  '/refund-policy': 'Refund Policy',
+  '/legal': 'Legal Notice',
   '/pricing': 'Packages & Pricing',
 }
 
@@ -43,6 +45,8 @@ export function getTrail(pathname, search = '') {
       return [dash, { label: 'Billing & Memberships' }]
     case '/admin/founding-invites':
       return [dash, { label: 'Billing & Memberships', to: '/admin/billing' }, { label: 'Founding Invitations' }]
+    case '/admin/legal':
+      return [dash, { label: 'Legal Pages' }]
     case '/caregivers/browse':
       return [dash, { label: 'Browse Professionals' }]
     case '/caregiver/profile': {

@@ -45,7 +45,7 @@ export default function Pricing() {
                       ? <><span className="pr-amount">{p.days} days</span> <span className="pr-unit">complimentary</span></>
                       : <><span className="pr-amount">{money(p.priceCents)}</span>{p.interval && <span className="pr-unit"> / {p.interval}</span>}</>}
                   </p>
-                  {p.key === 'standard' && <p className="pr-note">Billed monthly. Applicable taxes are added at checkout.</p>}
+                  {p.key === 'standard' && <p className="pr-note">Billed monthly. {data.tax?.enabled ? (data.tax.pricesIncludeTax ? 'Price includes applicable taxes.' : 'Applicable taxes are added at checkout.') : 'Taxes may apply.'}</p>}
                   {p.inviteOnly && <span className="pr-badge">By invitation only</span>}
                   {p.key === 'standard' && !p.available && <span className="pr-badge pr-badge--soon">Opening soon</span>}
                 </header>

@@ -169,6 +169,7 @@ export default function AdminDashboard() {
         <div className="abl-quicklinks">
           <Link to="/admin/billing" className="btn btn-blue">Billing &amp; Memberships</Link>
           <Link to="/admin/founding-invites" className="btn btn-blue-outline">Founding Invitations</Link>
+          <Link to="/admin/legal" className="btn btn-blue-outline">Legal Pages</Link>
         </div>
 
         {/* New account approval switch and queue */}

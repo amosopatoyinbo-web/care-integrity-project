@@ -27,3 +27,30 @@
 .mb-banner--invite svg { color: #3f6b3a; }
 .mb-banner--locked { border-color: rgba(185,119,14,0.45); background: #fffaf0; }
 .mb-banner--locked svg { color: #b9770e; }
+
+/* Billing details form + price breakdown. bd- prefix. */
+.bd-form { display: grid; gap: 14px; }
+.bd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.bd-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.bd-label { font-size: 0.82rem; font-weight: 700; color: var(--charcoal, #222); }
+.bd-input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1.5px solid rgba(15,76,129,0.18); border-radius: 8px; font: inherit; font-size: 0.9rem; background: #fff; box-sizing: border-box; }
+.bd-input:focus { outline: none; border-color: var(--trust-blue, #0f4c81); box-shadow: 0 0 0 3px rgba(15,76,129,0.1); }
+.bd-input[aria-invalid="true"] { border-color: #c0392b; }
+.bd-error { font-size: 0.78rem; color: #c0392b; }
+.bd-form > .btn { justify-self: start; min-height: 44px; }
+.bd-quote { padding: 14px 16px; border-radius: 10px; background: var(--soft-cream, #faf7f2); }
+.bd-quote h4 { margin: 0 0 8px; font-size: 0.95rem; color: var(--trust-blue, #0f4c81); }
+.bd-quote dl { margin: 0; display: grid; gap: 6px; }
+.bd-quote dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+.bd-quote dt { color: var(--charcoal-light, #555); }
+.bd-quote dd { margin: 0; font-variant-numeric: tabular-nums; }
+.bd-total { border-top: 1px solid rgba(15,76,129,0.15); padding-top: 6px; font-weight: 700; }
+.bd-total dt { color: var(--charcoal, #222); }
+@media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } }
+/* Checkout consent (CheckoutConsent.jsx) */
+.mb-consent { margin: 12px 0; padding: 12px 14px; border: 1px solid rgba(15,76,129,0.15); border-radius: 10px; background: #fafcfe; font-size: 0.88rem; line-height: 1.55; }
+.mb-consent__label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.mb-consent__label input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--trust-blue, #0f4c81); }
+.mb-consent__docs { margin: 8px 0 0 30px; font-size: 0.82rem; color: var(--charcoal-light, #555); }
+.mb-consent--error { color: #b42318; }
+.mb-linkbtn { background: none; border: none; padding: 0; color: var(--trust-blue, #0f4c81); text-decoration: underline; cursor: pointer; font: inherit; }

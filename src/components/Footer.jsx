@@ -77,7 +77,11 @@ export default function Footer() {
           <div className="footer__legal-links">
             <Link to="/privacy" className="footer__legal-link">Privacy Policy</Link>
             <span className="footer__legal-separator">•</span>
-            <Link to="/terms" className="footer__legal-link">Terms & Conditions</Link>
+            <Link to="/terms" className="footer__legal-link">Terms of Service</Link>
+            <span className="footer__legal-separator">•</span>
+            <Link to="/refund-policy" className="footer__legal-link">Refund Policy</Link>
+            <span className="footer__legal-separator">•</span>
+            <Link to="/legal" className="footer__legal-link">Legal</Link>
           </div>
           <p className="footer__copyright">
             © 2026 The Care Integrity Project. All rights reserved.

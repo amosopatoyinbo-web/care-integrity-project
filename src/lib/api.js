@@ -311,6 +311,11 @@ export const billingApi = {
   me:       ()      => api.get('/billing/me'),
   claim:    (token) => api.post('/billing/founding/claim', { token }),
   activate: ()      => api.post('/billing/founding/activate', {}),
+  details:  ()      => api.get('/billing/details'),
+  saveDetails: (d)  => api.put('/billing/details', d),
+  quote:    ()      => api.get('/billing/quote'),
+  consent:  ()      => api.get('/billing/consent'),
+  giveConsent: (documents) => api.post('/billing/consent', { accepted: true, documents }),
 }
 export const adminBillingApi = {
   settings:       ()           => api.get('/admin/billing/settings'),
@@ -321,6 +326,29 @@ export const adminBillingApi = {
   resend:         (id)         => api.post(`/admin/billing/invites/${id}/resend`, {}),
   revoke:         (id)         => api.post(`/admin/billing/invites/${id}/revoke`, {}),
   extend:         (id, days)   => api.post(`/admin/billing/invites/${id}/extend`, { days }),
+  taxRules:       ()           => api.get('/admin/billing/tax-rules'),
+  createTaxRule:  (r)          => api.post('/admin/billing/tax-rules', r),
+  updateTaxRule:  (id, r)      => api.put(`/admin/billing/tax-rules/${id}`, r),
+  deleteTaxRule:  (id)         => api.delete(`/admin/billing/tax-rules/${id}`),
+  taxPreview:     (q)          => api.post('/admin/billing/tax-preview', q),
+}
+/* Public legal pages and the admin editor */
+export const legalApi = {
+  list: ()     => api.get('/legal'),
+  page: (slug) => api.get(`/legal/${encodeURIComponent(slug)}`),
+}
+export const adminLegalApi = {
+  list:        ()               => api.get('/admin/legal'),
+  get:         (slug)           => api.get(`/admin/legal/${slug}`),
+  version:     (slug, id)       => api.get(`/admin/legal/${slug}/versions/${id}`),
+  saveDraft:   (slug, d)        => api.put(`/admin/legal/${slug}/draft`, d),
+  preview:     (slug, markdown) => api.post(`/admin/legal/${slug}/preview`, { markdown }),
+  importFile:  (slug, file)     => { const f = new FormData(); f.append('file', file); return api.upload(`/admin/legal/${slug}/import`, f) },
+  attachPdf:   (slug, file)     => { const f = new FormData(); f.append('file', file); return api.upload(`/admin/legal/${slug}/pdf`, f) },
+  removePdf:   (slug)           => api.delete(`/admin/legal/${slug}/pdf`),
+  publish:     (slug)           => api.post(`/admin/legal/${slug}/publish`, {}),
+  discard:     (slug)           => api.delete(`/admin/legal/${slug}/draft`),
+  restore:     (slug, id)       => api.post(`/admin/legal/${slug}/restore/${id}`, {}),
 }
 export const accountReviewApi = {
   policy:      ()                       => api.get('/account-review/policy'),

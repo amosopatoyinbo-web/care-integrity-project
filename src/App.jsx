@@ -11,6 +11,7 @@ import HowItWorks from './pages/HowItWorks'
 import FoundingAgency from './pages/FoundingAgency'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
+import LegalPage from './pages/LegalPage'
 import CaregiverOnboarding from './pages/onboarding/CaregiverOnboarding'
 import CaregiverProfile    from './pages/onboarding/CaregiverProfile'
 import CaregiverProfileEdit from './pages/onboarding/CaregiverProfileEdit'
@@ -30,6 +31,7 @@ import Pricing             from './pages/Pricing'
 import FoundingInvite      from './pages/FoundingInvite'
 import AdminBilling        from './pages/admin/AdminBilling'
 import AdminFoundingInvites from './pages/admin/AdminFoundingInvites'
+import AdminLegal          from './pages/admin/AdminLegal'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
@@ -47,6 +49,7 @@ const STANDALONE = new Set([
   '/admin/dashboard',
   '/admin/billing',
   '/admin/founding-invites',
+  '/admin/legal',
   '/forgot-password',
   '/reset-password',
   '/verify-employment', // HR confirmation link (public)
@@ -88,8 +91,10 @@ export default function App() {
           <Route path="/founding-agency" element={<FoundingAgency />} />
           <Route path="/pricing"         element={<Pricing />} />
           <Route path="/founding/invite/:token" element={<FoundingInvite />} />
-          <Route path="/privacy"         element={<Privacy />} />
-          <Route path="/terms"           element={<Terms />} />
+          <Route path="/privacy"         element={<LegalPage slug="privacy" title="Privacy Policy" Fallback={Privacy} />} />
+          <Route path="/terms"           element={<LegalPage slug="terms" title="Terms of Service" Fallback={Terms} />} />
+          <Route path="/refund-policy"   element={<LegalPage slug="refund" title="Refund Policy" />} />
+          <Route path="/legal"           element={<LegalPage slug="legal" title="Legal Notice" />} />
 
           {/* ── Phase 1 — Caregiver ── */}
           <Route path="/caregiver/register"  element={<CaregiverOnboarding />} />
@@ -110,6 +115,7 @@ export default function App() {
           <Route path="/admin/dashboard"  element={<AdminDashboard />} />
           <Route path="/admin/billing"    element={<AdminBilling />} />
           <Route path="/admin/founding-invites" element={<AdminFoundingInvites />} />
+          <Route path="/admin/legal"      element={<AdminLegal />} />
 
           {/* ── Auth pages (standalone — no Navbar/Footer) ── */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
