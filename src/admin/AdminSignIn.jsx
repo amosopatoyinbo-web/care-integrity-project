@@ -18,14 +18,14 @@ const passwordProblem = (pw, email) => {
 
 function Shell({ children }) {
   return (
-    <div className="ad-auth">
+    <div className="ad-app ad-auth">
       <aside className="ad-auth__brand">
         <img src="/Main Logo.png" alt="The Care Integrity Project" />
         <div>
           <h1>Admin workspace</h1>
           <p>Manage users, reviews, hiring, memberships and the platform, with every action recorded.</p>
           <div className="ad-auth__points">
-            <span><FiShield aria-hidden="true" /> Two-factor sign-in for every admin and staff member</span>
+            <span><FiShield aria-hidden="true" /> Two-factor sign-in for the admin team</span>
             <span><FiUsers aria-hidden="true" /> Role-based access for your team</span>
             <span><FiActivity aria-hidden="true" /> Full audit log of admin actions</span>
           </div>
