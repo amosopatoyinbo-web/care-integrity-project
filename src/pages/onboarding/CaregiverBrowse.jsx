@@ -55,7 +55,7 @@ function ChipFilter({ label, options, selected, onToggle }) {
   const [all, setAll] = useState(false)
   const shown = all ? options : options.slice(0, 8)
   return (
-    <div className="cbs-group">
+    <div className="cbs-group" data-ui={`browse.group.${String(label).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}>
       <button type="button" className="cbs-group__head" onClick={() => setOpen(o => !o)} aria-expanded={open}>
         <span>{label}{selected.length > 0 && <span className="cbs-group__count">{selected.length}</span>}</span>
         <FiChevronDown className={`cbs-group__chev${open ? ' is-open' : ''}`} aria-hidden="true" />
@@ -213,19 +213,19 @@ export default function CaregiverBrowse() {
           : <span className="cbs-field__hint">Uses each profile's ZIP code. Professionals without a ZIP don't appear in distance results.</span>}
       </div>
 
-      <label className="cbs-field">
+      <label className="cbs-field" data-ui="browse.area">
         <span className="cbs-field__label">Area name</span>
         <input className="cbs-input" value={filters.location} onChange={e => set('location', e.target.value)} placeholder="City, county or region" />
       </label>
 
       <div className="cbs-row">
-        <label className="cbs-field">
+        <label className="cbs-field" data-ui="browse.experience">
           <span className="cbs-field__label">Experience</span>
           <select className="cbs-select" value={filters.minYears} onChange={e => set('minYears', e.target.value)}>
             {YEARS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <label className="cbs-field">
+        <label className="cbs-field" data-ui="browse.travel">
           <span className="cbs-field__label">Travel radius</span>
           <select className="cbs-select" value={filters.minTravel} onChange={e => set('minTravel', e.target.value)}>
             {TRAVEL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -233,7 +233,7 @@ export default function CaregiverBrowse() {
         </label>
       </div>
 
-      <label className="cbs-field">
+      <label className="cbs-field" data-ui="browse.availability">
         <span className="cbs-field__label">Availability</span>
         <select className="cbs-select" value={filters.employmentStatus} onChange={e => set('employmentStatus', e.target.value)}>
           <option value="">Any availability</option>

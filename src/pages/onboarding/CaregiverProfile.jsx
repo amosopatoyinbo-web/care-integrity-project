@@ -393,7 +393,7 @@ export default function CaregiverProfile() {
         <main className="cp-main">
 
           {/* Bio */}
-          <section className="cp-section">
+          <section className="cp-section" data-ui="profile.bio">
             <h2 className="cp-section-title">Professional Bio</h2>
             <p className="cp-bio">{fixMojibake(profile.bio) || 'No bio provided yet.'}</p>
             {profile.carePhilosophy && (
@@ -406,7 +406,7 @@ export default function CaregiverProfile() {
 
           {/* Experience & Skills */}
           {(profile.careExperience?.length > 0 || profile.careTypes?.length > 0 || profile.careSettings?.length > 0 || profile.skills?.length > 0) && (
-            <section className="cp-section">
+            <section className="cp-section" data-ui="profile.experience">
               <h2 className="cp-section-title">Experience & Skills</h2>
               {profile.careExperience?.length > 0 && (
                 <div className="cp-chips-group">
@@ -437,7 +437,7 @@ export default function CaregiverProfile() {
 
           {/* Travel Preferences */}
           {(profile.travelDistance || profile.workAreas?.length > 0) && (
-            <section className="cp-section">
+            <section className="cp-section" data-ui="profile.area">
               <h2 className="cp-section-title">Service Area & Travel</h2>
               <div className="cp-travel-preferences">
                 {profile.travelDistance && (
@@ -458,7 +458,7 @@ export default function CaregiverProfile() {
 
           {/* Credentials */}
           {profile.credentials?.length > 0 && (
-            <section className="cp-section">
+            <section className="cp-section" data-ui="profile.credentials">
               <h2 className="cp-section-title">Training & Credentials</h2>
               {profile.credentials.map(c => (
                 <div key={c._id} className="cp-entry-card">
@@ -484,7 +484,7 @@ export default function CaregiverProfile() {
 
           {/* Care Integrity Standards Certificates */}
           {certificates.length > 0 && (
-            <section className="cp-section">
+            <section className="cp-section" data-ui="profile.certificates">
               <h2 className="cp-section-title">Care Integrity Standards Certificates</h2>
               <div className="cp-certificates-grid">
                 {certificates.map(cert => (
@@ -518,7 +518,7 @@ export default function CaregiverProfile() {
 
           {/* Employment */}
           {profile.employment?.length > 0 && (
-            <section className="cp-section">
+            <section className="cp-section" data-ui="profile.employment">
               <h2 className="cp-section-title">Employment History</h2>
               <p className="cp-verified-summary">{profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'} verified by The Care Integrity Project</p>
               {profile.employment.map(e => (

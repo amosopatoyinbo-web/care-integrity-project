@@ -1,0 +1,5 @@
+.ui-off { min-height: 60vh; display: flex; align-items: center; justify-content: center; padding: 60px 20px; background: var(--soft-cream, #fbf8f7); }
+.ui-off__card { max-width: 520px; text-align: center; background: #fff; border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-sm); padding: 40px 32px; }
+.ui-off__icon { font-size: 2.2rem; color: var(--trust-blue, #0f4c81); margin-bottom: 12px; }
+.ui-off__card h1 { font-family: var(--font-heading); font-size: 1.5rem; color: var(--trust-blue, #0f4c81); margin: 0 0 10px; }
+.ui-off__card p { color: var(--charcoal-light, #666); line-height: 1.6; margin: 0 0 22px; }

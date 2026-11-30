@@ -23,8 +23,6 @@ import AgencyOnboarding    from './pages/onboarding/AgencyOnboarding'
 import AgencyProfileEdit   from './pages/onboarding/AgencyProfileEdit'
 import AgencyDashboard     from './pages/onboarding/AgencyDashboard'
 import AgencyLogin         from './pages/onboarding/AgencyLogin'
-import AdminLogin          from './pages/onboarding/AdminLogin'
-import AdminDashboard      from './pages/onboarding/AdminDashboard'
 import ForgotPassword      from './pages/onboarding/ForgotPassword'
 import ResetPassword       from './pages/onboarding/ResetPassword'
 import VerifyEmployment    from './pages/VerifyEmployment'
@@ -33,9 +31,22 @@ import FoundingInvite      from './pages/FoundingInvite'
 import AdminBilling        from './pages/admin/AdminBilling'
 import AdminFoundingInvites from './pages/admin/AdminFoundingInvites'
 import AdminLegal          from './pages/admin/AdminLegal'
+import AdminLayout         from './admin/AdminLayout'
+import AdminSignIn         from './admin/AdminSignIn'
+import AdminOverview       from './admin/pages/Overview'
+import AdminInsights       from './admin/pages/Insights'
+import AdminUsers          from './admin/pages/Users'
+import AdminUserDetail     from './admin/pages/UserDetail'
+import AdminStaff          from './admin/pages/Staff'
+import AdminSecurity       from './admin/pages/Security'
+import AdminAudit          from './admin/pages/Audit'
+import AdminUiSettings     from './admin/pages/UiSettingsPage'
+import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
+import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
+  '/admin',            // whole admin area has its own layout
   '/caregiver/register',
   '/caregiver/profile',
   '/caregiver/profile/edit',
@@ -80,17 +91,18 @@ function Layout({ children }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <UiSettingsProvider>
       <Layout>
         <Routes>
           {/* ── Marketing site ── */}
           <Route path="/"                element={<Home />} />
-          <Route path="/about"           element={<About />} />
-          <Route path="/for-caregivers"  element={<ForCaregivers />} />
-          <Route path="/for-agencies"    element={<ForAgencies />} />
-          <Route path="/standards"       element={<Standards />} />
-          <Route path="/how-it-works"    element={<HowItWorks />} />
-          <Route path="/founding-agency" element={<FoundingAgency />} />
-          <Route path="/pricing"         element={<Pricing />} />
+          <Route path="/about"           element={<UiPage k="page.about"><About /></UiPage>} />
+          <Route path="/for-caregivers"  element={<UiPage k="page.forProfessionals"><ForCaregivers /></UiPage>} />
+          <Route path="/for-agencies"    element={<UiPage k="page.forAgencies"><ForAgencies /></UiPage>} />
+          <Route path="/standards"       element={<UiPage k="page.standards"><Standards /></UiPage>} />
+          <Route path="/how-it-works"    element={<UiPage k="page.how"><HowItWorks /></UiPage>} />
+          <Route path="/founding-agency" element={<UiPage k="page.founding"><FoundingAgency /></UiPage>} />
+          <Route path="/pricing"         element={<UiPage k="page.pricing"><Pricing /></UiPage>} />
           <Route path="/founding/invite/:token" element={<FoundingInvite />} />
           <Route path="/privacy"         element={<LegalPage slug="privacy" title="Privacy Policy" Fallback={Privacy} />} />
           <Route path="/terms"           element={<LegalPage slug="terms" title="Terms of Service" Fallback={Terms} />} />
@@ -98,7 +110,7 @@ export default function App() {
           <Route path="/legal"           element={<LegalPage slug="legal" title="Legal Notice" />} />
 
           {/* ── Phase 1 — Caregiver ── */}
-          <Route path="/caregiver/register"  element={<CaregiverOnboarding />} />
+          <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><CaregiverOnboarding /></UiPage>} />
           <Route path="/caregiver/profile"   element={<CaregiverProfile />} />
           <Route path="/caregiver/profile/edit" element={<CaregiverProfileEdit />} />
           <Route path="/caregiver/dashboard" element={<CaregiverDashboard />} />
@@ -106,18 +118,33 @@ export default function App() {
           <Route path="/caregivers/browse"   element={<CaregiverBrowse />} />
 
           {/* ── Phase 1 — Agency ── */}
-          <Route path="/agency/register"  element={<AgencyOnboarding />} />
+          <Route path="/agency/register"  element={<UiPage k="signup.employer"><AgencyOnboarding /></UiPage>} />
           <Route path="/agency/profile/edit" element={<AgencyProfileEdit />} />
           <Route path="/agency/dashboard" element={<AgencyDashboard />} />
           <Route path="/agency/login"     element={<AgencyLogin />} />
           <Route path="/agency/invoices/:id" element={<InvoicePage />} />
 
           {/* ── Admin ── */}
-          <Route path="/admin/login"      element={<AdminLogin />} />
-          <Route path="/admin/dashboard"  element={<AdminDashboard />} />
-          <Route path="/admin/billing"    element={<AdminBilling />} />
-          <Route path="/admin/founding-invites" element={<AdminFoundingInvites />} />
-          <Route path="/admin/legal"      element={<AdminLegal />} />
+          <Route path="/admin/login"      element={<AdminSignIn />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index                  element={<AdminOverview />} />
+            <Route path="dashboard"       element={<AdminOverview />} />
+            <Route path="insights"        element={<AdminInsights />} />
+            <Route path="users/professionals" element={<AdminUsers type="caregiver" />} />
+            <Route path="users/employers" element={<AdminUsers type="agency" />} />
+            <Route path="users/:userId"   element={<AdminUserDetail />} />
+            <Route path="staff"           element={<AdminStaff />} />
+            <Route path="approvals"       element={<ApprovalsPage />} />
+            <Route path="verification"    element={<VerificationPage />} />
+            <Route path="hiring"          element={<HiringPage />} />
+            <Route path="billing"         element={<AdminBilling />} />
+            <Route path="founding-invites" element={<AdminFoundingInvites />} />
+            <Route path="legal"           element={<AdminLegal />} />
+            <Route path="features"        element={<FeaturesPage />} />
+            <Route path="ui-settings"     element={<AdminUiSettings />} />
+            <Route path="audit"           element={<AdminAudit />} />
+            <Route path="security"        element={<AdminSecurity />} />
+          </Route>
 
           {/* ── Auth pages (standalone — no Navbar/Footer) ── */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -125,6 +152,7 @@ export default function App() {
           <Route path="/verify-employment/:token" element={<VerifyEmployment />} />
         </Routes>
       </Layout>
+      </UiSettingsProvider>
     </BrowserRouter>
   )
 }

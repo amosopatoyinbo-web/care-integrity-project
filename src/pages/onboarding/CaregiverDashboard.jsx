@@ -642,7 +642,7 @@ export default function CaregiverDashboard() {
             { key: 'employment',  label: 'Employment History' },
             { key: 'recognition', label: 'Recognition' },
           ].filter(n => n.key !== 'recognition' || features.recognition).map(item => (
-            <button key={item.key} className={`cgd-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => { setTab(item.key); setNavOpen(false) }}>
+            <button key={item.key} data-ui={`cgdash.${item.key}`} className={`cgd-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => { setTab(item.key); setNavOpen(false) }}>
               {item.label}
               {item.count > 0 && <span className="cgd-nav__count">{item.count}</span>}
               {item.dot && <span className="cgd-nav__dot" aria-label="Profile incomplete" />}

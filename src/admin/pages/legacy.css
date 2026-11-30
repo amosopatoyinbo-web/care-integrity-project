@@ -1,0 +1,17 @@
+/* Existing admin components (queues, billing, invitations, legal) shown inside the new admin layout.
+   Their own section cards get the new card look; colours follow the light/dark theme. */
+.ad-legacy .atq, .ad-app .atq {
+  background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: var(--ad-radius);
+  box-shadow: var(--ad-shadow); padding: 20px; margin: 0 0 20px; color: var(--ad-text);
+}
+.ad-app .atq-title { font-family: var(--font-heading); color: var(--ad-text); }
+.ad-app .atq-sub, .ad-app .atq-empty { color: var(--ad-muted); }
+.ad-app .ahr-switch { background: var(--ad-surface-2); border-color: var(--ad-border); }
+.ad-app .ahr-switch__title { color: var(--ad-text); }
+.ad-app .ahr-switch__desc { color: var(--ad-muted); }
+.ad-app .abl-table th { color: var(--ad-muted); border-color: var(--ad-border); }
+.ad-app .abl-table td { border-color: var(--ad-border); color: var(--ad-text); }
+.ad-app .abl-field, .ad-app .alg-page, .ad-app .alg-pdf { background: var(--ad-surface); border-color: var(--ad-border); color: var(--ad-text); }
+.ad-app .abl-input, .ad-app .alg-textarea { background: var(--ad-surface); color: var(--ad-text); border-color: var(--ad-border); }
+.ad-app .alg-preview { background: var(--ad-surface); color: var(--ad-text); }
+.ad-app[data-ad-theme='dark'] .legal__rendered, .ad-app[data-ad-theme='dark'] .legal__rendered h2 { color: var(--ad-text); }

@@ -519,7 +519,7 @@ export default function AgencyDashboard() {
         {/* Sidebar nav (slides in as an overlay on mobile) */}
         <nav className={`adb-nav${navOpen ? ' adb-nav--open' : ''}`} aria-label="Dashboard navigation">
           {NAV_ITEMS.map(item => (
-            <button key={item.key} className={`adb-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => goTab(item.key)}>
+            <button key={item.key} data-ui={`agdash.${item.key}`} className={`adb-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => goTab(item.key)}>
               {item.label}
               {item.count > 0 && <span className="adb-nav__count">{item.count}</span>}
               {item.dot && <span className="adb-nav__dot" aria-label="Profile incomplete" />}

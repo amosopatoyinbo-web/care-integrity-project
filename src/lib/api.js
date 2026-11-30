@@ -54,14 +54,14 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
     let data
     try { 
       data = await res.json()
-      console.log(`[API] Response data:`, data)
+      if (!path.startsWith('/admin-auth')) console.log(`[API] Response data:`, data) // never log 2FA keys or backup codes
     } catch { 
       data = {}
       console.warn(`[API] No JSON data in response`)
     }
 
     // Auto-refresh on 401 (but only for protected routes, not auth endpoints)
-    if (res.status === 401 && retry && !path.includes('/auth/')) {
+    if (res.status === 401 && retry && !path.includes('/auth/') && !/^\/admin-auth\/(password|setup|verify|device)/.test(path)) {
       console.log(`[API] 401 detected, attempting token refresh...`)
       
       // If this is right after registration, add a small delay to allow DB sync
@@ -88,6 +88,7 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
     if (!res.ok) {
       const err = new Error(data.error || `Request failed (${res.status})`)
       err.status = res.status
+      err.code = data.code
       err.errors = data.errors
       console.error(`[API] Request failed:`, err)
       throw err
@@ -143,6 +144,16 @@ const api = {
   patch:  (path, body)   => request(path, { method: 'PATCH',  body }),
   delete: (path)         => request(path, { method: 'DELETE' }),
   upload: (path, form)   => request(path, { method: 'POST',   body: form }),
+  // Authenticated file download (CSV exports)
+  download: async (path, filename) => {
+    const res = await fetch(`${BASE}${path}`, { headers: auth.getAccess() ? { Authorization: `Bearer ${auth.getAccess()}` } : {} })
+    if (!res.ok) { let d = {}; try { d = await res.json() } catch { /* not json */ } throw new Error(d.error || `Download failed (${res.status})`) }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = Object.assign(document.createElement('a'), { href: url, download: filename })
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  },
   // Special method for post-registration requests with retry logic
   postRegistration: (path, body) => request(path, { method: 'POST', body }, true, true),
 }
@@ -362,6 +373,78 @@ export const adminLegalApi = {
   publish:     (slug)           => api.post(`/admin/legal/${slug}/publish`, {}),
   discard:     (slug)           => api.delete(`/admin/legal/${slug}/draft`),
   restore:     (slug, id)       => api.post(`/admin/legal/${slug}/restore/${id}`, {}),
+}
+/* ── Admin system ── */
+const qs = o => { const s = new URLSearchParams(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString(); return s ? `?${s}` : '' }
+export const adminAuthApi = {
+  setPassword: (challengeToken, newPassword)  => api.post('/admin-auth/password', { challengeToken, newPassword }),
+  setupStart:  (challengeToken)               => api.post('/admin-auth/setup/start', { challengeToken }),
+  setupConfirm: (challengeToken, code, trustDevice) => api.post('/admin-auth/setup/confirm', { challengeToken, code, trustDevice }),
+  verify:      (challengeToken, d)            => api.post('/admin-auth/verify', { challengeToken, ...d }),  // { code | backupCode, trustDevice }
+  device:      (challengeToken, deviceToken)  => api.post('/admin-auth/device', { challengeToken, deviceToken }),
+  me:          ()                             => api.get('/admin-auth/me'),
+  updateName:  (name)                         => api.put('/admin-auth/me/profile', { name }),
+  changePassword: (currentPassword, newPassword) => api.post('/admin-auth/me/password', { currentPassword, newPassword }),
+  newBackupCodes: (code)                      => api.post('/admin-auth/me/backup-codes', { code }),
+  removeDevice: (id)                          => api.delete(`/admin-auth/me/devices${id ? `/${id}` : ''}`),
+}
+export const staffApi = {
+  list:     (status)   => api.get(`/admin/staff${qs({ status })}`),
+  get:      (id)       => api.get(`/admin/staff/${id}`),
+  create:   (d)        => api.post('/admin/staff', d),
+  update:   (id, d)    => api.put(`/admin/staff/${id}`, d),
+  resetPassword: (id, d) => api.post(`/admin/staff/${id}/reset-password`, d || {}),
+  reset2fa: (id)       => api.post(`/admin/staff/${id}/reset-2fa`, {}),
+  suspend:  (id, reason) => api.post(`/admin/staff/${id}/suspend`, { reason }),
+  reactivate: (id)     => api.post(`/admin/staff/${id}/reactivate`, {}),
+  signout:  (id)       => api.post(`/admin/staff/${id}/signout`, {}),
+  remove:   (id)       => api.delete(`/admin/staff/${id}`),
+}
+export const rolesApi = {
+  list:   ()       => api.get('/admin/roles'),
+  create: (d)      => api.post('/admin/roles', d),
+  update: (id, d)  => api.put(`/admin/roles/${id}`, d),
+  clone:  (id)     => api.post(`/admin/roles/${id}/clone`, {}),
+  remove: (id)     => api.delete(`/admin/roles/${id}`),
+}
+export const adminUsersApi = {
+  list:     (q)        => api.get(`/admin/users${qs(q)}`),
+  export:   (q)        => api.download(`/admin/users/export${qs(q)}`, `${q.type === 'agency' ? 'employers' : 'professionals'}-${new Date().toISOString().slice(0, 10)}.csv`),
+  get:      (id)       => api.get(`/admin/users/${id}`),
+  suspend:  (id, d)    => api.post(`/admin/users/${id}/suspend`, d),
+  reactivate: (id, d)  => api.post(`/admin/users/${id}/reactivate`, d || {}),
+  signout:  (id)       => api.post(`/admin/users/${id}/signout`, {}),
+  passwordReset: (id)  => api.post(`/admin/users/${id}/password-reset`, {}),
+  addNote:  (id, text) => api.post(`/admin/users/${id}/notes`, { text }),
+  changeEmail: (id, d) => api.put(`/admin/users/${id}/email`, d),
+  editProfile: (id, fields, reason) => api.put(`/admin/users/${id}/profile`, { fields, reason }),
+  removePhoto: (id)    => api.post(`/admin/users/${id}/remove-photo`, {}),
+  remove:   (id, d)    => request(`/admin/users/${id}`, { method: 'DELETE', body: d }),
+  restore:  (id)       => api.post(`/admin/users/${id}/restore`, {}),
+  verifyAgency: (agencyId, status) => api.patch(`/agencies/${agencyId}/verification`, { status }),
+}
+export const adminMembershipApi = {
+  complimentary: (agencyId, d) => api.post(`/admin/billing/memberships/${agencyId}/complimentary`, d),
+  renewalDate:   (agencyId, d) => api.post(`/admin/billing/memberships/${agencyId}/renewal-date`, d),
+  retry:         (agencyId)    => api.post(`/admin/billing/memberships/${agencyId}/retry`, {}),
+  paymentLink:   (agencyId)    => api.post(`/admin/billing/memberships/${agencyId}/payment-link`, {}),
+  cancel:        (agencyId, d) => api.post(`/admin/billing/memberships/${agencyId}/cancel`, d),
+  resume:        (agencyId)    => api.post(`/admin/billing/memberships/${agencyId}/resume`, {}),
+}
+export const analyticsApi = {
+  overview: ()  => api.get('/admin/analytics/overview'),
+  sales:    (q) => api.get(`/admin/analytics/sales${qs(q)}`),
+  users:    ()  => api.get('/admin/analytics/users'),
+}
+export const auditApi = {
+  list:   (q) => api.get(`/admin/audit${qs(q)}`),
+  facets: ()  => api.get('/admin/audit/facets'),
+  export: (q) => api.download(`/admin/audit/export${qs(q)}`, `audit-log-${new Date().toISOString().slice(0, 10)}.csv`),
+}
+export const uiSettingsApi = {
+  public: ()       => api.get('/ui-settings'),
+  get:    ()       => api.get('/admin/ui-settings'),
+  save:   (hidden) => api.put('/admin/ui-settings', { hidden }),
 }
 export const accountReviewApi = {
   policy:      ()                       => api.get('/account-review/policy'),
