@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FiShield, FiKey, FiSmartphone, FiMonitor, FiUser, FiCopy, FiDownload, FiTrash2, FiCheckCircle } from 'react-icons/fi'
+import { FiShield, FiKey, FiSmartphone, FiMonitor, FiUser, FiCopy, FiDownload, FiTrash2, FiCheckCircle, FiClock } from 'react-icons/fi'
 import { auth, adminAuthApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import { useAdmin } from '../AdminLayout'
@@ -37,7 +37,7 @@ export default function Security() {
         </Card>
         <Card title="Two-factor sign-in" subtitle="Authenticator app codes are required for every admin account.">
           <div className="ad-actions" style={{ marginBottom: 14 }}>
-            {me.twoFactor.enabled ? <Pill status="active"><FiCheckCircle aria-hidden="true" /> On since {fmtDate(me.twoFactor.enabledAt)}</Pill> : <Pill status="warning">Not set up</Pill>}
+            {!me.twoFactor.required ? <Pill status="warning">Not required for this account</Pill> : me.twoFactor.enabled ? <Pill status="active"><FiCheckCircle aria-hidden="true" /> On since {fmtDate(me.twoFactor.enabledAt)}</Pill> : <Pill status="warning">Not set up</Pill>}
             <Pill status={me.twoFactor.backupCodesLeft > 3 ? 'soft-green' : 'warning'}>{me.twoFactor.backupCodesLeft} backup code{me.twoFactor.backupCodesLeft === 1 ? '' : 's'} left</Pill>
           </div>
           <p className="ad-hint"><FiSmartphone aria-hidden="true" /> Codes come from the authenticator app on your phone. If you change phone, ask a Super Admin to reset your two-factor sign-in, then set it up again when you next sign in.</p>
@@ -65,8 +65,38 @@ export default function Security() {
           ) : <Empty icon={FiShield}>No trusted devices. The code is asked at every sign-in.</Empty>}
         </Card>
       </div>
+      <SessionCard me={me} />
       {codeModal && <BackupCodesModal onClose={() => { setCodeModal(false); reloadMe() }} email={me.email} />}
     </>
+  )
+}
+
+function SessionCard({ me }) {
+  const s = me.session || {}
+  const superAdmin = me.isOwner || me.roleKey === 'super_admin'
+  const [f, setF] = useState({ idleMinutes: s.idleMinutes || 30, sessionHours: s.sessionHours || 12 })
+  const [busy, setBusy] = useState(false)
+  const save = async e => {
+    e.preventDefault(); setBusy(true)
+    try { const p = await adminAuthApi.saveSessionPolicy({ idleMinutes: Number(f.idleMinutes), sessionHours: Number(f.sessionHours) }); setF(p); toast.success('Session policy saved. It applies to new sign-ins and to the idle timer straight away after a reload.') } catch (err) { toast.error(err.message) } finally { setBusy(false) }
+  }
+  return (
+    <Card className="ad-mt" title="Session" subtitle="Admin sessions end automatically so nobody stays signed in forever.">
+      <dl className="ad-dl">
+        <dt><FiClock aria-hidden="true" /> This session</dt><dd>Started {fmtDateTime(s.startedAt)} · ends {fmtDateTime(s.expiresAt)} at the latest</dd>
+        <dt>Idle sign-out</dt><dd>After {s.idleMinutes} minutes without activity (you get a warning first)</dd>
+        <dt>Maximum session</dt><dd>{s.sessionHours} hours, then sign in again</dd>
+      </dl>
+      {superAdmin && (
+        <form className="ad-form" onSubmit={save} style={{ marginTop: 18 }}>
+          <div className="ad-form-row">
+            <div className="ad-field"><label className="ad-label" htmlFor="sp-i">Sign out after inactivity (minutes)</label><input id="sp-i" type="number" min={5} max={240} className="ad-input" value={f.idleMinutes} onChange={e => setF(x => ({ ...x, idleMinutes: e.target.value }))} /><span className="ad-hint">5 to 240 minutes.</span></div>
+            <div className="ad-field"><label className="ad-label" htmlFor="sp-h">Maximum session length (hours)</label><input id="sp-h" type="number" min={1} max={72} className="ad-input" value={f.sessionHours} onChange={e => setF(x => ({ ...x, sessionHours: e.target.value }))} /><span className="ad-hint">1 to 72 hours. Applies to sign-ins from now on.</span></div>
+          </div>
+          <button type="submit" className="ad-btn ad-btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Save session policy'}</button>
+        </form>
+      )}
+    </Card>
   )
 }
 

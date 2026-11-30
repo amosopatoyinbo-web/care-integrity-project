@@ -387,6 +387,8 @@ export const adminAuthApi = {
   changePassword: (currentPassword, newPassword) => api.post('/admin-auth/me/password', { currentPassword, newPassword }),
   newBackupCodes: (code)                      => api.post('/admin-auth/me/backup-codes', { code }),
   removeDevice: (id)                          => api.delete(`/admin-auth/me/devices${id ? `/${id}` : ''}`),
+  sessionPolicy: ()                          => api.get('/admin-auth/session-policy'),
+  saveSessionPolicy: (d)                      => api.put('/admin-auth/session-policy', d),
 }
 export const staffApi = {
   list:     (status)   => api.get(`/admin/staff${qs({ status })}`),
@@ -395,6 +397,7 @@ export const staffApi = {
   update:   (id, d)    => api.put(`/admin/staff/${id}`, d),
   resetPassword: (id, d) => api.post(`/admin/staff/${id}/reset-password`, d || {}),
   reset2fa: (id)       => api.post(`/admin/staff/${id}/reset-2fa`, {}),
+  setTwoFactor: (id, required) => api.put(`/admin/staff/${id}/two-factor`, { required }),
   suspend:  (id, reason) => api.post(`/admin/staff/${id}/suspend`, { reason }),
   reactivate: (id)     => api.post(`/admin/staff/${id}/reactivate`, {}),
   signout:  (id)       => api.post(`/admin/staff/${id}/signout`, {}),

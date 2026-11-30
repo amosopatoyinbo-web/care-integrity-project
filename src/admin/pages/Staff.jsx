@@ -3,7 +3,7 @@ import { FiUserPlus, FiShield, FiUsers, FiEdit2, FiKey, FiSmartphone, FiLogOut, 
 import { staffApi, rolesApi } from '../../lib/api'
 import { toast, confirmDialog, promptDialog } from '../../components/feedback/feedback'
 import { useAdmin, RequirePerm } from '../AdminLayout'
-import { PageHeader, Card, Tabs, DataTable, Pill, Avatar, Modal, Drawer, Steps, Accordion, Alert, Empty, ago, fmtDateTime } from '../ui'
+import { PageHeader, Card, Tabs, DataTable, Pill, Avatar, Modal, Drawer, Steps, Accordion, Alert, Empty, Switch, ago, fmtDateTime } from '../ui'
 
 /* Staff & Roles: add staff (the admin creates the login), roles with permissions, staff management. */
 export default function Staff() {
@@ -32,7 +32,7 @@ export default function Staff() {
                 { key: 'n', label: 'Name', main: true, render: s => <div className="ad-person"><Avatar name={s.name || s.email} size="sm" /><div><strong>{s.name || s.email}{String(s.id) === String(me.id) ? ' (you)' : ''}</strong><span>{s.email}</span></div></div> },
                 { key: 'r', label: 'Role', render: s => <Pill status={s.roleKey === 'super_admin' ? 'navy' : 'soft'}>{s.role}</Pill> },
                 { key: 'st', label: 'Status', render: s => <Pill status={s.status === 'active' ? (s.mustChangePassword ? 'pending' : 'active') : s.status}>{s.status === 'active' ? (s.mustChangePassword ? 'Invited' : 'Active') : s.status}</Pill> },
-                { key: '2fa', label: 'Two-factor', render: s => s.twoFactor ? <span style={{ color: 'var(--ad-green)' }}><FiCheckCircle aria-hidden="true" /> On</span> : <span className="ad-sub"><FiAlertTriangle aria-hidden="true" /> Not set up yet</span> },
+                { key: '2fa', label: 'Two-factor', render: s => !s.twoFactorRequired ? <span className="ad-sub"><FiAlertTriangle aria-hidden="true" /> Not required</span> : s.twoFactor ? <span style={{ color: 'var(--ad-green)' }}><FiCheckCircle aria-hidden="true" /> On</span> : <span className="ad-sub"><FiAlertTriangle aria-hidden="true" /> Not set up yet</span> },
                 { key: 'la', label: 'Last Active', render: s => ago(s.lastActive || s.lastSignIn) },
                 { key: 'a', label: 'Actions', render: s => <button type="button" className="ad-btn ad-btn--icon" onClick={() => setOpen(s)} aria-label={`Manage ${s.name || s.email}`}><FiEdit2 /></button> },
               ]} />
@@ -152,6 +152,8 @@ function StaffDrawer({ s: initial, roles, meId, onClose, onChanged, onCred }) {
   const [edit, setEdit] = useState({ name: initial.name, roleId: String(initial.roleId || roles.roles.find(r => r.key === 'super_admin')?._id), granted: initial.permissionsGranted, revoked: initial.permissionsRevoked })
   const [busy, setBusy] = useState('')
   const self = String(s.id) === String(meId)
+  const { me } = useAdmin()
+  const superAdmin = me.isOwner || me.roleKey === 'super_admin'
   const role = roles.roles.find(r => String(r._id) === String(edit.roleId))
   useEffect(() => { staffApi.get(s.id).then(setDetail).catch(() => {}) }, [s.id])
   const run = async (key, fn, msg) => { setBusy(key); try { const r = await fn(); if (r?.id) setS(r); toast.success(msg); onChanged(); return r } catch (e) { toast.error(e.message) } finally { setBusy('') } }
@@ -168,6 +170,12 @@ function StaffDrawer({ s: initial, roles, meId, onClose, onChanged, onCred }) {
         </div>
         <dl className="ad-dl"><dt>Last signed in</dt><dd>{fmtDateTime(s.lastSignIn)}</dd><dt>Added</dt><dd>{fmtDateTime(s.createdAt)}{s.createdBy ? ` by ${s.createdBy}` : ''}</dd>{detail && <><dt>Trusted devices</dt><dd>{detail.trustedDevices}</dd></>}</dl>
         <div className="ad-field"><label className="ad-label" htmlFor="sd-n">Name</label><input id="sd-n" className="ad-input" value={edit.name} onChange={e => setEdit(x => ({ ...x, name: e.target.value }))} /></div>
+        {superAdmin && (
+          <div className="ad-setting">
+            <div className="ad-setting__text"><strong id={`tf-${s.id}`}>Require two-factor sign-in</strong><span>{s.twoFactorRequired ? 'An authenticator code is needed at sign-in.' : 'Not required: this account signs in with the password only. Less secure.'}</span></div>
+            <Switch on={s.twoFactorRequired} label="Require two-factor sign-in" disabled={!!busy} onChange={async v => { if (await confirmDialog({ title: v ? 'Require two-factor sign-in?' : 'Switch off two-factor for this account?', message: v ? `${s.name || s.email} will need an authenticator code (or set one up) at the next sign-in.` : `${s.name || s.email} will sign in with the password only. This makes the account easier to break into.`, confirmText: v ? 'Require' : 'Switch off' })) run('tf', () => staffApi.setTwoFactor(s.id, v), v ? 'Two-factor required.' : 'Two-factor switched off for this account.') }} />
+          </div>
+        )}
         {self || s.isOwner ? <Alert kind="info">{self ? 'You cannot change your own role or access. Ask another Super Admin.' : 'This is the original owner account (Super Admin). Its access cannot be reduced.'}</Alert> : (
           <>
             <div className="ad-field"><label className="ad-label" htmlFor="sd-r">Role</label>

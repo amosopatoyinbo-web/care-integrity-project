@@ -6,7 +6,7 @@ import {
   FiExternalLink, FiAlertTriangle, FiInbox,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
-import { Avatar, useDebounced } from './ui'
+import { Avatar, Modal, useDebounced } from './ui'
 import './admin.css'
 
 /* Admin shell: sidebar (grouped, permission-aware, live badges), top bar (search, theme, notifications,
@@ -147,6 +147,8 @@ export default function AdminLayout() {
   const [menu, setMenu] = useState(false)
   const [notes, setNotes] = useState(false)
   const menuRef = useClickAway(menu, setMenu)
+  const [expiring, setExpiring] = useState(null)   // { reason: 'idle' | 'max', at }
+  const lastActive = useRef(Date.now())
   const notesRef = useClickAway(notes, setNotes)
 
   const signOut = useCallback(async (reason) => {
@@ -175,6 +177,30 @@ export default function AdminLayout() {
   useEffect(() => { if (!me) return; loadOverview(); const t = setInterval(loadOverview, 120000); return () => clearInterval(t) }, [me, loadOverview])
   useEffect(() => { setDrawer(false); setMenu(false); setNotes(false) }, [pathname])
   useEffect(() => { localStorage.setItem('cip_admin_theme', theme) }, [theme])
+  // Session expiry: sign out after the idle time (warning 60 s before) and at the end of the maximum session.
+  useEffect(() => {
+    if (!me?.session) return
+    const idleMs = (me.session.idleMinutes || 30) * 60000
+    const endAt = me.session.expiresAt ? new Date(me.session.expiresAt).getTime() : null
+    const bump = () => { lastActive.current = Date.now(); localStorage.setItem('cip_admin_active', String(lastActive.current)) }
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'pointermove']
+    let last = 0
+    const onAct = () => { if (Date.now() - last > 5000) { last = Date.now(); bump() } }
+    events.forEach(e => window.addEventListener(e, onAct, { passive: true }))
+    bump()
+    const t = setInterval(() => {
+      // Activity in another admin tab counts too.
+      const shared = Number(localStorage.getItem('cip_admin_active')) || 0
+      const lastAct = Math.max(lastActive.current, shared)
+      const now = Date.now()
+      if (endAt && now >= endAt) { signOut('expired'); return }
+      if (now - lastAct >= idleMs) { signOut('idle'); return }
+      if (endAt && endAt - now <= 5 * 60000) setExpiring(x => (x?.reason === 'max' ? x : { reason: 'max', at: endAt }))
+      else if (idleMs - (now - lastAct) <= 60000) setExpiring(x => (x?.reason === 'idle' ? x : { reason: 'idle', at: lastAct + idleMs }))
+      else setExpiring(null)
+    }, 1000)
+    return () => { clearInterval(t); events.forEach(e => window.removeEventListener(e, onAct)) }
+  }, [me?.session, signOut])
   useEffect(() => { document.body.classList.add('cip-admin'); return () => document.body.classList.remove('cip-admin') }, [])
   useEffect(() => { localStorage.setItem('cip_admin_mini', mini ? '1' : '0') }, [mini])
 
@@ -239,9 +265,28 @@ export default function AdminLayout() {
             </div>
           </header>
           <main className="ad-content" id="admin-main"><Outlet /></main>
+          {expiring && <SessionWarning w={expiring} onStay={() => { lastActive.current = Date.now(); localStorage.setItem('cip_admin_active', String(Date.now())); setExpiring(null) }} onSignOut={() => signOut()} />}
         </div>
       </div>
     </AdminCtx.Provider>
+  )
+}
+
+function SessionWarning({ w, onStay, onSignOut }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
+  const s = Math.max(0, Math.round((w.at - now) / 1000))
+  const left = s >= 60 ? `${Math.ceil(s / 60)} minute${Math.ceil(s / 60) === 1 ? '' : 's'}` : `${s} second${s === 1 ? '' : 's'}`
+  return w.reason === 'idle' ? (
+    <Modal title="Are you still there?" subtitle="For security, admin sessions end after a period without activity." onClose={onStay}
+      footer={<><button type="button" className="ad-btn ad-btn--outline" onClick={onSignOut}>Sign out now</button><button type="button" className="ad-btn ad-btn--primary" onClick={onStay}>Stay signed in</button></>}>
+      <p style={{ margin: 0 }}>You will be signed out in <strong>{left}</strong>.</p>
+    </Modal>
+  ) : (
+    <Modal title="Your session ends soon" subtitle="Admin sessions have a maximum length. Save your work." onClose={onStay}
+      footer={<><button type="button" className="ad-btn ad-btn--outline" onClick={onSignOut}>Sign out now</button><button type="button" className="ad-btn ad-btn--primary" onClick={onStay}>OK</button></>}>
+      <p style={{ margin: 0 }}>You will be signed out in <strong>{left}</strong> and can sign in again straight away.</p>
+    </Modal>
   )
 }
 

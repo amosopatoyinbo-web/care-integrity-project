@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FiShield, FiLock, FiSmartphone, FiKey, FiEye, FiEyeOff, FiCopy, FiDownload, FiCheckCircle, FiUsers, FiActivity } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi } from '../lib/api'
 import { Steps, Alert } from './ui'
@@ -58,6 +58,8 @@ function CodeInput({ value, onChange, autoFocus = true }) {
 }
 
 export default function AdminSignIn() {
+  const { state } = useLocation()
+  const signedOutBecause = state?.reason === 'idle' ? 'You were signed out after a period without activity.' : state?.reason === 'expired' ? 'Your admin session reached its maximum length. Please sign in again.' : ''
   const navigate = useNavigate()
   const [stage, setStage] = useState('password')    // password | change_password | setup | code | backup_codes
   const [challenge, setChallenge] = useState('')
@@ -143,6 +145,7 @@ export default function AdminSignIn() {
       {stage === 'password' && (
         <form className="ad-form" onSubmit={onPassword} noValidate>
           <div><h2>Admin sign-in</h2><p style={{ color: '#667085', fontSize: '0.88rem', margin: 0 }}>For the CIP admin team and staff.</p></div>
+          {signedOutBecause && !error && <Alert kind="info">{signedOutBecause}</Alert>}
           {error && <Alert kind="danger">{error}</Alert>}
           <div className="ad-field">
             <label className="ad-label" htmlFor="ad-email">Email</label>
