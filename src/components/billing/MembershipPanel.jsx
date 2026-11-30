@@ -4,6 +4,7 @@ import { FiAward, FiClock, FiAlertTriangle, FiCheckCircle } from 'react-icons/fi
 import { billingApi } from '../../lib/api'
 import { toast, confirmDialog } from '../feedback/feedback'
 import BillingDetailsForm from './BillingDetailsForm'
+import StandardMembership from './StandardMembership'
 import './Membership.css'
 
 const PENDING_INVITE_KEY = 'cip_founding_invite'
@@ -106,26 +107,12 @@ export default function MembershipPanel({ s, onChange }) {
         </section>
       )}
 
-      <section className="mb-card">
-        <h3>Standard Employer Membership</h3>
-        <p className="mb-price"><strong>{money(s.priceCents)}</strong> / month, plus applicable tax</p>
-        <ul className="mb-list">
-          <li>Search healthcare professionals</li>
-          <li>View professional profiles</li>
-          <li>Request interviews</li>
-          <li>Cancel anytime; access continues until the end of the paid month</li>
-        </ul>
-          <p className="mb-muted">Subscribing is subject to our <Link to="/terms">Terms of Service</Link> and <Link to="/refund-policy">Refund Policy</Link>.</p>
-        {s.membershipsOpen
-          ? <p className="mb-muted">Online payment is being set up and will be available here shortly.</p>
-          : <p className="mb-muted">Paid memberships are opening soon. We'll let you know as soon as you can subscribe.</p>}
-        {a.state === 'founding' && <p className="mb-muted">You can stay on your complimentary Founding access until {fmt(a.endsAt)}.</p>}
-      </section>
+      <StandardMembership s={s} onChange={onChange} reload={async () => onChange(await billingApi.me())} />
 
-      <section className="mb-card">
+      <section className="mb-card" id="billing-details">
         <h3>Billing details</h3>
         <p className="mb-muted">Used for tax and on your invoices. Businesses outside the US can add a VAT / tax ID.</p>
-        <BillingDetailsForm />
+        <BillingDetailsForm onSaved={() => window.dispatchEvent(new Event('cip:billing-details-saved'))} />
       </section>
 
       <p className="mb-muted">See all packages on the <Link to="/pricing">pricing page</Link>.</p>

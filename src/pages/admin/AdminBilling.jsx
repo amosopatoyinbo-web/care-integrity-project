@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminPageShell from '../../components/admin/AdminPageShell'
 import AdminTaxSettings from '../../components/admin/AdminTaxSettings'
+import AdminPaymentMethods from '../../components/admin/AdminPaymentMethods'
+import AdminInvoices from '../../components/admin/AdminInvoices'
 import { adminBillingApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import './AdminBilling.css'
@@ -106,9 +108,9 @@ export default function AdminBilling() {
             <span className="abl-field__hint">Activation is refused once this many Founding memberships are running.</span>
           </label>
         </div>
-        <p className="abl-later">Payment methods (Stripe, PayPal) are added to this page when the payment keys are set up.</p>
       </section>
 
+      <AdminPaymentMethods settings={s} saving={saving} onSettings={(patch, msg) => save(patch, msg)} />
       <AdminTaxSettings settings={s} saving={saving} onSettings={patch => save(patch, 'Tax setting saved.')} />
 
       <section className="atq" aria-label="Agency memberships">
@@ -139,6 +141,7 @@ export default function AdminBilling() {
           </>
         )}
       </section>
+      <AdminInvoices />
     </AdminPageShell>
   )
 }

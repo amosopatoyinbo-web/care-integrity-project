@@ -316,6 +316,16 @@ export const billingApi = {
   quote:    ()      => api.get('/billing/quote'),
   consent:  ()      => api.get('/billing/consent'),
   giveConsent: (documents) => api.post('/billing/consent', { accepted: true, documents }),
+  checkout:  (d)       => api.post('/billing/checkout', d),                 // { method, consentId }
+  invoices:  ()        => api.get('/billing/invoices'),
+  invoice:   (id)      => api.get(`/billing/invoices/${id}`),
+  payInvoice: (id, d)  => api.post(`/billing/invoices/${id}/pay`, d),        // { method, useSavedCard }
+  confirmInvoice: (id) => api.post(`/billing/invoices/${id}/confirm`, {}),
+  cancel:    ()        => api.post('/billing/cancel', {}),
+  resume:    ()        => api.post('/billing/resume', {}),
+  cardSetup: ()        => api.post('/billing/card/setup', {}),
+  cardConfirm: (setupIntentId) => api.post('/billing/card/confirm', { setupIntentId }),
+  renewalMethod: (provider)    => api.put('/billing/renewal-method', { provider }),
 }
 export const adminBillingApi = {
   settings:       ()           => api.get('/admin/billing/settings'),
@@ -331,6 +341,9 @@ export const adminBillingApi = {
   updateTaxRule:  (id, r)      => api.put(`/admin/billing/tax-rules/${id}`, r),
   deleteTaxRule:  (id)         => api.delete(`/admin/billing/tax-rules/${id}`),
   taxPreview:     (q)          => api.post('/admin/billing/tax-preview', q),
+  invoices:       (status)     => api.get(`/admin/billing/invoices${status ? `?status=${status}` : ''}`),
+  refund:         (id, d)      => api.post(`/admin/billing/invoices/${id}/refund`, d),
+  runRenewals:    ()           => api.post('/admin/billing/run-renewals', {}),
 }
 /* Public legal pages and the admin editor */
 export const legalApi = {

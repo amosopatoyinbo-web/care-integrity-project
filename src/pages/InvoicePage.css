@@ -1,0 +1,36 @@
+/* Agency invoice / receipt page. inv- prefix. */
+.inv-page { background: #f6f8fa; padding: 32px 16px 64px; min-height: 70vh; }
+.inv-actions { max-width: 760px; margin: 0 auto 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.inv-actions .btn { min-height: 44px; }
+.inv { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid rgba(15,76,129,0.12); padding: 36px; color: var(--charcoal, #222); box-sizing: border-box; }
+.inv-head { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid #e5e5e5; }
+.inv-logo { height: 56px; width: auto; }
+.inv-from { margin: 8px 0 0; font-size: 0.85rem; color: var(--charcoal-light, #555); line-height: 1.5; }
+.inv-meta { text-align: right; }
+.inv-meta h1 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 1.6rem; color: var(--trust-blue, #0f4c81); }
+.inv-meta p { margin: 2px 0; font-size: 0.9rem; }
+.inv-status { display: inline-block; margin-top: 6px !important; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(15,76,129,0.08); }
+.inv-status--paid { background: rgba(46,175,143,0.14); color: #17694f; }
+.inv-status--open, .inv-status--uncollectible { background: rgba(232,163,23,0.15); color: #8a5a00; }
+.inv-to { margin: 22px 0; }
+.inv-to h2 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--charcoal-light, #555); }
+.inv-to p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+.inv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.inv-table th { text-align: left; padding: 10px 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--charcoal-light, #555); border-bottom: 1px solid #e5e5e5; }
+.inv-table td { padding: 10px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+.inv-table .num { text-align: right; white-space: nowrap; }
+.inv-table tfoot td { border-bottom: none; padding: 6px 8px; }
+.inv-total td { font-weight: 700; font-size: 1.02rem; border-top: 2px solid var(--trust-blue, #0f4c81) !important; padding-top: 10px !important; }
+.inv-paid { margin: 16px 0 0; font-size: 0.9rem; color: #17694f; }
+.inv-foot { margin: 28px 0 0; font-size: 0.82rem; color: var(--charcoal-light, #555); }
+@media (max-width: 600px) {
+  .inv { padding: 22px 16px; }
+  .inv-meta { text-align: left; }
+  .inv-table th:nth-child(2), .inv-table td:nth-child(2) { display: none; }
+  .inv-table tfoot td[colspan] { padding-right: 0; }
+}
+@media print {
+  .inv-page { background: #fff; padding: 0; }
+  .inv-actions, .navbar, .footer, .subnav, nav, footer { display: none !important; }
+  .inv { border: none; padding: 0; max-width: none; }
+}

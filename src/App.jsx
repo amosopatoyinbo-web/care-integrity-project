@@ -12,6 +12,7 @@ import FoundingAgency from './pages/FoundingAgency'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import LegalPage from './pages/LegalPage'
+import InvoicePage from './pages/InvoicePage'
 import CaregiverOnboarding from './pages/onboarding/CaregiverOnboarding'
 import CaregiverProfile    from './pages/onboarding/CaregiverProfile'
 import CaregiverProfileEdit from './pages/onboarding/CaregiverProfileEdit'
@@ -109,6 +110,7 @@ export default function App() {
           <Route path="/agency/profile/edit" element={<AgencyProfileEdit />} />
           <Route path="/agency/dashboard" element={<AgencyDashboard />} />
           <Route path="/agency/login"     element={<AgencyLogin />} />
+          <Route path="/agency/invoices/:id" element={<InvoicePage />} />
 
           {/* ── Admin ── */}
           <Route path="/admin/login"      element={<AdminLogin />} />
