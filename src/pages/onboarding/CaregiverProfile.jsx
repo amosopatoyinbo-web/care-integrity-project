@@ -13,6 +13,7 @@ import './CaregiverProfile.css'
 import { fixMojibake } from '../../lib/fixText'
 import { categoryLabel } from '../../constants/categories'
 import { TrustBadge, DocumentAccessControl } from '../../components/profileRecords/TrustBadges'
+import ProBadge from '../../components/billing/ProBadge'
 import { documentAccessApi } from '../../lib/api'
 
 /* ── Status badge map ─────────────────────────────────── */
@@ -321,6 +322,7 @@ export default function CaregiverProfile() {
           </div>
 
           <h1 className="cp-name">{fixMojibake(profile.fullName)}</h1>
+          <ProBadge badge={profile.badge} size="md" />
           <p className="cp-role">{categoryLabel(profile.role)}</p>
           <p className="cp-meta">{fixMojibake(profile.serviceArea)}{profile.yearsExp ? ` · ${fixMojibake(profile.yearsExp)}` : ''}</p>
           <p className="cp-member">Member since {profile.memberSince || new Date(profile.createdAt).getFullYear()}</p>

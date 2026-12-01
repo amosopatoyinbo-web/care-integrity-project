@@ -16,7 +16,9 @@ const SUBSCRIBED = ['active', 'grace', 'canceled_until_period_end']
 const STATUS = { open: 'Due', paid: 'Paid', uncollectible: 'Unpaid', refunded: 'Refunded', partially_refunded: 'Partly refunded' }
 const MONTHS = { month: 1, quarter: 3, year: 12 }
 const PER = { month: '/ month', quarter: '/ 3 months', year: '/ year' }
-const here = () => `${window.location.origin}/agency/dashboard?tab=membership`
+// Works on the employer and the professional dashboard (Phase 3b).
+const here = () => `${window.location.origin}${window.location.pathname}?tab=membership`
+const portal = () => (window.location.pathname.startsWith('/caregiver') ? '/caregiver' : '/agency')
 const monthly = (cents, intervalKey) => (intervalKey === 'free' ? 0 : Math.round((cents || 0) / (MONTHS[intervalKey] || 1)))
 const priceText = p => (p.kind === 'free' ? 'Free' : `${money(p.priceCents)} ${PER[p.intervalKey] || ''}`)
 
@@ -198,7 +200,8 @@ function Checkout({ s, plan, methods, stripeKey, busy, setBusy, finish, onChange
 function Subscribe(props) {
   const { s, methods, busy, invoices } = props
   const a = s.access || {}
-  const pkgs = s.packages || []
+  // Professionals are already on the free membership: only paid packages are offered until they subscribe.
+  const pkgs = (s.packages || []).filter(p => !(s.audience === 'professional' && p.kind === 'free'))
   const [selected, setSelected] = useState(() => (pkgs.find(p => p.popular) || pkgs.find(p => p.kind === 'paid') || pkgs[0])?.id || null)
   const [open, setOpen] = useState(false)
   const plan = pkgs.find(p => String(p.id) === String(selected))
@@ -461,7 +464,7 @@ function InvoiceList({ invoices }) {
             <span>{money(i.totalCents)}</span>
             <span className={`mb-inv mb-inv--${i.status}`}>{STATUS[i.status] || i.status}</span>
             <span className="mb-row" style={{ gap: 8 }}>
-              <Link to={`/agency/invoices/${i._id}`}>{i.status === 'paid' || i.status.includes('refund') ? 'Receipt' : 'View'}</Link>
+              <Link to={`${portal()}/invoices/${i._id}`}>{i.status === 'paid' || i.status.includes('refund') ? 'Receipt' : 'View'}</Link>
               <button type="button" className="mb-linkbtn" onClick={() => billingApi.invoicePdf(i._id, i.number).catch(e => toast.error(e.message))} aria-label={`Download ${i.number} as PDF`}><FiDownload aria-hidden="true" /> PDF</button>
             </span>
           </li>

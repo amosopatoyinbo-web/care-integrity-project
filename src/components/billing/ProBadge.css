@@ -1,0 +1,7 @@
+/* Professional package marks (ProBadge.jsx). pb- prefix. */
+.pb-marks { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; vertical-align: middle; }
+.pb-mark { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.pb-mark svg { flex-shrink: 0; }
+.pb-mark--badge { background: rgba(15,76,129,0.1); color: var(--trust-blue, #0f4c81); }
+.pb-mark--featured { background: rgba(46,175,143,0.15); color: #17694f; }
+.pb-marks--md .pb-mark { font-size: 0.82rem; padding: 3px 11px; }

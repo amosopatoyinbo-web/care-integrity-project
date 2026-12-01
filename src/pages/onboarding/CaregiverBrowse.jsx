@@ -6,6 +6,7 @@ import RecognitionModal from './RecognitionModal'
 import { useFeatures } from '../../lib/features'
 import InterviewRequestModal from './InterviewRequestModal'
 import { fixMojibake } from '../../lib/fixText'
+import ProBadge from '../../components/billing/ProBadge'
 import { formatTravelDistance, getCountyShortName } from '../../constants/locations'
 import { EMPLOYMENT_STATUS_OPTIONS } from '../../constants/professionalCategories'
 import { groupedCategories, getCategory, categoryLabel, roleValuesFor, allOptions } from '../../constants/categories'
@@ -340,6 +341,7 @@ export default function CaregiverBrowse() {
                     </div>
                     <div className="cbr-card__body">
                       <h3 className="cbr-card__name">{fixMojibake(cg.fullName)}</h3>
+                      <ProBadge badge={cg.badge} featured={cg.featured} />
                       <p className="cbr-card__role">{categoryLabel(cg.role) || 'Caregiver'}</p>
                       <div className="cbs-trust">
                         {cg.verifiedEmploymentCount > 0

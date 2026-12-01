@@ -23,6 +23,7 @@ export default function Pricing() {
 
   // Built-in keys keep their links; packages the admin created are matched on audience and kind.
   const cta = p => {
+    if (p.audience === 'professional' && p.kind === 'paid') return role === 'caregiver' ? { to: '/caregiver/dashboard?tab=membership', label: p.available ? 'Choose this package' : 'View my membership' } : { to: '/caregiver/register', label: 'Create a free profile to start' }
     if (p.audience === 'professional') return role === 'caregiver' ? { to: '/caregiver/dashboard', label: 'Go to my dashboard' } : { to: '/caregiver/register', label: 'Create a free profile' }
     if (p.kind === 'founding') return { to: '/founding-agency', label: 'About the Founding program', outline: true }
     if (role === 'agency') return { to: '/agency/dashboard?tab=membership', label: p.available ? 'Choose this membership' : 'View my membership' }
@@ -74,7 +75,7 @@ export default function Pricing() {
         <h2>Good to know</h2>
         <dl>
           <dt>Is there a charge for healthcare professionals?</dt>
-          <dd>No. Registration, your professional profile and responding to interview requests are free, with no monthly fee.</dd>
+          <dd>No. Registration, your professional profile and responding to interview requests are free, with no monthly fee.{data?.packages?.some(p => p.audience === 'professional' && p.kind === 'paid') ? ' Optional paid packages add extras such as featured placement in employer search, a profile badge and premium training lessons.' : ''}</dd>
           <dt>How does the Founding Agency membership work?</dt>
           <dd>It is offered by invitation to a small group of agencies. The complimentary period starts when you activate it and ends automatically. You are never charged unless you choose the Standard membership.</dd>
           <dt>Can I cancel the Standard membership?</dt>

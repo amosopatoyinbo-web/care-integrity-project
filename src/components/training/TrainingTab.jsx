@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { FiLock, FiStar } from 'react-icons/fi';
 import trainingApi from '../../lib/trainingApi';
 import LessonViewer from './LessonViewer';
 import Quiz from './Quiz';
@@ -6,7 +7,8 @@ import QuizResults from './QuizResults';
 import ProgressTracker from './ProgressTracker';
 import CertificateCard from './CertificateCard';
 
-const TrainingTab = () => {
+/* onOpenMembership (Phase 3b): opens the Membership tab from a locked premium lesson. */
+const TrainingTab = ({ onOpenMembership } = {}) => {
   const [view, setView] = useState('list'); // list, lesson, quiz, results, progress, certificates
   const [lessons, setLessons] = useState([]);
   const [progressData, setProgressData] = useState([]);
@@ -331,9 +333,16 @@ const TrainingTab = () => {
                         </svg>
                         {lesson.duration} min
                       </span>
-                      <span className="text-sm text-gray-600">
-                        {lesson.assessment.questions.length} questions
-                      </span>
+                      {!lesson.locked && (
+                        <span className="text-sm text-gray-600">
+                          {lesson.assessment?.questions?.length || 0} questions
+                        </span>
+                      )}
+                      {lesson.premium && (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-yellow-50 text-yellow-800 border border-yellow-200">
+                          <FiStar aria-hidden="true" /> Premium
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-xl font-bold text-gray-800 mb-2">{lesson.title}</h3>
                     <p className="text-gray-600 mb-4">{lesson.description}</p>
@@ -373,6 +382,14 @@ const TrainingTab = () => {
                     )}
                   </div>
 
+                  {lesson.locked ? (
+                    <div className="ml-6 text-right">
+                      {onOpenMembership
+                        ? <button type="button" onClick={onOpenMembership} className="px-6 py-3 rounded-lg font-semibold bg-white text-blue-700 border-2 border-blue-600 hover:bg-blue-50 inline-flex items-center gap-2"><FiLock aria-hidden="true" /> Unlock with a package</button>
+                        : <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-600"><FiLock aria-hidden="true" /> Premium lesson</span>}
+                      <p className="text-xs text-gray-500 mt-2">Included in packages with Premium training.</p>
+                    </div>
+                  ) : (
                   <button
                     onClick={() => isInProgress || isCompleted ? handleContinueLesson(lesson) : handleStartLesson(lesson)}
                     className={`ml-6 px-6 py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg ${
@@ -385,6 +402,7 @@ const TrainingTab = () => {
                   >
                     {isCompleted ? 'Review Lesson' : isInProgress ? 'Continue' : 'Start Lesson'}
                   </button>
+                  )}
                 </div>
               </div>
             </div>

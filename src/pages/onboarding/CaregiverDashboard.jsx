@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
-import { caregiverApi, requestApi, recognitionApi, auth, authApi, employmentVerificationApi, documentAccessApi } from '../../lib/api'
+import { caregiverApi, requestApi, recognitionApi, auth, authApi, employmentVerificationApi, documentAccessApi, billingApi } from '../../lib/api'
+import ProfessionalMembership from '../../components/billing/ProfessionalMembership'
 import TrainingTab from '../../components/training/TrainingTab'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import { FiMenu, FiX, FiVideo, FiCalendar, FiEdit2 } from 'react-icons/fi'
@@ -346,6 +347,7 @@ function RequestCard({ req, onRefresh, onOpenEmployment }) {
 
 const TAB_LABELS = {
   overview: 'Overview',
+  membership: 'Membership',
   requests: 'Interview Requests',
   profile: 'My Profile',
   credentials: 'Credentials & Training',
@@ -357,7 +359,12 @@ const TAB_LABELS = {
 /* ── Main dashboard ───────────────────────────────────── */
 export default function CaregiverDashboard() {
   const features = useFeatures() // admin switch: recognition
-  const [tab, setTab]               = useState('overview')
+  // ?tab=… opens a tab directly (e.g. back from PayPal: ?tab=membership&invoice=…).
+  const [tab, setTab]               = useState(() => new URLSearchParams(window.location.search).get('tab') || 'overview')
+  // Membership tab (Phase 3b): shown when a paid professional package is on sale, or the professional has one.
+  const [billing, setBilling]       = useState(null)
+  useEffect(() => { billingApi.me().then(setBilling).catch(() => setBilling(null)) }, [])
+  const showMembership = !!billing && (billing.packages?.some(p => p.kind === 'paid') || !!billing.membership?.plan)
   const navigate                    = useNavigate()
   const location                    = useLocation()
   const [profile, setProfile]       = useState(null)
@@ -641,7 +648,8 @@ export default function CaregiverDashboard() {
             { key: 'credentials', label: 'Credentials & Training' },
             { key: 'employment',  label: 'Employment History' },
             { key: 'recognition', label: 'Recognition' },
-          ].filter(n => n.key !== 'recognition' || features.recognition).map(item => (
+            { key: 'membership',  label: 'Membership' },
+          ].filter(n => (n.key !== 'recognition' || features.recognition) && (n.key !== 'membership' || showMembership)).map(item => (
             <button key={item.key} data-ui={`cgdash.${item.key}`} className={`cgd-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => { setTab(item.key); setNavOpen(false) }}>
               {item.label}
               {item.count > 0 && <span className="cgd-nav__count">{item.count}</span>}
@@ -927,7 +935,9 @@ export default function CaregiverDashboard() {
           )}
 
           {/* ── Standards ── */}
-          {tab === 'standards' && <TrainingTab />}
+          {tab === 'standards' && <TrainingTab onOpenMembership={showMembership ? () => setTab('membership') : null} />}
+          {/* ── Membership (Phase 3b) ── */}
+          {tab === 'membership' && <ProfessionalMembership onStatus={setBilling} />}
 
         </main>
       </div>

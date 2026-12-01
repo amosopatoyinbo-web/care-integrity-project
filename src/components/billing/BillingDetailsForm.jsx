@@ -8,7 +8,7 @@ const EMPTY = { legalName: '', line1: '', line2: '', city: '', region: '', posta
 
 /* Agency billing details (used for tax and invoices) + live price breakdown. */
 const PER = { month: 'month', quarter: '3 months', year: 'year' }
-export default function BillingDetailsForm({ onSaved, plan }) {
+export default function BillingDetailsForm({ onSaved, plan, audience = 'employer' }) {
   const [d, setD] = useState(EMPTY)
   const [q, setQ] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -50,7 +50,9 @@ export default function BillingDetailsForm({ onSaved, plan }) {
   return (
     <form className="bd-form" onSubmit={save} noValidate>
       <div className="bd-grid">
-        {field('legalName', 'Legal business name *', { maxLength: 150, autoComplete: 'organization' })}
+        {audience === 'professional'
+          ? field('legalName', 'Full name *', { maxLength: 150, autoComplete: 'name' })
+          : field('legalName', 'Legal business name *', { maxLength: 150, autoComplete: 'organization' })}
         <label className="bd-field">
           <span className="bd-label">Country *</span>
           <select className="bd-input" value={d.country} onChange={set('country')} autoComplete="country">

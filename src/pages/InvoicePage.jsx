@@ -5,7 +5,8 @@ import { money } from '../components/billing/money'
 import { countryName } from '../constants/regions'
 import './InvoicePage.css'
 
-/* Agency invoice / receipt (printable). */
+/* Invoice / receipt (printable) for an employer or (Phase 3b) a healthcare professional. */
+const back = () => `/${auth.getUser()?.role === 'caregiver' ? 'caregiver' : 'agency'}/dashboard?tab=membership`
 const fmt = d => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '')
 const STATUS = { open: 'Payment due', paid: 'Paid', uncollectible: 'Unpaid', void: 'Cancelled', refunded: 'Refunded', partially_refunded: 'Partly refunded' }
 
@@ -15,17 +16,18 @@ export default function InvoicePage() {
   const [inv, setInv] = useState(null)
   const [error, setError] = useState('')
   useEffect(() => {
-    if (auth.getUser()?.role !== 'agency') { navigate('/agency/login', { replace: true }); return }
+    const role = auth.getUser()?.role
+    if (role !== 'agency' && role !== 'caregiver') { navigate('/agency/login', { replace: true }); return }
     billingApi.invoice(id).then(setInv).catch(e => setError(e.message || 'Invoice not found.'))
   }, [id, navigate])
 
-  if (error) return <main className="inv-page"><div className="inv"><p role="alert">{error}</p><Link to="/agency/dashboard?tab=membership">Back to Membership</Link></div></main>
+  if (error) return <main className="inv-page"><div className="inv"><p role="alert">{error}</p><Link to={back()}>Back to Membership</Link></div></main>
   if (!inv) return <main className="inv-page"><div className="inv"><p>Loading…</p></div></main>
   const d = inv.billingDetails || {}
   return (
     <main className="inv-page">
       <div className="inv-actions">
-        <Link to="/agency/dashboard?tab=membership" className="btn btn-blue-outline">← Membership</Link>
+        <Link to={back()} className="btn btn-blue-outline">← Membership</Link>
         <button type="button" className="btn btn-blue" onClick={() => window.print()}>Print / save as PDF</button>
       </div>
       <article className="inv" aria-label={`Invoice ${inv.number}`}>

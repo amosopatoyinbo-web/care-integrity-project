@@ -86,7 +86,7 @@ export default function AdminInvoices() {
               {data.data.map(i => (
                 <tr key={i._id}>
                   <td><strong>{i.number}</strong><span className="abl-sub">{i.planName || 'Standard Employer Membership'} · {i.kind === 'initial' ? 'First payment' : i.kind === 'upgrade' ? 'Package upgrade' : 'Renewal'} · {fmt(i.paidAt || i.createdAt)}</span>{i.discountCode && <span className="abl-sub">Code {i.discountCode} (−{money(i.discountCents)})</span>}</td>
-                  <td>{i.agencyName}</td>
+                  <td>{i.agencyName}{i.payer === 'professional' && <span className="abl-sub">Healthcare professional</span>}</td>
                   <td>{money(i.totalCents)}{i.taxCents ? <span className="abl-sub">incl. {money(i.taxCents)} tax</span> : null}{i.refundedCents ? <span className="abl-sub">−{money(i.refundedCents)} refunded</span> : null}</td>
                   <td><span className={`abl-pill abl-pill--${i.status === 'paid' ? 'on' : 'off'}`}>{STATUS[i.status] || i.status}</span></td>
                   <td>{i.paymentMethod || '—'}</td>

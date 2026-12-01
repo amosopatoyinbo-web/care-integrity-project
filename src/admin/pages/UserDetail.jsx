@@ -27,6 +27,8 @@ export default function UserDetail() {
   if (!d) return <><PageHeader title="User" crumbs={[{ label: 'User Management' }, { label: 'Loading…' }]} /><div className="ad-card ad-skel" style={{ height: 320 }} /></>
   const { user: u, profile: p } = d
   const isAgency = u.role === 'agency'
+  // Professionals with a package (Phase 3b) also get the Membership and Invoices tabs.
+  const hasBilling = isAgency || !!d.membership?.plan || (d.invoices || []).length > 0
   const name = (isAgency ? p?.name : p?.fullName) || u.email
   const row = { userId: u.id, name, email: u.email }
   const listPath = isAgency ? '/admin/users/employers' : '/admin/users/professionals'
@@ -46,8 +48,8 @@ export default function UserDetail() {
     !isAgency && { key: 'documents', label: 'Documents', icon: FiFileText, count: (p?.credentials || []).filter(c => c.status !== 'verified' && !c.reviewedAt && (c.documentUrl || c.documentPath)).length },
     !isAgency && { key: 'employment', label: 'Employment', icon: FiBriefcase },
     { key: 'activity', label: 'Activity', icon: FiActivity, count: d.requests.length || 0 },
-    isAgency && { key: 'membership', label: 'Membership', icon: FiCreditCard },
-    isAgency && { key: 'invoices', label: 'Invoices', icon: FiDollarSign, count: d.invoices.length || 0 },
+    hasBilling && { key: 'membership', label: 'Membership', icon: FiCreditCard },
+    hasBilling && { key: 'invoices', label: 'Invoices', icon: FiDollarSign, count: d.invoices.length || 0 },
     { key: 'notes', label: 'Notes', icon: FiMessageSquare, count: d.notes.length || 0 },
     { key: 'history', label: 'History', icon: FiClock },
   ]
@@ -64,7 +66,7 @@ export default function UserDetail() {
               <div className="ad-actions" style={{ marginTop: 8 }}>
                 <Pill status={u.displayStatus}>{STATUS_LABEL[u.displayStatus] || u.displayStatus}</Pill>
                 {isAgency && p?.verificationStatus === 'verified' && <Pill status="soft-green"><FiCheckCircle aria-hidden="true" /> Verified</Pill>}
-                {isAgency && d.membership && <Pill status="soft">{MEM[d.membership.access?.state] || 'No membership'}</Pill>}
+                {hasBilling && d.membership && <Pill status="soft">{MEM[d.membership.access?.state] || 'No membership'}</Pill>}
                 {u.locked && <Pill status="warning">Sign-in locked</Pill>}
               </div>
             </div>
@@ -135,7 +137,7 @@ export default function UserDetail() {
               </>
             )}
 
-            {tab === 'membership' && <MembershipTab d={d} agencyId={p?._id} name={name} can={can} reload={load} />}
+            {tab === 'membership' && <MembershipTab d={d} agencyId={p?._id} name={name} can={can} reload={load} isAgency={isAgency} />}
 
             {tab === 'invoices' && (
               <DataTable rows={d.invoices} rowKey={i => i._id} empty="No invoices yet." columns={[
@@ -274,7 +276,7 @@ function ProfileModal({ u, p, isAgency, onClose, onDone }) {
   )
 }
 
-function MembershipTab({ d, agencyId, name, can, reload }) {
+function MembershipTab({ d, agencyId, name, can, reload, isAgency = true }) {
   const m = d.membership || {}
   const a = m.access || {}
   const [modal, setModal] = useState(null)
@@ -282,7 +284,7 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
   const [pk, setPk] = useState(null)
   const [plans, setPlans] = useState([])
   useEffect(() => { if (agencyId) adminMembershipApi.usage(agencyId).then(setPk).catch(() => {}) }, [agencyId, d])
-  useEffect(() => { if (can('billing.manage')) plansApi.list().then(r => setPlans(r.plans.filter(p => p.audience === 'employer' && p.kind !== 'founding' && p.status === 'active'))).catch(() => {}) }, [can])
+  useEffect(() => { if (can('billing.manage')) plansApi.list().then(r => setPlans(r.plans.filter(p => p.audience === (isAgency ? 'employer' : 'professional') && p.kind !== 'founding' && p.status === 'active' && (isAgency || p.kind === 'paid')))).catch(() => {}) }, [can, isAgency])
   const manage = can('billing.manage')
   const run = async (key, fn, msg) => { setBusy(key); try { await fn(); toast.success(msg); await reload() } catch (e) { toast.error(e.message) } finally { setBusy('') } }
   return (
@@ -295,7 +297,7 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
           {m.discount?.code && <><dt>Discount code</dt><dd>{m.discount.code}{m.discount.periodsLeft ? ` (${m.discount.periodsLeft} more payment${m.discount.periodsLeft === 1 ? '' : 's'})` : ''}</dd></>}
           {m.trialEndsAt && <><dt>Free trial ends</dt><dd>{fmtDate(m.trialEndsAt)}</dd></>}
           {a.state === 'founding' && <><dt>Founding ends</dt><dd>{fmtDate(m.foundingEndsAt)} ({a.daysLeft} days left)</dd></>}
-          {m.plan === 'standard' && <><dt>Paid until</dt><dd>{fmtDate(m.currentPeriodEnd)}</dd><dt>Price</dt><dd>{money(m.priceCents)} / month</dd><dt>Renews with</dt><dd>{m.provider === 'paypal' ? 'PayPal (payment link each month)' : m.card?.last4 ? `${m.card.brand} •••• ${m.card.last4}` : m.provider === 'stripe' ? 'Card' : '—'}</dd></>}
+          {m.plan === 'standard' && <><dt>Paid until</dt><dd>{fmtDate(m.currentPeriodEnd)}</dd><dt>Price</dt><dd>{money(m.priceCents)} / {({ year: 'year', quarter: '3 months' })[pk?.plan?.interval] || 'month'}</dd><dt>Renews with</dt><dd>{m.provider === 'paypal' ? 'PayPal (payment link each month)' : m.card?.last4 ? `${m.card.brand} •••• ${m.card.last4}` : m.provider === 'stripe' ? 'Card' : '—'}</dd></>}
           {m.graceEndsAt && <><dt>Grace period ends</dt><dd>{fmtDate(m.graceEndsAt)}</dd></>}
           {m.lastPaymentError && <><dt>Last payment error</dt><dd style={{ color: 'var(--ad-red)' }}>{m.lastPaymentError}</dd></>}
           {m.retryCount ? <><dt>Retries so far</dt><dd>{m.retryCount}</dd></> : null}
@@ -328,11 +330,11 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
           <p className="ad-hint">Limits reset on {fmtDate(pk.usage.resetsOn)}.</p>
         </>
       )}
-      {modal === 'price' && <ReasonModal title={`Custom price for ${name}`} intro="A negotiated price for this employer. It replaces the package price from the date you choose (default: the next renewal). Leave the amount empty to remove it. The employer gets an email."
+      {modal === 'price' && <ReasonModal title={`Custom price for ${name}`} intro={`A negotiated price for this ${isAgency ? 'employer' : 'professional'}. It replaces the package price from the date you choose (default: the next renewal). Leave the amount empty to remove it. They get an email.`}
         fields={[{ key: 'amount', label: 'Price per billing period (USD)', initial: m.customPriceCents !== undefined && m.customPriceCents !== null ? (m.customPriceCents / 100).toFixed(2) : '' }, { key: 'from', label: 'Applies from', type: 'date', initial: m.currentPeriodEnd ? new Date(m.currentPeriodEnd).toISOString().slice(0, 10) : '' }]} confirm="Save price" icon={FiDollarSign}
         onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.customPrice(agencyId, { priceCents: String(v.amount).trim() === '' ? null : Math.round(Number(String(v.amount).replace(/[$,]/g, '')) * 100), from: v.from || undefined, reason: v.reason }).then(() => { toast.success('Custom price saved.'); setModal(null); reload() })} />}
-      {modal === 'comp' && <ReasonModal title={`Grant complimentary time to ${name}`} intro={a.state === 'founding' ? 'The Founding period is extended.' : ['active', 'grace', 'canceled_until_period_end'].includes(a.state) ? 'The paid period is extended; the next charge moves with it.' : 'The agency gets access until the end date. Nothing is charged at the end.'}
-        fields={[{ key: 'days', label: 'Number of days', type: 'number', min: 1, max: 366, initial: 30 }, ...(['active', 'grace', 'canceled_until_period_end', 'founding'].includes(a.state) ? [] : [{ key: 'planId', label: 'Package', type: 'select', initial: '', options: [{ value: '', label: 'Standard Employer Membership' }, ...plans.filter(p => p.key !== 'standard').map(p => ({ value: p._id, label: `${p.name}${p.visibility === 'hidden' ? ' (hidden)' : ''}` }))] }])]} confirm="Grant" icon={FiGift}
+      {modal === 'comp' && <ReasonModal title={`Grant complimentary time to ${name}`} intro={a.state === 'founding' ? 'The Founding period is extended.' : ['active', 'grace', 'canceled_until_period_end'].includes(a.state) ? 'The paid period is extended; the next charge moves with it.' : `The ${isAgency ? 'agency' : 'professional'} gets the package until the end date. Nothing is charged at the end.`}
+        fields={[{ key: 'days', label: 'Number of days', type: 'number', min: 1, max: 366, initial: 30 }, ...(['active', 'grace', 'canceled_until_period_end', 'founding'].includes(a.state) ? [] : [{ key: 'planId', label: 'Package', type: 'select', initial: isAgency ? '' : (plans[0]?._id || ''), options: [...(isAgency ? [{ value: '', label: 'Standard Employer Membership' }] : []), ...plans.filter(p => p.key !== 'standard').map(p => ({ value: p._id, label: `${p.name}${p.visibility === 'hidden' ? ' (hidden)' : ''}` }))] }])]} confirm="Grant" icon={FiGift}
         onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.complimentary(agencyId, { days: Number(v.days), reason: v.reason, ...(v.planId ? { planId: v.planId } : {}) }).then(() => { toast.success('Complimentary time added.'); setModal(null); reload() })} />}
       {modal === 'date' && <ReasonModal title="Change the renewal date" intro={`Currently ${fmtDate(m.currentPeriodEnd)}. Access runs until the new date and the next charge moves to it.`}
         fields={[{ key: 'date', label: 'New renewal date', type: 'date', initial: m.currentPeriodEnd ? new Date(m.currentPeriodEnd).toISOString().slice(0, 10) : '' }]} confirm="Change date" icon={FiCalendar}

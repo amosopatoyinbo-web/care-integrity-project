@@ -66,13 +66,14 @@ export default function Plans() {
         </div>
         {tab === 'codes' ? <Codes plans={plans} canEdit={canEdit} /> : !data ? <div className="ad-grid ad-grid--3">{[0, 1, 2].map(i => <div key={i} className="ad-card ad-skel" style={{ height: 260 }} />)}</div> : (
           <>
-            {tab === 'professional' && <div style={{ marginBottom: 16 }}><Alert kind="info">Healthcare professionals join free. Professional packages can include featured placement, a profile badge and premium training. Those features and paid professional packages arrive in the next release.</Alert></div>}
+            {tab === 'professional' && <div style={{ marginBottom: 16 }}><Alert kind="info">Healthcare professionals join free. Paid professional packages can add featured placement (listed first in the "Best match" order of employer search), a profile badge (one badge for all packages; its text is set in Billing &amp; Memberships) and premium training lessons (marked below). Features apply while the professional's paid period lasts.</Alert></div>}
             {tab === 'employer' && <div style={{ marginBottom: 16 }}><Alert kind="info">Package limits apply while <strong>Membership required</strong> is on (Billing &amp; Memberships). Limits count per calendar month. Price increases reach current members from their first renewal after {data.noticeDays} days' notice; new subscribers pay the new price from the date you choose.</Alert></div>}
             {shown.length === 0 ? <Card><Empty>No packages yet.</Empty></Card> : (
               <div className="ad-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
                 {shown.map(p => <PlanCard key={p._id} p={p} features={data.features} canEdit={canEdit} onEdit={() => setEditing(p)} onPrice={() => setPricing(p)} onAct={k => act(p, k)} />)}
               </div>
             )}
+            {tab === 'professional' && <PremiumLessons canEdit={canEdit} />}
           </>
         )}
       </RequirePerm>
@@ -136,7 +137,7 @@ function DetailsFields({ f, set, lockAudience }) {
         <div className="ad-field"><span className="ad-label">Who is it for?</span>
           <div className="ad-tabs ad-tabs--pills" role="radiogroup">
             {[['employer', 'Employers', FiBriefcase], ['professional', 'Healthcare professionals', FiUser]].map(([v, l, I]) => (
-              <button key={v} type="button" role="radio" aria-checked={f.audience === v} className={`ad-tab${f.audience === v ? ' is-active' : ''}`} onClick={() => set({ audience: v, ...(v === 'professional' ? { interval: 'free', priceCents: 0, trialDays: 0 } : {}) })}><I aria-hidden="true" />{l}</button>
+              <button key={v} type="button" role="radio" aria-checked={f.audience === v} className={`ad-tab${f.audience === v ? ' is-active' : ''}`} onClick={() => set({ audience: v })}><I aria-hidden="true" />{l}</button>
             ))}
           </div>
         </div>
@@ -148,15 +149,13 @@ function DetailsFields({ f, set, lockAudience }) {
   )
 }
 function PriceFields({ f, set, lockPrice, lockInterval }) {
-  const pro = f.audience === 'professional'
   return (
     <div className="ad-form">
       <div className="ad-form-row">
         <div className="ad-field"><label className="ad-label" htmlFor="pl-i">Billing</label>
-          <select id="pl-i" className="ad-select" value={f.interval} disabled={pro || lockInterval} onChange={e => set({ interval: e.target.value, ...(e.target.value === 'free' ? { price: '0', trialDays: 0 } : {}) })}>
+          <select id="pl-i" className="ad-select" value={f.interval} disabled={lockInterval} onChange={e => set({ interval: e.target.value, ...(e.target.value === 'free' ? { price: '0', trialDays: 0 } : {}) })}>
             {Object.entries(INTERVAL_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
-          {pro && <span className="ad-hint">Professional packages are free for now.</span>}
           {lockInterval && <span className="ad-hint">Can't change while the package has members.</span>}
         </div>
         {f.interval !== 'free' && <div className="ad-field"><label className="ad-label" htmlFor="pl-p">Price (USD)</label><input id="pl-p" className="ad-input" inputMode="decimal" value={f.price} disabled={lockPrice} onChange={e => set({ price: e.target.value })} placeholder="49.00" /><span className="ad-hint">{lockPrice ? 'Live package: use "Change price" so members get notice.' : `Per ${INTERVAL_LABEL[f.interval].toLowerCase().replace('every ', '').replace('ly', '')}. Tax is added (or included) by the Tax & VAT settings.`}</span></div>}
@@ -183,7 +182,6 @@ function LimitFields({ f, set, features }) {
   const put = (key, patch) => set({ limits: list.map(x => (x.key === key ? { ...get(x.key), ...patch } : get(x.key))) })
   return (
     <div>
-      {f.audience === 'professional' && <Alert kind="info">These professional features arrive in the next release. You can choose them now; they take effect when released.</Alert>}
       {list.map(feat => {
         const l = get(feat.key)
         const limited = l.perMonth !== null && l.perMonth !== undefined
@@ -223,11 +221,11 @@ const toBody = f => ({
 
 function PlanWizard({ audience, features, onClose, onSaved }) {
   const [step, setStep] = useState(0)
-  const [f, setF] = useState(() => ({ ...toForm({ audience, interval: audience === 'professional' ? 'free' : 'month', kind: audience === 'professional' ? 'free' : 'paid', limits: (features[audience] || []).map(x => ({ key: x.key, included: audience !== 'professional', perMonth: null })) }), price: audience === 'professional' ? '0' : '' }))
+  const [f, setF] = useState(() => ({ ...toForm({ audience, interval: 'month', kind: 'paid', limits: (features[audience] || []).map(x => ({ key: x.key, included: true, perMonth: null })) }), price: '' }))
   const [busy, setBusy] = useState(false)
   const set = patch => setF(x => {
     const n = { ...x, ...patch }
-    if (patch.audience && patch.audience !== x.audience) n.limits = (features[patch.audience] || []).map(k => ({ key: k.key, included: patch.audience !== 'professional', perMonth: null }))
+    if (patch.audience && patch.audience !== x.audience) n.limits = (features[patch.audience] || []).map(k => ({ key: k.key, included: true, perMonth: null }))
     return n
   })
   const priceOk = f.interval === 'free' || cents(f.price) >= 100
@@ -413,5 +411,28 @@ function NewCode({ plans, onClose, onSaved }) {
         {valid && <Alert kind="info"><FiCheckCircle aria-hidden="true" /> {f.code.toUpperCase()}: {f.kind === 'percent' ? `${value}% off` : `${money(value)} off`} {f.duration === 'forever' ? 'every payment' : f.duration === 'repeating' ? `the first ${f.periods} payments` : 'the first payment'}.</Alert>}
       </div>
     </Modal>
+  )
+}
+
+/* Premium training lessons (Phase 3b): only professionals whose package includes "Premium training" open them. */
+function PremiumLessons({ canEdit }) {
+  const [list, setList] = useState(null)
+  const [busy, setBusy] = useState('')
+  const load = useCallback(() => plansApi.lessons().then(r => setList(r.lessons)).catch(e => toast.error(e.message)), [])
+  useEffect(() => { load() }, [load])
+  async function toggle(l, premium) {
+    setBusy(l._id)
+    try { await plansApi.setPremium(l._id, premium); toast.success(`"${l.title}" is ${premium ? 'now premium' : 'open to everyone'}.`); setList(x => x.map(y => (y._id === l._id ? { ...y, premium } : y))) } catch (e) { toast.error(e.message) } finally { setBusy('') }
+  }
+  const premiumCount = (list || []).filter(l => l.premium).length
+  return (
+    <div style={{ marginTop: 20 }}>
+      <Card title="Premium training lessons" subtitle={list ? `${premiumCount} of ${list.length} lessons are premium. Others stay free for every professional. Completed lessons and certificates are always kept.` : 'Loading lessons…'} flush>
+        <DataTable rows={list || []} loading={!list} rowKey={l => l._id} empty="No training lessons yet." columns={[
+          { key: 'title', label: 'Lesson', main: true, render: l => <><strong>{l.title}</strong><span className="ad-sub">{l.category} · {l.difficulty} · {l.duration} min{l.isActive === false ? ' · hidden' : ''}</span></> },
+          { key: 'premium', label: 'Premium', render: l => <Switch on={!!l.premium} disabled={!canEdit || busy === l._id} label={`${l.title}: ${l.premium ? 'premium' : 'free'}`} onChange={v => toggle(l, v)} /> },
+        ]} />
+      </Card>
+    </div>
   )
 }

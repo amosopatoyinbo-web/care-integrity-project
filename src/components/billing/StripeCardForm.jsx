@@ -15,6 +15,7 @@ const StripeCardForm = forwardRef(function StripeCardForm({ publishableKey, mode
 
   useEffect(() => {
     let dead = false
+    let loaded = false
     let element
     setReady(false); setError('')
     getStripe(publishableKey).then(stripe => {
@@ -25,13 +26,18 @@ const StripeCardForm = forwardRef(function StripeCardForm({ publishableKey, mode
         : stripe.elements({ mode: 'payment', amount: amount.current, currency: 'usd', setupFutureUsage: 'off_session', paymentMethodTypes: ['card'], appearance: STRIPE_APPEARANCE })
       element = elements.create('payment', { layout: 'tabs', fields: { billingDetails: { address: 'auto' } } })
       element.mount(box.current)
-      element.on('ready', () => { if (!dead) { setReady(true); setError('') } })
+      element.on('ready', () => {
+        loaded = true
+        // Closed while Stripe was still loading: destroy it now (destroying earlier makes Stripe throw).
+        if (dead) { try { element.destroy() } catch { /* already gone */ } return }
+        setReady(true); setError('')
+      })
       element.on('loaderror', () => !dead && setError('The card form could not be loaded. Please refresh the page.'))
       api.current = { stripe, elements }
     }).catch(() => !dead && setError('The card form could not be loaded. Check your connection and try again.'))
     // Stripe does not always report a bad key or a blocked script: give up after 20 seconds.
     const slow = setTimeout(() => { if (!dead) setError(e => e || 'The card form is taking too long to load. Please refresh the page, or choose another payment method.') }, 20000)
-    return () => { dead = true; clearTimeout(slow); try { element?.destroy() } catch { /* already gone */ } }
+    return () => { dead = true; clearTimeout(slow); if (loaded) { try { element?.destroy() } catch { /* already gone */ } } }
   }, [publishableKey, mode, clientSecret])
   // A new amount (e.g. a discount code) updates the existing form instead of rebuilding it.
   useEffect(() => {

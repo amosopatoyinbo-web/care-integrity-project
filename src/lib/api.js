@@ -459,6 +459,9 @@ export const plansApi = {
   createCode:  (d)         => api.post('/admin/plans/codes', d),
   updateCode:  (id, d)     => api.put(`/admin/plans/codes/${id}`, d),
   removeCode:  (id)        => api.delete(`/admin/plans/codes/${id}`),
+  // Premium training lessons (Phase 3b)
+  lessons:     ()          => api.get('/admin/plans/lessons'),
+  setPremium:  (id, premium) => api.put(`/admin/plans/lessons/${id}/premium`, { premium }),
 }
 export const analyticsApi = {
   overview: ()  => api.get('/admin/analytics/overview'),

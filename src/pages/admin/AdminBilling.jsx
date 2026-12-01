@@ -36,11 +36,12 @@ export default function AdminBilling() {
   const [saving, setSaving] = useState(false)
   const [grace, setGrace] = useState('')
   const [cap, setCap] = useState('')
+  const [badge, setBadge] = useState('')
 
   const load = useCallback(async () => {
     try {
       const [settings, list] = await Promise.all([adminBillingApi.settings(), adminBillingApi.memberships()])
-      setS(settings); setGrace(String(settings.graceDays)); setCap(String(settings.foundingCap)); setRows(list)
+      setS(settings); setGrace(String(settings.graceDays)); setCap(String(settings.foundingCap)); setBadge(settings.proBadgeLabel || 'Pro Member'); setRows(list)
     } catch (e) { toast.error(e.message || 'Could not load billing settings.') }
   }, [])
   useEffect(() => { load() }, [load])
@@ -108,6 +109,15 @@ export default function AdminBilling() {
             </span>
             <span className="abl-field__hint">Activation is refused once this many Founding memberships are running.</span>
           </label>
+          <div className="abl-field">
+            <span className="abl-field__label" id="abl-badge-label">Professional badge</span>
+            <span className="abl-field__row">
+              <input type="checkbox" checked={s?.proBadgeEnabled !== false} disabled={!s || saving} onChange={e => save({ proBadgeEnabled: e.target.checked }, e.target.checked ? 'Professional badge shown.' : 'Professional badge hidden.')} aria-label="Show the professional badge" />
+              <input type="text" className="abl-input abl-input--text" maxLength={24} value={badge} onChange={e => setBadge(e.target.value)} aria-labelledby="abl-badge-label" disabled={!s || s.proBadgeEnabled === false} />
+              <button type="button" className="btn btn-sm btn-outline" disabled={!s || saving || badge.trim().length < 2 || badge.trim() === s?.proBadgeLabel} onClick={() => save({ proBadgeLabel: badge.trim() }, 'Badge text saved.')}>Save</button>
+            </span>
+            <span className="abl-field__hint">One badge for every professional package that includes "Profile badge". Shown on their profile and search card while the package is active.</span>
+          </div>
         </div>
       </section>
 

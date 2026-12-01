@@ -124,6 +124,7 @@ export default function App() {
           <Route path="/agency/dashboard" element={<AgencyDashboard />} />
           <Route path="/agency/login"     element={<AgencyLogin />} />
           <Route path="/agency/invoices/:id" element={<InvoicePage />} />
+          <Route path="/caregiver/invoices/:id" element={<InvoicePage />} />
 
           {/* ── Admin ── */}
           <Route path="/admin/login"      element={<AdminSignIn />} />

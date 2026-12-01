@@ -45,3 +45,4 @@
 /* Outline buttons on admin pages (btn-outline had no style outside forms) */
 .adb-page .btn-outline { background: #fff; color: var(--trust-blue, #0f4c81); border: 1.5px solid var(--trust-blue, #0f4c81); }
 .adb-page .btn-outline:hover:not(:disabled) { background: rgba(15,76,129,0.06); }
+.abl-input--text { width: 200px; max-width: 100%; }
