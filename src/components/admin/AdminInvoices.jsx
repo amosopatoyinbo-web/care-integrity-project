@@ -42,6 +42,22 @@ export default function AdminInvoices() {
     } catch (e) { toast.error(e.message) } finally { setBusy('') }
   }
 
+  async function markPaid(inv) {
+    const method = await promptDialog({ title: `Mark ${inv.number} as paid`, message: `For a payment made outside the platform (${money(inv.totalCents)}). How was it paid? Type: bank transfer, cheque, cash or other.`, defaultValue: 'bank transfer', confirmText: 'Next' })
+    if (method === null) return
+    const key = { 'bank transfer': 'bank_transfer', bank: 'bank_transfer', transfer: 'bank_transfer', cheque: 'cheque', check: 'cheque', cash: 'cash' }[method.trim().toLowerCase()] || 'other'
+    const reference = await promptDialog({ title: 'Payment reference', message: 'For example the transfer number or cheque number. Shown on the receipt.', defaultValue: '', confirmText: 'Mark paid' })
+    if (!reference) return
+    setBusy(inv._id)
+    try { await adminBillingApi.markPaid(inv._id, { method: key, reference }); toast.success(`${inv.number} marked as paid.`); load() } catch (e) { toast.error(e.message) } finally { setBusy('') }
+  }
+  async function voidIt(inv) {
+    const reason = await promptDialog({ title: `Void ${inv.number}?`, message: inv.kind === 'renewal' ? 'Nothing will be charged for it. The membership will not renew and ends when the paid period ends. Reason:' : 'Nothing will be charged for it. Reason:', confirmText: 'Void invoice' })
+    if (!reason) return
+    setBusy(inv._id)
+    try { await adminBillingApi.voidInvoice(inv._id, reason); toast.success(`${inv.number} voided.`); load() } catch (e) { toast.error(e.message) } finally { setBusy('') }
+  }
+
   async function runNow() {
     if (!(await confirmDialog({ title: 'Run renewals now?', message: 'This runs the hourly renewal job straight away: renewal invoices, card charges, PayPal payment emails and expiry. Normally you do not need this.', confirmText: 'Run now' }))) return
     setBusy('run')
@@ -69,7 +85,7 @@ export default function AdminInvoices() {
             <tbody>
               {data.data.map(i => (
                 <tr key={i._id}>
-                  <td><strong>{i.number}</strong><span className="abl-sub">{i.kind === 'initial' ? 'First payment' : 'Renewal'} · {fmt(i.paidAt || i.createdAt)}</span></td>
+                  <td><strong>{i.number}</strong><span className="abl-sub">{i.planName || 'Standard Employer Membership'} · {i.kind === 'initial' ? 'First payment' : i.kind === 'upgrade' ? 'Package upgrade' : 'Renewal'} · {fmt(i.paidAt || i.createdAt)}</span>{i.discountCode && <span className="abl-sub">Code {i.discountCode} (−{money(i.discountCents)})</span>}</td>
                   <td>{i.agencyName}</td>
                   <td>{money(i.totalCents)}{i.taxCents ? <span className="abl-sub">incl. {money(i.taxCents)} tax</span> : null}{i.refundedCents ? <span className="abl-sub">−{money(i.refundedCents)} refunded</span> : null}</td>
                   <td><span className={`abl-pill abl-pill--${i.status === 'paid' ? 'on' : 'off'}`}>{STATUS[i.status] || i.status}</span></td>
@@ -78,6 +94,9 @@ export default function AdminInvoices() {
                     <div className="abl-actions">
                       <button type="button" className="btn btn-sm btn-blue-outline" onClick={() => setOpen(open === i._id ? null : i._id)} aria-expanded={open === i._id}>{open === i._id ? 'Hide' : 'Details'}</button>
                       {['paid', 'partially_refunded'].includes(i.status) && <button type="button" className="btn btn-sm btn-blue-outline" disabled={!!busy} onClick={() => refund(i)}>{busy === i._id ? 'Refunding…' : 'Refund'}</button>}
+                      {['open', 'uncollectible'].includes(i.status) && <button type="button" className="btn btn-sm btn-blue-outline" disabled={!!busy} onClick={() => markPaid(i)}>Mark paid</button>}
+                      {i.status === 'open' && <button type="button" className="btn btn-sm btn-blue-outline" disabled={!!busy} onClick={() => voidIt(i)}>Void</button>}
+                      <button type="button" className="btn btn-sm btn-blue-outline" onClick={() => adminBillingApi.invoicePdf(i._id, i.number).catch(e => toast.error(e.message))}>PDF</button>
                     </div>
                   </td>
                 </tr>

@@ -7,16 +7,20 @@ import { money } from './money'
 const EMPTY = { legalName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: 'US', taxId: '' }
 
 /* Agency billing details (used for tax and invoices) + live price breakdown. */
-export default function BillingDetailsForm({ onSaved }) {
+const PER = { month: 'month', quarter: '3 months', year: 'year' }
+export default function BillingDetailsForm({ onSaved, plan }) {
   const [d, setD] = useState(EMPTY)
   const [q, setQ] = useState(null)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
-  const loadQuote = () => billingApi.quote().then(setQ).catch(() => {})
+  // Price box for the agency's own package (Standard when it has none yet); hidden for a free package.
+  const planId = plan?.kind === 'paid' ? plan.id : undefined
+  const loadQuote = () => billingApi.quote(planId).then(setQ).catch(() => {})
   useEffect(() => {
     billingApi.details().then(x => x && setD({ ...EMPTY, ...Object.fromEntries(Object.entries(x).filter(([, v]) => v != null)) })).catch(() => {})
-    loadQuote()
   }, [])
+  useEffect(() => { loadQuote() }, [planId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const per = PER[plan?.intervalKey] || 'month'
   const set = k => e => { setD(v => ({ ...v, [k]: e.target.value, ...(k === 'country' ? { region: '' } : {}) })); setErrors(x => ({ ...x, [k]: '' })) }
 
   async function save(e) {
@@ -71,15 +75,15 @@ export default function BillingDetailsForm({ onSaved }) {
       </div>
       <button type="submit" className="btn btn-blue" disabled={busy}>{busy ? 'Saving…' : 'Save billing details'}</button>
 
-      {q && (
+      {q && plan?.kind !== 'free' && (
         <div className="bd-quote" aria-live="polite">
-          <h4>Your monthly price</h4>
+          <h4>{per === 'month' ? 'Your monthly price' : `Your price per ${per}`}</h4>
           {!q.hasDetails && <p className="mb-muted">Add your billing address to see tax for your location.</p>}
           <dl>
-            <div><dt>{q.inclusive ? 'Price (before tax)' : 'Standard membership'}</dt><dd>{money(q.subtotalCents)}</dd></div>
+            <div><dt>{q.inclusive ? 'Price (before tax)' : plan?.name || 'Standard membership'}</dt><dd>{money(q.subtotalCents)}</dd></div>
             {q.lines.map(l => <div key={l.ruleId}><dt>{l.name} ({l.rate}%)</dt><dd>{money(l.amountCents)}</dd></div>)}
             {q.exemptions.map(x => <div key={x.ruleId}><dt>{x.name}</dt><dd>Reverse charge</dd></div>)}
-            <div className="bd-total"><dt>Total per month</dt><dd>{money(q.totalCents)}</dd></div>
+            <div className="bd-total"><dt>Total per {per}</dt><dd>{money(q.totalCents)}</dd></div>
           </dl>
         </div>
       )}

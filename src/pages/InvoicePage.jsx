@@ -54,9 +54,10 @@ export default function InvoicePage() {
         <table className="inv-table">
           <thead><tr><th>Description</th><th>Period</th><th className="num">Amount</th></tr></thead>
           <tbody>
-            <tr><td>{inv.description}</td><td>{fmt(inv.periodStart)} – {fmt(inv.periodEnd)}</td><td className="num">{money(inv.tax?.inclusive ? inv.totalCents : inv.subtotalCents)}</td></tr>
+            <tr><td>{inv.description}</td><td>{fmt(inv.periodStart)} – {fmt(inv.periodEnd)}</td><td className="num">{money(inv.discountCents > 0 ? inv.listPriceCents : inv.tax?.inclusive ? inv.totalCents : inv.subtotalCents)}</td></tr>
           </tbody>
           <tfoot>
+            {inv.discountCents > 0 && <tr><td colSpan="2">Discount{inv.discountCode ? ` (${inv.discountCode})` : ''}</td><td className="num">−{money(inv.discountCents)}</td></tr>}
             {!inv.tax?.inclusive && <tr><td colSpan="2">Subtotal</td><td className="num">{money(inv.subtotalCents)}</td></tr>}
             {(inv.tax?.lines || []).map(l => <tr key={l.name}><td colSpan="2">{l.name} ({l.rate}%){inv.tax.inclusive ? ' included' : ''}</td><td className="num">{money(l.amountCents)}</td></tr>)}
             {(inv.tax?.exemptions || []).map(e => <tr key={e.name}><td colSpan="2">{e.name}: {e.reason}</td><td className="num">{money(0)}</td></tr>)}

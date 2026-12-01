@@ -324,9 +324,12 @@ export const billingApi = {
   activate: ()      => api.post('/billing/founding/activate', {}),
   details:  ()      => api.get('/billing/details'),
   saveDetails: (d)  => api.put('/billing/details', d),
-  quote:    ()      => api.get('/billing/quote'),
-  consent:  ()      => api.get('/billing/consent'),
-  giveConsent: (documents) => api.post('/billing/consent', { accepted: true, documents }),
+  quote:    (planId, code) => api.get(`/billing/quote${planId || code ? `?${new URLSearchParams(Object.entries({ planId, code }).filter(([, v]) => v)).toString()}` : ''}`),
+  consent:  (planId) => api.get(`/billing/consent${planId ? `?planId=${planId}` : ''}`),
+  giveConsent: (documents, planId) => api.post('/billing/consent', { accepted: true, documents, ...(planId ? { planId } : {}) }),
+  changePlan: (d)    => api.post('/billing/change-plan', d),              // { planId, consentId, method, code, useSavedCard }
+  cancelChange: ()   => api.delete('/billing/change-plan'),
+  invoicePdf: (id, number) => api.download(`/billing/invoices/${id}/pdf`, `${number || 'invoice'}.pdf`),
   checkout:  (d)       => api.post('/billing/checkout', d),                 // { method, consentId }
   invoices:  ()        => api.get('/billing/invoices'),
   invoice:   (id)      => api.get(`/billing/invoices/${id}`),
@@ -355,6 +358,11 @@ export const adminBillingApi = {
   invoices:       (status)     => api.get(`/admin/billing/invoices${status ? `?status=${status}` : ''}`),
   refund:         (id, d)      => api.post(`/admin/billing/invoices/${id}/refund`, d),
   runRenewals:    ()           => api.post('/admin/billing/run-renewals', {}),
+  markPaid:       (id, d)      => api.post(`/admin/billing/invoices/${id}/mark-paid`, d),
+  voidInvoice:    (id, reason) => api.post(`/admin/billing/invoices/${id}/void`, { reason }),
+  invoicePdf:     (id, number) => api.download(`/admin/billing/invoices/${id}/pdf`, `${number || 'invoice'}.pdf`),
+  taxReport:      (q)          => api.get(`/admin/billing/tax-report?${new URLSearchParams(q).toString()}`),
+  taxReportCsv:   (q)          => api.download(`/admin/billing/tax-report?${new URLSearchParams({ ...q, format: 'csv' }).toString()}`, `tax-report-${q.from}-to-${q.to}.csv`),
 }
 /* Public legal pages and the admin editor */
 export const legalApi = {
@@ -433,6 +441,24 @@ export const adminMembershipApi = {
   paymentLink:   (agencyId)    => api.post(`/admin/billing/memberships/${agencyId}/payment-link`, {}),
   cancel:        (agencyId, d) => api.post(`/admin/billing/memberships/${agencyId}/cancel`, d),
   resume:        (agencyId)    => api.post(`/admin/billing/memberships/${agencyId}/resume`, {}),
+  customPrice:   (agencyId, d) => api.post(`/admin/billing/memberships/${agencyId}/custom-price`, d),
+  usage:         (agencyId)    => api.get(`/admin/billing/memberships/${agencyId}/usage`),
+}
+export const plansApi = {
+  list:        ()          => api.get('/admin/plans'),
+  create:      (d)         => api.post('/admin/plans', d),
+  update:      (id, d)     => api.put(`/admin/plans/${id}`, d),
+  publish:     (id)        => api.post(`/admin/plans/${id}/publish`, {}),
+  archive:     (id)        => api.post(`/admin/plans/${id}/archive`, {}),
+  restore:     (id)        => api.post(`/admin/plans/${id}/restore`, {}),
+  remove:      (id)        => api.delete(`/admin/plans/${id}`),
+  previewPrice: (id, priceCents, effectiveAt) => api.get(`/admin/plans/${id}/price-change/preview?priceCents=${priceCents}${effectiveAt ? `&effectiveAt=${effectiveAt}` : ''}`),
+  changePrice: (id, d)     => api.post(`/admin/plans/${id}/price-change`, d),
+  cancelChange: (id, cid)  => api.post(`/admin/plans/${id}/price-changes/${cid}/cancel`, {}),
+  codes:       ()          => api.get('/admin/plans/codes'),
+  createCode:  (d)         => api.post('/admin/plans/codes', d),
+  updateCode:  (id, d)     => api.put(`/admin/plans/codes/${id}`, d),
+  removeCode:  (id)        => api.delete(`/admin/plans/codes/${id}`),
 }
 export const analyticsApi = {
   overview: ()  => api.get('/admin/analytics/overview'),

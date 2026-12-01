@@ -4,6 +4,7 @@ import AdminPageShell from '../../components/admin/AdminPageShell'
 import AdminTaxSettings from '../../components/admin/AdminTaxSettings'
 import AdminPaymentMethods from '../../components/admin/AdminPaymentMethods'
 import AdminInvoices from '../../components/admin/AdminInvoices'
+import AdminTaxReport from '../../components/admin/AdminTaxReport'
 import { adminBillingApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import './AdminBilling.css'
@@ -142,6 +143,7 @@ export default function AdminBilling() {
         )}
       </section>
       <AdminInvoices />
+      <AdminTaxReport />
     </AdminPageShell>
   )
 }

@@ -15,16 +15,17 @@ import './Membership.css'
    the wording, unticks the box and throws, so the agency reviews and agrees again. */
 const LINKS = { terms: '/terms', refund: '/refund-policy' }
 
-const CheckoutConsent = forwardRef(function CheckoutConsent({ onChange, disabled }, ref) {
+const CheckoutConsent = forwardRef(function CheckoutConsent({ onChange, disabled, planId }, ref) {
   const [info, setInfo] = useState(null)
   const [error, setError] = useState('')
   const [checked, setChecked] = useState(false)
 
   const load = useCallback(() => {
     setError('')
-    return billingApi.consent().then(setInfo).catch(e => setError(e.message || 'Could not load the terms.'))
-  }, [])
-  useEffect(() => { load() }, [load])
+    return billingApi.consent(planId).then(setInfo).catch(e => setError(e.message || 'Could not load the terms.'))
+  }, [planId])
+  // A different package has its own wording, so the box is unticked whenever the package changes.
+  useEffect(() => { setChecked(false); onChange?.(false); load() }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tick = v => { setChecked(v); onChange?.(v) }
   const missing = !info || info.documents.some(d => d.missing)
@@ -35,7 +36,7 @@ const CheckoutConsent = forwardRef(function CheckoutConsent({ onChange, disabled
       if (missing) throw new Error('Our terms are being updated. Please try again shortly.')
       if (!checked) throw new Error('Please tick the box to agree to the terms.')
       try {
-        const r = await billingApi.giveConsent(info.documents.map(d => ({ slug: d.slug, version: d.version })))
+        const r = await billingApi.giveConsent(info.documents.map(d => ({ slug: d.slug, version: d.version })), planId)
         return r.consentId
       } catch (e) {
         if (e.status === 409) { tick(false); await load() }

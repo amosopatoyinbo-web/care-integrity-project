@@ -10,6 +10,8 @@ const StripeCardForm = forwardRef(function StripeCardForm({ publishableKey, mode
   const api = useRef({})
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
+  const amount = useRef(amountCents)
+  amount.current = amountCents
 
   useEffect(() => {
     let dead = false
@@ -20,7 +22,7 @@ const StripeCardForm = forwardRef(function StripeCardForm({ publishableKey, mode
       if (!stripe) { setError('The card form could not be loaded.'); return }
       const elements = mode === 'setup'
         ? stripe.elements({ clientSecret, appearance: STRIPE_APPEARANCE })
-        : stripe.elements({ mode: 'payment', amount: amountCents, currency: 'usd', setupFutureUsage: 'off_session', paymentMethodTypes: ['card'], appearance: STRIPE_APPEARANCE })
+        : stripe.elements({ mode: 'payment', amount: amount.current, currency: 'usd', setupFutureUsage: 'off_session', paymentMethodTypes: ['card'], appearance: STRIPE_APPEARANCE })
       element = elements.create('payment', { layout: 'tabs', fields: { billingDetails: { address: 'auto' } } })
       element.mount(box.current)
       element.on('ready', () => { if (!dead) { setReady(true); setError('') } })
@@ -30,7 +32,11 @@ const StripeCardForm = forwardRef(function StripeCardForm({ publishableKey, mode
     // Stripe does not always report a bad key or a blocked script: give up after 20 seconds.
     const slow = setTimeout(() => { if (!dead) setError(e => e || 'The card form is taking too long to load. Please refresh the page, or choose another payment method.') }, 20000)
     return () => { dead = true; clearTimeout(slow); try { element?.destroy() } catch { /* already gone */ } }
-  }, [publishableKey, mode, amountCents, clientSecret])
+  }, [publishableKey, mode, clientSecret])
+  // A new amount (e.g. a discount code) updates the existing form instead of rebuilding it.
+  useEffect(() => {
+    if (mode === 'payment' && amountCents > 0) try { api.current.elements?.update({ amount: amountCents }) } catch { /* form not ready */ }
+  }, [amountCents, mode])
 
   useImperativeHandle(ref, () => ({
     get ready() { return ready && !!api.current.elements },

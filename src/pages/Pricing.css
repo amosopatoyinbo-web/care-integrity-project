@@ -31,3 +31,6 @@
 /* Founding invitation landing page */
 .fi-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
 .fi-actions .btn { min-height: 46px; }
+.pr-badge--popular { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; background: rgba(46,175,143,0.15); color: #17694f; }
+.pr-badge--trial { background: rgba(46,175,143,0.12); color: #17694f; margin-left: 6px; }
+.pr-card--popular { border-color: var(--integrity-green, #2eaf8f); box-shadow: 0 0 0 1px var(--integrity-green, #2eaf8f) inset; }

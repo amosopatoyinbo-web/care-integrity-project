@@ -5,6 +5,7 @@ import { billingApi } from '../../lib/api'
 import { toast, confirmDialog } from '../feedback/feedback'
 import BillingDetailsForm from './BillingDetailsForm'
 import StandardMembership from './StandardMembership'
+const SUB = ['active', 'grace', 'canceled_until_period_end']
 import './Membership.css'
 
 const PENDING_INVITE_KEY = 'cip_founding_invite'
@@ -81,6 +82,7 @@ export default function MembershipPanel({ s, onChange }) {
     } catch (e) { toast.error(e.message || 'Could not activate.') } finally { setBusy(false) }
   }
 
+  const planName = s.plan?.name || 'Standard Employer Membership'
   return (
     <div className="mb-panel">
       <h2 className="mb-title">Membership</h2>
@@ -89,8 +91,8 @@ export default function MembershipPanel({ s, onChange }) {
         {a.active ? <FiCheckCircle aria-hidden="true" /> : <FiAlertTriangle aria-hidden="true" />}
         <div>
           {a.state === 'founding' && <><strong>Founding Agency Membership</strong><span>Complimentary until {fmt(a.endsAt)} · {a.daysLeft} day{a.daysLeft === 1 ? '' : 's'} left</span></>}
-          {a.state === 'active' && <><strong>Standard Employer Membership</strong><span>Renews on {fmt(a.endsAt)}</span></>}
-          {a.state === 'canceled_until_period_end' && <><strong>Standard Employer Membership (cancelled)</strong><span>Access until {fmt(a.endsAt)}</span></>}
+          {a.state === 'active' && <><strong>{planName}</strong><span>{s.plan?.kind === 'free' ? 'Free package with no renewal date' : s.trialEndsAt ? `Free trial until ${fmt(s.trialEndsAt)}` : `Renews on ${fmt(a.endsAt)}`}</span></>}
+          {a.state === 'canceled_until_period_end' && <><strong>{planName} (cancelled)</strong><span>Access until {fmt(a.endsAt)}</span></>}
           {a.state === 'grace' && <><strong>Payment needed</strong><span>Your last payment didn't go through. Access continues until {fmt(a.endsAt)}.</span></>}
           {a.state === 'founding_ended' && <><strong>Founding period ended</strong><span>Your account is now a regular membership. Choose the Standard membership to continue.</span></>}
           {!a.active && !['founding_ended'].includes(a.state) && <><strong>No active membership</strong><span>{s.required ? 'Professional search, profiles and new interview requests are paused.' : 'Memberships are not required yet: all features are available.'}</span></>}
@@ -112,7 +114,7 @@ export default function MembershipPanel({ s, onChange }) {
       <section className="mb-card" id="billing-details">
         <h3>Billing details</h3>
         <p className="mb-muted">Used for tax and on your invoices. Businesses outside the US can add a VAT / tax ID.</p>
-        <BillingDetailsForm onSaved={() => window.dispatchEvent(new Event('cip:billing-details-saved'))} />
+        <BillingDetailsForm plan={SUB.includes(a.state) ? s.plan : null} onSaved={() => window.dispatchEvent(new Event('cip:billing-details-saved'))} />
       </section>
 
       <p className="mb-muted">See all packages on the <Link to="/pricing">pricing page</Link>.</p>

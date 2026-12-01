@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   FiGrid, FiTrendingUp, FiUsers, FiUser, FiBriefcase, FiShield, FiUserCheck, FiFileText, FiAward, FiCreditCard, FiGift,
   FiBookOpen, FiToggleRight, FiSliders, FiList, FiLock, FiMenu, FiSearch, FiMoon, FiSun, FiBell, FiLogOut, FiChevronRight,
-  FiExternalLink, FiAlertTriangle, FiInbox,
+  FiExternalLink, FiAlertTriangle, FiInbox, FiPackage,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
 import { Avatar, Modal, useDebounced } from './ui'
@@ -33,6 +33,7 @@ export const NAV = [
   ] },
   { section: 'Billing', items: [
     { to: '/admin/billing', label: 'Billing & Memberships', icon: FiCreditCard, perm: ['billing.view', 'billing.settings', 'billing.manage', 'billing.refund'] },
+    { to: '/admin/plans', label: 'Plans & Pricing', icon: FiPackage, perm: ['billing.pricing', 'billing.view'] },
     { to: '/admin/founding-invites', label: 'Founding Invitations', icon: FiGift, perm: 'billing.founding' },
   ] },
   { section: 'Content', items: [

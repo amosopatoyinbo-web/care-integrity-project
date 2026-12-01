@@ -94,3 +94,43 @@
   .mb-facts div { grid-template-columns: 1fr; gap: 2px; }
   .mb-invoices li { grid-template-columns: 1fr auto; }
 }
+/* Packages, discount code, usage (Phase 3a) */
+.mb-pkgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mb-pkg { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1.5px solid rgba(15,76,129,0.18); border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.mb-pkg > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mb-pkg:hover { border-color: rgba(15,76,129,0.4); }
+.mb-pkg:focus-within { box-shadow: 0 0 0 3px rgba(15,76,129,0.15); }
+.mb-pkg.is-on { border-color: var(--trust-blue, #0f4c81); background: rgba(15,76,129,0.04); box-shadow: 0 0 0 1px var(--trust-blue, #0f4c81) inset; }
+.mb-pkg.is-current { cursor: default; border-color: rgba(46,175,143,0.55); background: rgba(46,175,143,0.05); }
+.mb-pkg--row { cursor: default; }
+.mb-pkg--row .btn { margin-top: auto; align-self: flex-start; }
+.mb-pkg__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mb-pkg__head strong { font-family: var(--font-heading); font-size: 0.98rem; color: var(--charcoal, #222); }
+.mb-pkg__badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(46,175,143,0.15); color: #17694f; }
+.mb-pkg__badge--current { background: rgba(15,76,129,0.1); color: var(--trust-blue, #0f4c81); }
+.mb-pkg__price { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; color: var(--trust-blue, #0f4c81); }
+.mb-pkg__trial { font-size: 0.8rem; font-weight: 700; color: #17694f; }
+.mb-pkg__desc { font-size: 0.85rem; line-height: 1.5; color: var(--charcoal-light, #555); }
+.mb-pkg__list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.84rem; line-height: 1.45; }
+.mb-pkg__list li { display: flex; gap: 6px; align-items: flex-start; }
+.mb-pkg__list svg { flex-shrink: 0; margin-top: 3px; color: var(--integrity-green-dark, #1f8a6f); }
+.mb-pkg__no { color: var(--charcoal-light, #555); font-size: 0.8rem; }
+.mb-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mb-code__field { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1.5px solid rgba(15,76,129,0.18); border-radius: 8px; background: #fff; flex: 1 1 180px; max-width: 280px; }
+.mb-code__field:focus-within { border-color: var(--trust-blue, #0f4c81); box-shadow: 0 0 0 3px rgba(15,76,129,0.1); }
+.mb-code__field svg { color: var(--charcoal-light, #555); flex-shrink: 0; }
+.mb-code__field input { border: none; outline: none; font: inherit; font-size: 0.9rem; width: 100%; min-height: 38px; background: transparent; letter-spacing: .04em; }
+.mb-code .btn { min-height: 40px; }
+.mb-code__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 600; color: #17694f; }
+.mb-code .mb-consent--error { font-size: 0.85rem; flex-basis: 100%; }
+.mb-usage { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mb-usage li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; font-size: 0.88rem; }
+.mb-usage__label { color: var(--charcoal, #222); }
+.mb-usage__value { font-variant-numeric: tabular-nums; color: var(--charcoal-light, #555); text-align: right; }
+.mb-usage__bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: rgba(15,76,129,0.08); overflow: hidden; }
+.mb-usage__bar span { display: block; height: 100%; border-radius: inherit; background: var(--integrity-green, #2eaf8f); }
+.mb-usage__bar span.is-high { background: #e8a317; }
+.mb-usage__bar span.is-full { background: #c0392b; }
+.mb-due--info { border-color: rgba(15,76,129,0.25); background: rgba(15,76,129,0.04); }
+.mb-due--info svg { color: var(--trust-blue, #0f4c81); }
+@media (max-width: 560px) { .mb-pkgs { grid-template-columns: 1fr; } .mb-code__field { max-width: none; } }

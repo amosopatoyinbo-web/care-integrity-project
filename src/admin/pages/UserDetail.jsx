@@ -4,7 +4,7 @@ import {
   FiUser, FiFileText, FiBriefcase, FiActivity, FiCreditCard, FiDollarSign, FiMessageSquare, FiClock, FiShieldOff, FiShield,
   FiLogOut, FiKey, FiMail, FiTrash2, FiRotateCcw, FiCheckCircle, FiEdit2, FiExternalLink, FiImage, FiGift, FiCalendar, FiSend, FiXCircle, FiPlayCircle, FiAlertTriangle, FiMonitor,
 } from 'react-icons/fi'
-import api, { adminUsersApi, adminMembershipApi } from '../../lib/api'
+import api, { adminUsersApi, adminMembershipApi, plansApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import { useAdmin, RequirePerm } from '../AdminLayout'
 import { PageHeader, Card, Tabs, Pill, Avatar, Modal, Alert, DataTable, Empty, money, fmtDate, fmtDateTime, ago } from '../ui'
@@ -279,6 +279,10 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
   const a = m.access || {}
   const [modal, setModal] = useState(null)
   const [busy, setBusy] = useState('')
+  const [pk, setPk] = useState(null)
+  const [plans, setPlans] = useState([])
+  useEffect(() => { if (agencyId) adminMembershipApi.usage(agencyId).then(setPk).catch(() => {}) }, [agencyId, d])
+  useEffect(() => { if (can('billing.manage')) plansApi.list().then(r => setPlans(r.plans.filter(p => p.audience === 'employer' && p.kind !== 'founding' && p.status === 'active'))).catch(() => {}) }, [can])
   const manage = can('billing.manage')
   const run = async (key, fn, msg) => { setBusy(key); try { await fn(); toast.success(msg); await reload() } catch (e) { toast.error(e.message) } finally { setBusy('') } }
   return (
@@ -286,6 +290,10 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
       <div className="ad-grid ad-grid--2">
         <dl className="ad-dl">
           <dt>Membership</dt><dd>{MEM[a.state] || 'No membership'}</dd>
+          {pk?.plan && <><dt>Package</dt><dd>{pk.plan.name}{pk.pendingPlan ? ` (changes to ${pk.pendingPlan.name} on ${fmtDate(pk.pendingPlan.on)})` : ''}</dd></>}
+          {m.customPriceCents !== undefined && m.customPriceCents !== null && <><dt>Custom price</dt><dd>{money(m.customPriceCents)} from {fmtDate(m.customPriceFrom)}{m.customPriceReason ? ` · ${m.customPriceReason}` : ''}</dd></>}
+          {m.discount?.code && <><dt>Discount code</dt><dd>{m.discount.code}{m.discount.periodsLeft ? ` (${m.discount.periodsLeft} more payment${m.discount.periodsLeft === 1 ? '' : 's'})` : ''}</dd></>}
+          {m.trialEndsAt && <><dt>Free trial ends</dt><dd>{fmtDate(m.trialEndsAt)}</dd></>}
           {a.state === 'founding' && <><dt>Founding ends</dt><dd>{fmtDate(m.foundingEndsAt)} ({a.daysLeft} days left)</dd></>}
           {m.plan === 'standard' && <><dt>Paid until</dt><dd>{fmtDate(m.currentPeriodEnd)}</dd><dt>Price</dt><dd>{money(m.priceCents)} / month</dd><dt>Renews with</dt><dd>{m.provider === 'paypal' ? 'PayPal (payment link each month)' : m.card?.last4 ? `${m.card.brand} •••• ${m.card.last4}` : m.provider === 'stripe' ? 'Card' : '—'}</dd></>}
           {m.graceEndsAt && <><dt>Grace period ends</dt><dd>{fmtDate(m.graceEndsAt)}</dd></>}
@@ -295,7 +303,8 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
         <div>
           {!manage ? <Alert kind="info">Your role can view memberships but not change them.</Alert> : (
             <div className="ad-actions" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-              <button type="button" className="ad-btn ad-btn--outline" onClick={() => setModal('comp')}><FiGift aria-hidden="true" />Grant complimentary time</button>
+              <button type="button" className="ad-btn ad-btn--outline" onClick={() => setModal('comp')}><FiGift aria-hidden="true" />{['active', 'grace', 'canceled_until_period_end', 'founding'].includes(a.state) ? 'Grant complimentary time' : 'Assign a package (no charge)'}</button>
+              {m.plan === 'standard' && ['active', 'grace', 'canceled_until_period_end'].includes(a.state) && <button type="button" className="ad-btn ad-btn--outline" onClick={() => setModal('price')}><FiDollarSign aria-hidden="true" />{m.customPriceCents !== undefined && m.customPriceCents !== null ? 'Change custom price' : 'Set a custom price'}</button>}
               {m.plan === 'standard' && ['active', 'canceled'].includes(m.status) && !m.renewalInvoiceId && <button type="button" className="ad-btn ad-btn--outline" onClick={() => setModal('date')}><FiCalendar aria-hidden="true" />Change renewal date</button>}
               {m.renewalInvoiceId && <button type="button" className="ad-btn ad-btn--outline" disabled={busy === 'retry'} onClick={async () => { if (await confirmDialog({ title: 'Retry the payment now?', message: 'The saved card is charged now. PayPal members get a payment email.', confirmText: 'Retry' })) run('retry', () => adminMembershipApi.retry(agencyId), 'Payment retried.') }}><FiRotateCcw aria-hidden="true" />Retry payment now</button>}
               {m.renewalInvoiceId && <button type="button" className="ad-btn ad-btn--outline" disabled={busy === 'link'} onClick={() => run('link', () => adminMembershipApi.paymentLink(agencyId), 'Payment link emailed.')}><FiSend aria-hidden="true" />Email a payment link</button>}
@@ -312,9 +321,19 @@ function MembershipTab({ d, agencyId, name, can, reload }) {
           <ul className="ad-timeline">{m.history.map((h, i) => <li key={i}><strong>{h.event.replace(/_/g, ' ')}</strong>{h.note && <span className="ad-sub">{h.note}</span>}<time>{fmtDateTime(h.at)} · {h.by || 'system'}</time></li>)}</ul>
         </>
       )}
+      {pk?.usage && (
+        <>
+          <h3 style={{ fontSize: '0.92rem', margin: '22px 0 10px' }}>Usage this month{pk.limitsApply ? '' : ' (limits not enforced: "Membership required" is off)'}</h3>
+          <ul className="ad-list">{pk.usage.items.map(u => <li key={u.key}><span className="ad-list__main"><strong>{u.label}</strong></span><span className="ad-sub">{!u.included ? 'Not in the package' : !u.countable ? 'Included' : u.perMonth === null ? `${u.used} used · unlimited` : `${u.used} of ${u.perMonth} used`}</span></li>)}</ul>
+          <p className="ad-hint">Limits reset on {fmtDate(pk.usage.resetsOn)}.</p>
+        </>
+      )}
+      {modal === 'price' && <ReasonModal title={`Custom price for ${name}`} intro="A negotiated price for this employer. It replaces the package price from the date you choose (default: the next renewal). Leave the amount empty to remove it. The employer gets an email."
+        fields={[{ key: 'amount', label: 'Price per billing period (USD)', initial: m.customPriceCents !== undefined && m.customPriceCents !== null ? (m.customPriceCents / 100).toFixed(2) : '' }, { key: 'from', label: 'Applies from', type: 'date', initial: m.currentPeriodEnd ? new Date(m.currentPeriodEnd).toISOString().slice(0, 10) : '' }]} confirm="Save price" icon={FiDollarSign}
+        onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.customPrice(agencyId, { priceCents: String(v.amount).trim() === '' ? null : Math.round(Number(String(v.amount).replace(/[$,]/g, '')) * 100), from: v.from || undefined, reason: v.reason }).then(() => { toast.success('Custom price saved.'); setModal(null); reload() })} />}
       {modal === 'comp' && <ReasonModal title={`Grant complimentary time to ${name}`} intro={a.state === 'founding' ? 'The Founding period is extended.' : ['active', 'grace', 'canceled_until_period_end'].includes(a.state) ? 'The paid period is extended; the next charge moves with it.' : 'The agency gets access until the end date. Nothing is charged at the end.'}
-        fields={[{ key: 'days', label: 'Number of days', type: 'number', min: 1, max: 366, initial: 30 }]} confirm="Grant" icon={FiGift}
-        onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.complimentary(agencyId, { days: Number(v.days), reason: v.reason }).then(() => { toast.success('Complimentary time added.'); setModal(null); reload() })} />}
+        fields={[{ key: 'days', label: 'Number of days', type: 'number', min: 1, max: 366, initial: 30 }, ...(['active', 'grace', 'canceled_until_period_end', 'founding'].includes(a.state) ? [] : [{ key: 'planId', label: 'Package', type: 'select', initial: '', options: [{ value: '', label: 'Standard Employer Membership' }, ...plans.filter(p => p.key !== 'standard').map(p => ({ value: p._id, label: `${p.name}${p.visibility === 'hidden' ? ' (hidden)' : ''}` }))] }])]} confirm="Grant" icon={FiGift}
+        onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.complimentary(agencyId, { days: Number(v.days), reason: v.reason, ...(v.planId ? { planId: v.planId } : {}) }).then(() => { toast.success('Complimentary time added.'); setModal(null); reload() })} />}
       {modal === 'date' && <ReasonModal title="Change the renewal date" intro={`Currently ${fmtDate(m.currentPeriodEnd)}. Access runs until the new date and the next charge moves to it.`}
         fields={[{ key: 'date', label: 'New renewal date', type: 'date', initial: m.currentPeriodEnd ? new Date(m.currentPeriodEnd).toISOString().slice(0, 10) : '' }]} confirm="Change date" icon={FiCalendar}
         onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.renewalDate(agencyId, { date: v.date, reason: v.reason }).then(() => { toast.success('Renewal date changed.'); setModal(null); reload() })} />}
@@ -337,6 +356,7 @@ export function ReasonModal({ title, intro, fields = [], confirm = 'Save', dange
         {intro && <Alert kind={danger ? 'warning' : 'info'}>{intro}</Alert>}
         {fields.map(f => f.type === 'checkbox'
           ? <label key={f.key} className="ad-check"><input type="checkbox" checked={!!v[f.key]} onChange={e => setV(x => ({ ...x, [f.key]: e.target.checked }))} />{f.label}</label>
+          : f.type === 'select' ? <div key={f.key} className="ad-field"><label className="ad-label" htmlFor={`rm-${f.key}`}>{f.label}</label><select id={`rm-${f.key}`} className="ad-select" value={v[f.key]} onChange={e => setV(x => ({ ...x, [f.key]: e.target.value }))}>{f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
           : <div key={f.key} className="ad-field"><label className="ad-label" htmlFor={`rm-${f.key}`}>{f.label}</label><input id={`rm-${f.key}`} className="ad-input" type={f.type || 'text'} min={f.min} max={f.max} value={v[f.key]} onChange={e => setV(x => ({ ...x, [f.key]: e.target.value }))} /></div>)}
         <div className="ad-field"><label className="ad-label" htmlFor="rm-reason">Reason</label><input id="rm-reason" className="ad-input" value={reason} onChange={e => setReason(e.target.value)} maxLength={300} placeholder="Recorded in the audit log" /></div>
       </div>
