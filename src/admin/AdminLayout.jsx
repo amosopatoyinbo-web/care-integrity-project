@@ -4,7 +4,7 @@ import {
   FiGrid, FiTrendingUp, FiUsers, FiUser, FiBriefcase, FiShield, FiUserCheck, FiFileText, FiAward, FiCreditCard, FiGift,
   FiBookOpen, FiToggleRight, FiSliders, FiList, FiLock, FiMenu, FiSearch, FiMoon, FiSun, FiBell, FiLogOut, FiChevronRight,
   FiExternalLink, FiAlertTriangle, FiInbox, FiPackage, FiMessageSquare, FiFlag, FiRadio, FiMail, FiEdit3, FiSend,
-  FiActivity, FiLink, FiDownload, FiCheckSquare, FiSettings,
+  FiActivity, FiLink, FiDownload, FiCheckSquare, FiSettings, FiStar, FiCheckCircle, FiMapPin,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
 import { Avatar, Modal, useDebounced } from './ui'
@@ -50,6 +50,8 @@ export const NAV = [
   ] },
   { section: 'Content', items: [
     { to: '/admin/legal', label: 'Legal Pages', icon: FiBookOpen, perm: 'content.legal' },
+    { to: '/admin/standards', label: 'The 10 Standards', icon: FiStar, perm: 'content.pages' },
+    { to: '/admin/training', label: 'Training Lessons', icon: FiAward, perm: 'content.training' },
   ] },
   { section: 'System', items: [
     { to: '/admin/system-health', label: 'System Health', icon: FiActivity, perm: 'system.view' },
@@ -60,6 +62,8 @@ export const NAV = [
   { section: 'Settings', items: [
     { to: '/admin/platform-settings', label: 'Platform Settings', icon: FiSettings, perm: 'settings.platform' },
     { to: '/admin/security-settings', label: 'Security Settings', icon: FiShield, perm: 'system.view' },
+    { to: '/admin/profile-rules', label: 'Profile Completion Rules', icon: FiCheckCircle, perm: 'settings.profile' },
+    { to: '/admin/location-tools', label: 'Location Tools', icon: FiMapPin, perm: 'settings.location' },
     { to: '/admin/features', label: 'Feature Switches', icon: FiToggleRight, perm: 'settings.features' },
     { to: '/admin/ui-settings', label: 'UI Settings', icon: FiSliders, perm: 'settings.ui' },
     { to: '/admin/audit', label: 'Audit Log', icon: FiList, perm: 'audit.view' },

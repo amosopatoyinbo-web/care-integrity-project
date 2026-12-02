@@ -86,7 +86,7 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
     }
 
     if (!res.ok) {
-      const err = new Error(data.error || `Request failed (${res.status})`)
+      const err = new Error(data.error || (typeof data.message === 'string' && data.message) || `Request failed (${res.status})`)
       err.status = res.status
       err.code = data.code
       err.errors = data.errors
@@ -717,3 +717,32 @@ export const adminReportsApi = {
   consentsCsv:    (q)         => api.download(`/admin/reports/consents/export${qs(q)}`, `consent-records-${new Date().toISOString().slice(0, 10)}.csv`),
 }
 export const platformApi = { public: () => api.get('/platform/public') }
+/* ── Admin Phase 5b: content ── */
+export const contentApi = { standards: () => api.get('/content/standards'), profileRules: () => api.get('/content/profile-rules') }
+export const adminLocationApi = {
+  missing:   (q)              => api.get(`/admin/location/missing${qs(q)}`),
+  lookup:    (type, id)       => api.post(`/admin/location/lookup/${type}/${id}`, {}),
+  lookupAll: ()               => api.post('/admin/location/lookup-all', {}),
+  setZip:    (type, id, zipCode) => api.put(`/admin/location/${type}/${id}/zip`, { zipCode }),
+  setPoint:  (type, id, lat, lng) => api.put(`/admin/location/${type}/${id}/point`, { lat, lng }),
+  distance:  (from, to)       => api.get(`/admin/location/distance${qs({ from, to })}`),
+}
+export const adminProfileRulesApi = { get: () => api.get('/admin/profile-rules'), save: d => api.put('/admin/profile-rules', d) }
+export const adminContentApi = {
+  standards:        ()      => api.get('/admin/content/standards'),
+  saveStandards:    (d)     => api.put('/admin/content/standards', d),
+  restoreStandards: (v)     => api.post(`/admin/content/standards/restore/${v}`, {}),
+  resetStandards:   ()      => api.post('/admin/content/standards/reset', {}),
+}
+export const adminTrainingApi = {
+  lessons:      ()          => api.get('/admin/training/lessons'),
+  lesson:       (id)        => api.get(`/admin/training/lessons/${id}`),
+  create:       (d)         => api.post('/admin/training/lessons', d),
+  update:       (id, d)     => api.put(`/admin/training/lessons/${id}`, d),
+  visibility:   (id, isActive) => api.post(`/admin/training/lessons/${id}/visibility`, { isActive }),
+  remove:       (id)        => api.delete(`/admin/training/lessons/${id}`),
+  progress:     (q)         => api.get(`/admin/training/progress${qs(q)}`),
+  certificates: (q)         => api.get(`/admin/training/certificates${qs(q)}`),
+  revoke:       (id, reason) => api.post(`/admin/training/certificates/${id}/revoke`, { reason }),
+  restore:      (id)        => api.post(`/admin/training/certificates/${id}/restore`, {}),
+}

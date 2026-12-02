@@ -1,21 +1,14 @@
 import { useState } from 'react'
 import { recognitionApi } from '../../lib/api'
+import { useStandards, STANDARD_FALLBACK } from '../../lib/standards'
 import './InterviewRequestModal.css'
 
-const STANDARDS = [
-  'Respect Dignity & Autonomy',
-  'Person-Centered Care',
-  'Clear Communication',
-  'Reliable & Accountable',
-  'Safety First',
-  'Cultural Sensitivity',
-  'Professional Boundaries',
-  'Collaborate with Families',
-  'Lifelong Learning',
-  'Self-Care & Wellbeing'
-]
-
+/* Phase 5b fix: the list used to be a different set of names from the one the API accepts, so every
+   recognition was refused. It now comes from Admin → The 10 Standards (one source) and is sent as keys. */
 export default function RecognitionModal({ caregiver, onClose, onSuccess }) {
+  const live = useStandards()
+  const items = live?.items?.length ? live.items : STANDARD_FALLBACK
+  const STANDARDS = items.map(s => s.name)
   const [selectedStandards, setSelectedStandards] = useState([])
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -43,7 +36,7 @@ export default function RecognitionModal({ caregiver, onClose, onSuccess }) {
     try {
       await recognitionApi.give({
         caregiverId: caregiver._id,
-        standards: selectedStandards,
+        standards: selectedStandards.map(n => items.find(s => s.name === n)?.key || n),
         message: message.trim()
       })
       

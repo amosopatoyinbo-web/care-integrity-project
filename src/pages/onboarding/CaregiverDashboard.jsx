@@ -5,6 +5,7 @@ import { homePath } from '../../lib/navTrail'
 import { caregiverApi, requestApi, recognitionApi, auth, authApi, employmentVerificationApi, documentAccessApi, billingApi } from '../../lib/api'
 import ProfessionalMembership from '../../components/billing/ProfessionalMembership'
 import TrainingTab from '../../components/training/TrainingTab'
+import trainingApi from '../../lib/trainingApi'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import { FiMenu, FiX, FiVideo, FiCalendar, FiEdit2 } from 'react-icons/fi'
 import './CaregiverDashboard.css'
@@ -13,7 +14,7 @@ import JourneyStepper from '../../components/hiring/JourneyStepper'
 import CaregiverJourneyPanel from '../../components/hiring/CaregiverJourneyPanel'
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
-import { caregiverChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
+import { caregiverChecklist, progress, isNewProfile, applyRules, useProfileRules } from '../../components/profileCompletion/profileChecklist'
 import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
@@ -357,6 +358,7 @@ const TAB_LABELS = {
   employment: 'Employment History',
   recognition: 'Recognition',
   standards: 'Care Integrity Standards',
+  training: 'Training',
 }
 
 /* ── Main dashboard ───────────────────────────────────── */
@@ -368,6 +370,10 @@ export default function CaregiverDashboard() {
   const [billing, setBilling]       = useState(null)
   useEffect(() => { billingApi.me().then(setBilling).catch(() => setBilling(null)) }, [])
   const showMembership = !!billing && (billing.packages?.some(p => p.kind === 'paid') || !!billing.membership?.plan)
+  const profileRules = useProfileRules() // Phase 5b: Admin → Profile Completion Rules
+  // Training tab (Phase 5b): shown once at least one lesson is published.
+  const [hasTraining, setHasTraining] = useState(false)
+  useEffect(() => { trainingApi.getLessons().then(l => setHasTraining(Array.isArray(l) && l.length > 0)).catch(() => setHasTraining(false)) }, [])
   const navigate                    = useNavigate()
   const location                    = useLocation()
   const [profile, setProfile]       = useState(null)
@@ -517,8 +523,8 @@ export default function CaregiverDashboard() {
     return () => clearTimeout(t)
   }, [recordNotice])
 
-  const checklist = caregiverChecklist(profile)
-  const profileIncomplete = checklist.length > 0 && progress(checklist).done < checklist.length
+  const checklist = applyRules(caregiverChecklist(profile), profileRules?.caregiver)
+  const profileIncomplete = checklist.length > 0 && progress(checklist).done < progress(checklist).total
   const pcUserId = currentUser?.id || currentUser?._id || profile?._id
   const now = Date.now()
   const upcoming = requests
@@ -651,8 +657,9 @@ export default function CaregiverDashboard() {
             { key: 'credentials', label: 'Credentials & Training' },
             { key: 'employment',  label: 'Employment History' },
             { key: 'recognition', label: 'Recognition' },
+            { key: 'training',    label: 'Training' },
             { key: 'membership',  label: 'Membership' },
-          ].filter(n => (n.key !== 'recognition' || features.recognition) && (n.key !== 'membership' || showMembership)).map(item => (
+          ].filter(n => (n.key !== 'recognition' || features.recognition) && (n.key !== 'membership' || showMembership) && (n.key !== 'training' || hasTraining)).map(item => (
             <button key={item.key} data-ui={`cgdash.${item.key}`} className={`cgd-nav__item${tab === item.key ? ' active' : ''}`} onClick={() => { setTab(item.key); setNavOpen(false) }}>
               {item.label}
               {item.count > 0 && <span className="cgd-nav__count">{item.count}</span>}
@@ -939,7 +946,7 @@ export default function CaregiverDashboard() {
           )}
 
           {/* ── Standards ── */}
-          {tab === 'standards' && <TrainingTab onOpenMembership={showMembership ? () => setTab('membership') : null} />}
+          {(tab === 'training' || tab === 'standards') && <TrainingTab onOpenMembership={showMembership ? () => setTab('membership') : null} />}
           {/* ── Membership (Phase 3b) ── */}
           {tab === 'membership' && <ProfessionalMembership onStatus={setBilling} />}
 

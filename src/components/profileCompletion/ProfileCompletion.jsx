@@ -76,7 +76,7 @@ export function ProfileCompletionCard({ items, userId, onTab, title = 'Complete 
             <li key={item.key} className={`pc-item${item.done ? ' pc-item--done' : ''}`}>
               <span className="pc-item__check" aria-hidden="true">{item.done ? <FiCheck /> : null}</span>
               <span className="pc-item__text">
-                <span className="pc-item__label">{item.label}</span>
+                <span className="pc-item__label">{item.label}{item.recommended && <span className="pc-item__opt"> (recommended)</span>}</span>
                 {!item.done && <span className="pc-item__hint">{item.hint}</span>}
               </span>
               {!item.done && (
@@ -110,7 +110,7 @@ export function WelcomeGuide({ items, userId, show, heading, intro, onTab }) {
 
   function close() { flags.setWelcomeSeen(userId); setOpen(false) }
   if (!open) return null
-  const missing = items.filter(i => !i.done)
+  const missing = items.filter(i => !i.done && !i.recommended)
 
   return (
     <div className="pc-modal" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title">

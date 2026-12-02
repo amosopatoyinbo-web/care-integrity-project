@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useStandards } from '../lib/standards'
 import './Standards.css'
 
 const standards = [
@@ -83,6 +84,9 @@ const steps = [
 ]
 
 export default function Standards() {
+  // Phase 5b: wording from Admin → The 10 Standards once edited; the built-in list above until then.
+  const live = useStandards()
+  const list = live?.edited ? live.items.map(s => ({ num: s.num, name: s.name, tagline: s.tagline, desc: s.description, tags: s.tags || [] })) : standards
   return (
     <div className="standards">
       {/* Hero */}
@@ -108,7 +112,7 @@ export default function Standards() {
             Ten standards. One professional framework. Applicable in every care setting.
           </p>
           <div className="standards__grid">
-            {standards.map((s) => (
+            {list.map((s) => (
               <article key={s.num} className="standards__card">
                 <div className="standards__card-num">{s.num}</div>
                 <div className="standards__card-body">

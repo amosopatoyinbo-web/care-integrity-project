@@ -49,6 +49,7 @@ export const UI_GROUPS = [
     { key: 'cgdash.credentials', label: 'Credentials & Training', selector: dataUi('cgdash.credentials') },
     { key: 'cgdash.employment', label: 'Employment History', selector: dataUi('cgdash.employment') },
     { key: 'cgdash.recognition', label: 'Recognition', selector: dataUi('cgdash.recognition'), note: 'Also needs the Recognition feature switch.' },
+    { key: 'cgdash.training', label: 'Training', selector: dataUi('cgdash.training'), note: 'Shown once at least one lesson is published.' },
   ] },
   { key: 'agdash', label: 'Employer dashboard tabs', description: 'Overview always stays visible.', items: [
     { key: 'agdash.caregivers', label: 'Professionals (search)', selector: dataUi('agdash.caregivers') },

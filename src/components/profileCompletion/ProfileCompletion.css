@@ -88,3 +88,6 @@
 .pc-card { transition: opacity 0.5s ease, transform 0.5s ease; }
 .pc-card.is-leaving { opacity: 0; transform: translateY(-6px); }
 @media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }
+
+/* Phase 5b: items an admin marked as recommended (not counted in the percentage) */
+.pc-item__opt { font-weight: 400; color: var(--charcoal-pale); font-size: 0.85em; }

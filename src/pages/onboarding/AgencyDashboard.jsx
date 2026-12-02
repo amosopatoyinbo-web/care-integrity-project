@@ -14,7 +14,7 @@ import JourneyStepper from '../../components/hiring/JourneyStepper'
 import AgencyJourneyPanel from '../../components/hiring/AgencyJourneyPanel'
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
-import { agencyChecklist, progress, isNewProfile } from '../../components/profileCompletion/profileChecklist'
+import { agencyChecklist, progress, isNewProfile, applyRules, useProfileRules } from '../../components/profileCompletion/profileChecklist'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
 import MembershipPanel, { MembershipBanner, useMembership } from '../../components/billing/MembershipPanel'
@@ -282,6 +282,7 @@ const REQUEST_TABS = REQUEST_TAB_DEFS
 
 export default function AgencyDashboard() {
   const features = useFeatures() // admin switches: recognition, accountability
+  const profileRules = useProfileRules() // Phase 5b: Admin → Profile Completion Rules
   const featureOn = k => (k === 'recognition' || k === 'accountability') ? features[k] : true
   const [tab, setTab]                   = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'membership' ? 'membership' : 'overview'))
   const [membership, setMembership]     = useMembership()
@@ -435,8 +436,8 @@ export default function AgencyDashboard() {
     { label: 'Accountability Reports', icon: FiFileText,    tab: 'accountability' },
   ].filter(a => featureOn(a.tab))
 
-  const checklist = agencyChecklist(agency)
-  const profileIncomplete = checklist.length > 0 && progress(checklist).done < checklist.length
+  const checklist = applyRules(agencyChecklist(agency), profileRules?.agency)
+  const profileIncomplete = checklist.length > 0 && progress(checklist).done < progress(checklist).total
   const pcUser = auth.getUser()
   const pcUserId = pcUser?.id || pcUser?._id || agency?._id
 

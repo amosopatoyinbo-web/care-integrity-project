@@ -13,6 +13,7 @@ import { FiLock, FiEye, FiEyeOff, FiCamera } from 'react-icons/fi'
 import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
 import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
+import { useStandards } from '../../lib/standards'
 
 const STEPS = ['Account', 'About You', 'Experience', 'Training', 'Commitment']
 
@@ -302,6 +303,10 @@ function Step4({ data, set, onUploadBusy, role }) {
 }
 
 function Step5({ data, set }) {
+  // Phase 5b: wording from Admin → The 10 Standards once edited; the built-in list until then.
+  const live = useStandards()
+  const list = live?.edited ? live.items : STANDARDS
+  const commitmentText = live?.edited ? live.commitment.text : 'I understand and commit to the Care Integrity Standards as a foundation of my professional practice.'
   return (
     <div className="ob-step">
       <div className="ob-step__header">
@@ -309,7 +314,7 @@ function Step5({ data, set }) {
         <p className="ob-step__sub">Review the 10 standards that will guide your professional practice.</p>
       </div>
       <div className="ob-standards-grid">
-        {STANDARDS.map(s => (
+        {list.map(s => (
           <div key={s.num} className="ob-standard-card">
             <span className="ob-standard-num">{s.num}</span>
             <div><div className="ob-standard-name">{s.name}</div><div className="ob-standard-tagline">{s.tagline}</div></div>
@@ -319,7 +324,7 @@ function Step5({ data, set }) {
       <div className="ob-commitment-box">
         <label className="ob-checkbox ob-checkbox--large">
           <input type="checkbox" checked={data.committed} onChange={e => set('committed', e.target.checked)} />
-          <span>I understand and commit to the Care Integrity Standards as a foundation of my professional practice.</span>
+          <span>{commitmentText}</span>
         </label>
       </div>
       <div className="ob-final-note"><p>Your profile grows with you over time through experience, recognition, and continued commitment.</p></div>
@@ -575,6 +580,7 @@ export default function CaregiverOnboarding() {
         careTypes:      s3.careTypes,
         careSettings:   s3.settings,
         skills:         s3.skills,
+        commitmentAccepted: s5.committed === true, // Phase 5b: records which commitment wording was accepted
       })
       console.log('[CaregiverOnboarding] Registration response:', registrationResponse)
 

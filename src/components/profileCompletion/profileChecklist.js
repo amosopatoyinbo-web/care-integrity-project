@@ -2,6 +2,8 @@
    Each item: { key, label, hint, done, to?, tab? } — `to` is a route (edit page + section anchor),
    `tab` is a dashboard tab key. */
 
+import { useEffect, useState } from 'react'
+import { contentApi } from '../../lib/api'
 const has = v => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim().length > 0 : v != null && v !== '')
 
 export function caregiverChecklist(p) {
@@ -33,12 +35,31 @@ export function agencyChecklist(a) {
   ]
 }
 
+/* Profile Completion Rules (Phase 5b, Admin → Profile Completion Rules): 'off' items are left out and
+   'recommended' items are shown but do not count. Without rules every item is required, as before. */
+export function applyRules(items, rules) {
+  if (!rules) return items
+  return items.filter(i => rules[i.key] !== 'off').map(i => (rules[i.key] === 'recommended' ? { ...i, recommended: true } : i))
+}
 export function progress(items) {
-  const total = items.length
-  const done = items.filter(i => i.done).length
-  return { done, total, percent: total ? Math.round((done / total) * 100) : 100, next: items.find(i => !i.done) }
+  const counted = items.filter(i => !i.recommended)
+  const total = counted.length
+  const done = counted.filter(i => i.done).length
+  return { done, total, percent: total ? Math.round((done / total) * 100) : 100, next: counted.find(i => !i.done) }
 }
 
+/* Rules for both account types, loaded once per page load (null until loaded or if the request fails). */
+let rulesRequest = null
+export function useProfileRules() {
+  const [r, setR] = useState(null)
+  useEffect(() => {
+    let live = true
+    if (!rulesRequest) rulesRequest = contentApi.profileRules().catch(() => { rulesRequest = null; return null })
+    rulesRequest.then(v => { if (live) setR(v) })
+    return () => { live = false }
+  }, [])
+  return r
+}
 /* Per-user, per-device flags (no backend storage). */
 const key = (userId, name) => `cip_pc_${name}_${userId || 'anon'}`
 export const flags = {

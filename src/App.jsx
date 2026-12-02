@@ -50,6 +50,10 @@ import AdminEmailLog       from './admin/pages/EmailLog'
 import AdminEmailTemplates from './admin/pages/EmailTemplates'
 import AdminBroadcasts     from './admin/pages/Broadcasts'
 import AdminSystemHealth   from './admin/pages/SystemHealth'
+import AdminTraining       from './admin/pages/Training'
+import AdminStandards      from './admin/pages/StandardsEditor'
+import AdminProfileRules   from './admin/pages/ProfileRules'
+import AdminLocationTools  from './admin/pages/LocationTools'
 import AdminIntegrations   from './admin/pages/Integrations'
 import AdminReportsExports from './admin/pages/ReportsExports'
 import AdminConsentRecords from './admin/pages/ConsentRecords'
@@ -169,6 +173,10 @@ export default function App() {
             <Route path="ui-settings"     element={<AdminUiSettings />} />
             <Route path="audit"           element={<AdminAudit />} />
             <Route path="security"        element={<AdminSecurity />} />
+            <Route path="training"        element={<AdminTraining />} />
+            <Route path="standards"       element={<AdminStandards />} />
+            <Route path="profile-rules"   element={<AdminProfileRules />} />
+            <Route path="location-tools"  element={<AdminLocationTools />} />
             <Route path="system-health"   element={<AdminSystemHealth />} />
             <Route path="integrations"    element={<AdminIntegrations />} />
             <Route path="reports"         element={<AdminReportsExports />} />
