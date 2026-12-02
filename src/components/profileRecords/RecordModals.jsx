@@ -3,6 +3,7 @@ import { FiX } from 'react-icons/fi'
 import { caregiverApi, agencyApi, employmentVerificationApi } from '../../lib/api'
 import SecureDocUpload from '../onboarding/SecureDocUpload'
 import { toast } from '../feedback/feedback'
+import { listOptions } from '../../constants/choiceLists'
 import './RecordModals.css'
 
 /* Opens the caregiver's own credential document through a short-lived link.
@@ -206,7 +207,8 @@ function EmployerPicker({ value, employer, onChange }) {
   )
 }
 
-const SETTINGS = ['Private Home', 'Assisted Living', 'Memory Care', 'Nursing Home', 'Hospital', 'Hospice', 'Adult Day Center', 'Other']
+// Phase 5c: from Admin → Categories & Choice Lists (built-in list until edited)
+const SETTINGS = () => listOptions('other', 'employmentSettings')
 
 /* ── Employment: organization, role, dates, setting, responsibilities ── */
 export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
@@ -287,8 +289,8 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
         <Field label="Care setting">
           <select className="rec-input" value={form.setting} onChange={set('setting')}>
             <option value="">Select a setting (optional)</option>
-            {SETTINGS.map(s => <option key={s} value={s}>{s}</option>)}
-            {form.setting && !SETTINGS.includes(form.setting) && <option value={form.setting}>{form.setting}</option>}
+            {SETTINGS().map(s => <option key={s} value={s}>{s}</option>)}
+            {form.setting && !SETTINGS().includes(form.setting) && <option value={form.setting}>{form.setting}</option>}
           </select>
         </Field>
         <Field label="Responsibilities" hint="Optional. A few lines about the care you provided.">

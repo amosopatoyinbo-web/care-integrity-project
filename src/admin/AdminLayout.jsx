@@ -52,6 +52,7 @@ export const NAV = [
     { to: '/admin/legal', label: 'Legal Pages', icon: FiBookOpen, perm: 'content.legal' },
     { to: '/admin/website-pages', label: 'Website Pages', icon: FiLayout, perm: 'content.pages' },
     { to: '/admin/standards', label: 'The 10 Standards', icon: FiStar, perm: 'content.pages' },
+    { to: '/admin/choice-lists', label: 'Categories & Choice Lists', icon: FiList, perm: 'content.lists' },
     { to: '/admin/training', label: 'Training Lessons', icon: FiAward, perm: 'content.training' },
   ] },
   { section: 'System', items: [

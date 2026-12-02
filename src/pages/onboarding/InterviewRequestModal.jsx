@@ -1,14 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { requestApi, agencyApi } from '../../lib/api'
+import { listOptions } from '../../constants/choiceLists'
 import './InterviewRequestModal.css'
 
-const REASONS = [
-  'General Introduction',
-  'Caregiving Opportunity',
-  'Experience / Qualifications',
-  'Availability',
-  'Other',
-]
+/* Phase 5c: from Admin → Categories & Choice Lists (built-in list until edited) */
+const REASONS = () => listOptions('other', 'interviewReasons')
 
 export default function InterviewRequestModal({ caregiverName, caregiverId, onClose }) {
   const [form, setForm]     = useState({ org: '', contact: '', reason: '', message: '' })
@@ -98,7 +94,7 @@ export default function InterviewRequestModal({ caregiverName, caregiverId, onCl
                 <label className="irm-label" htmlFor="irm-reason">Reason for Contact <span aria-hidden="true">*</span></label>
                 <select id="irm-reason" className="irm-select" value={form.reason} onChange={e => set('reason', e.target.value)} required>
                   <option value="">Select a reason…</option>
-                  {REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+                  {REASONS().map(r => <option key={r} value={r}>{r}</option>)}
                 </select>
               </div>
               <div className="irm-field">

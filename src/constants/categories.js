@@ -290,7 +290,27 @@ export const ROLE_ALIASES = {
 }
 
 const BY_VALUE = new Map(CATEGORIES.map(c => [c.value, c]))
-export const OTHER = BY_VALUE.get('Other')
+export let OTHER = BY_VALUE.get('Other')
+
+/* ── Admin → Categories & Choice Lists (Phase 5c) ──────────
+   The list above is the built-in starting data. When an admin publishes edits, applyCategoryLists()
+   replaces the contents of CATEGORIES in place (same array, so every import sees it). Hidden categories
+   stay in CATEGORIES (stored roles keep their label) but are left out of pickers and filters.
+   Hidden options are left out of the option lists; selections already on a profile are kept. */
+export const OPTION_KEYS = ['experience', 'settings', 'services', 'skills', 'certifications']
+export const BUILTIN_CATEGORIES = CATEGORIES.map(c => ({ ...c, credential: c.credential ? { ...c.credential } : null, ...Object.fromEntries(OPTION_KEYS.map(k => [k, [...(c[k] || [])]])) }))
+const BUILTIN_BY_VALUE = new Map(BUILTIN_CATEGORIES.map(c => [c.value, c]))
+export function applyCategoryLists(list) {
+  const next = (list && list.length) ? list.map(e => {
+    const base = BUILTIN_BY_VALUE.get(e.value)
+    const credential = base ? base.credential : { ...BUILTIN_BY_VALUE.get('Other').credential }
+    return { value: e.value, label: e.label, group: e.group, summary: e.summary || '', credential, hidden: !!e.hidden, ...Object.fromEntries(OPTION_KEYS.map(k => [k, (e.fields?.[k] || []).filter(o => !o.hidden).map(o => o.label)])) }
+  }) : BUILTIN_CATEGORIES.map(c => ({ ...c, ...Object.fromEntries(OPTION_KEYS.map(k => [k, [...c[k]]])) }))
+  CATEGORIES.splice(0, CATEGORIES.length, ...next)
+  BY_VALUE.clear()
+  for (const c of CATEGORIES) BY_VALUE.set(c.value, c)
+  OTHER = BY_VALUE.get('Other') || CATEGORIES[CATEGORIES.length - 1]
+}
 
 /** Today's category value for a stored role (resolves aliases; unknown values are returned unchanged). */
 export function canonicalRole(role) {
@@ -316,6 +336,7 @@ export function roleValuesFor(categoryValue) {
 export function groupedCategories() {
   const groups = []
   for (const c of CATEGORIES) {
+    if (c.hidden) continue // hidden by an admin (Phase 5c)
     let g = groups.find(x => x.group === c.group)
     if (!g) groups.push(g = { group: c.group, items: [] })
     g.items.push(c)
@@ -359,5 +380,5 @@ export function pruneSelections(newRole, values) {
 
 /** Union of a dataset key across all categories (for search filters when no category is chosen). */
 export function allOptions(key) {
-  return [...new Set(CATEGORIES.flatMap(c => c[key] || []))].sort((a, b) => a.localeCompare(b))
+  return [...new Set(CATEGORIES.filter(c => !c.hidden).flatMap(c => c[key] || []))].sort((a, b) => a.localeCompare(b))
 }

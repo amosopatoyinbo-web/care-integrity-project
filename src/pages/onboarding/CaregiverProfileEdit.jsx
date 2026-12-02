@@ -304,6 +304,8 @@ export default function CaregiverProfileEdit() {
               ))}
               {/* Keep an older stored value selectable */}
               {profile.role && !CATEGORIES.some(c => c.value === profile.role) && <option value={profile.role}>{profile.role}</option>}
+              {/* A category an admin has hidden stays selectable for profiles that already have it (Phase 5c) */}
+              {profile.role && CATEGORIES.some(c => c.value === profile.role && c.hidden) && <option value={profile.role}>{categoryLabel(profile.role)}</option>}
             </select>
             {profile.role && <p className="cp-hint">{getCategory(profile.role).summary}</p>}
           </div>

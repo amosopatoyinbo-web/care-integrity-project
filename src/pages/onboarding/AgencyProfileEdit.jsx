@@ -6,6 +6,7 @@ import SubNav from '../../components/SubNav'
 import './AgencyOnboarding.css'
 import '../../components/PhotoUpload.css'
 import useScrollToHash from '../../components/profileCompletion/useScrollToHash'
+import { listOptionsWith } from '../../constants/choiceLists'
 
 export default function AgencyProfileEdit() {
   const navigate = useNavigate()
@@ -182,20 +183,15 @@ export default function AgencyProfileEdit() {
     )
   }
 
-  const careTypeOptions = [
-    'Elder Care', 'Dementia/Alzheimer\'s', 'Post-Surgery', 'Chronic Illness',
-    'Palliative', 'End-of-Life', 'Respite Care', 'Live-In', 'Companionship'
-  ]
-
-  const settingOptions = [
-    'Private Home', 'Assisted Living', 'Memory Care', 'Nursing Home',
-    'Hospital', 'Hospice', 'Adult Day Center'
-  ]
-
-  const focusOptions = [
-    'Quality Over Quantity', 'Caregiver Support', 'Training & Development',
-    'Fair Compensation', 'Work-Life Balance', 'Recognition Programs'
-  ]
+  /* Phase 5c: the same lists as registration (Admin → Categories & Choice Lists). They used to differ, so
+     choices made at registration were never ticked here. Values already on the profile are always shown. */
+  const careTypeOptions = listOptionsWith('employer', 'careTypes', profile.careTypes)
+  const areaOptions = listOptionsWith('employer', 'serviceAreas', profile.serviceAreas)
+  const settingOptions = listOptionsWith('employer', 'settings', profile.settings)
+  const focusOptions = listOptionsWith('employer', 'focus', profile.focus)
+  const orgTypeOptions = listOptionsWith('employer', 'orgTypes', profile.orgType)
+  const sizeOptions = listOptionsWith('employer', 'sizes', profile.size)
+  const toggle = (field, value, on) => setProfile(p => ({ ...p, [field]: on ? [...(p[field] || []), value] : (p[field] || []).filter(v => v !== value) }))
 
   return (
     <div className="ob-page">
@@ -261,14 +257,7 @@ export default function AgencyProfileEdit() {
               required
             >
               <option value="">Select type...</option>
-              <option value="Home Care Agency">Home Care Agency</option>
-              <option value="Staffing Agency">Staffing Agency</option>
-              <option value="Assisted Living Facility">Assisted Living Facility</option>
-              <option value="Memory Care Facility">Memory Care Facility</option>
-              <option value="Nursing Home">Nursing Home</option>
-              <option value="Hospice">Hospice</option>
-              <option value="Adult Day Center">Adult Day Center</option>
-              <option value="Other">Other</option>
+              {orgTypeOptions.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
           </div>
 
@@ -345,11 +334,7 @@ export default function AgencyProfileEdit() {
               onChange={e => setProfile({ ...profile, size: e.target.value })}
             >
               <option value="">Select size...</option>
-              <option value="1-10">1-10 professionals</option>
-              <option value="11-50">11-50 professionals</option>
-              <option value="51-200">51-200 professionals</option>
-              <option value="201-500">201-500 professionals</option>
-              <option value="501+">501+ professionals</option>
+              {sizeOptions.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
           </div>
 
@@ -373,16 +358,27 @@ export default function AgencyProfileEdit() {
                 <label key={type} className="ob-chip">
                   <input
                     type="checkbox"
-                    checked={profile.careTypes.includes(type)}
-                    onChange={e => {
-                      if (e.target.checked) {
-                        setProfile({ ...profile, careTypes: [...profile.careTypes, type] })
-                      } else {
-                        setProfile({ ...profile, careTypes: profile.careTypes.filter(t => t !== type) })
-                      }
-                    }}
+                    checked={(profile.careTypes || []).includes(type)}
+                    onChange={e => toggle('careTypes', type, e.target.checked)}
                   />
                   {type}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Service Areas (Phase 5c: chosen at registration, now editable here too) */}
+          <div className="ob-field">
+            <label className="ob-label">Service Areas</label>
+            <div className="ob-chips">
+              {areaOptions.map(area => (
+                <label key={area} className="ob-chip">
+                  <input
+                    type="checkbox"
+                    checked={(profile.serviceAreas || []).includes(area)}
+                    onChange={e => toggle('serviceAreas', area, e.target.checked)}
+                  />
+                  {area}
                 </label>
               ))}
             </div>
@@ -396,14 +392,8 @@ export default function AgencyProfileEdit() {
                 <label key={setting} className="ob-chip">
                   <input
                     type="checkbox"
-                    checked={profile.settings.includes(setting)}
-                    onChange={e => {
-                      if (e.target.checked) {
-                        setProfile({ ...profile, settings: [...profile.settings, setting] })
-                      } else {
-                        setProfile({ ...profile, settings: profile.settings.filter(s => s !== setting) })
-                      }
-                    }}
+                    checked={(profile.settings || []).includes(setting)}
+                    onChange={e => toggle('settings', setting, e.target.checked)}
                   />
                   {setting}
                 </label>
@@ -419,14 +409,8 @@ export default function AgencyProfileEdit() {
                 <label key={focus} className="ob-chip">
                   <input
                     type="checkbox"
-                    checked={profile.focus.includes(focus)}
-                    onChange={e => {
-                      if (e.target.checked) {
-                        setProfile({ ...profile, focus: [...profile.focus, focus] })
-                      } else {
-                        setProfile({ ...profile, focus: profile.focus.filter(f => f !== focus) })
-                      }
-                    }}
+                    checked={(profile.focus || []).includes(focus)}
+                    onChange={e => toggle('focus', focus, e.target.checked)}
                   />
                   {focus}
                 </label>

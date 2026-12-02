@@ -53,6 +53,7 @@ import AdminSystemHealth   from './admin/pages/SystemHealth'
 import AdminTraining       from './admin/pages/Training'
 import AdminStandards      from './admin/pages/StandardsEditor'
 import AdminWebsitePages   from './admin/pages/WebsitePages'
+import AdminChoiceLists    from './admin/pages/ChoiceLists'
 import AdminProfileRules   from './admin/pages/ProfileRules'
 import AdminLocationTools  from './admin/pages/LocationTools'
 import AdminIntegrations   from './admin/pages/Integrations'
@@ -64,6 +65,7 @@ import Unsubscribe         from './pages/Unsubscribe'
 import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
 import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
 import SiteContent from './components/cms/SiteContent'
+import { ListsGate } from './constants/choiceLists'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
@@ -133,17 +135,17 @@ export default function App() {
           <Route path="/legal"           element={<LegalPage slug="legal" title="Legal Notice" />} />
 
           {/* ── Phase 1 — Caregiver ── */}
-          <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><CaregiverOnboarding /></UiPage>} />
-          <Route path="/caregiver/profile"   element={<CaregiverProfile />} />
-          <Route path="/caregiver/profile/edit" element={<CaregiverProfileEdit />} />
-          <Route path="/caregiver/dashboard" element={<CaregiverDashboard />} />
+          <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><ListsGate><CaregiverOnboarding /></ListsGate></UiPage>} />
+          <Route path="/caregiver/profile"   element={<ListsGate><CaregiverProfile /></ListsGate>} />
+          <Route path="/caregiver/profile/edit" element={<ListsGate><CaregiverProfileEdit /></ListsGate>} />
+          <Route path="/caregiver/dashboard" element={<ListsGate><CaregiverDashboard /></ListsGate>} />
           <Route path="/caregiver/login"     element={<CaregiverLogin />} />
-          <Route path="/caregivers/browse"   element={<CaregiverBrowse />} />
+          <Route path="/caregivers/browse"   element={<ListsGate><CaregiverBrowse /></ListsGate>} />
 
           {/* ── Phase 1 — Agency ── */}
-          <Route path="/agency/register"  element={<UiPage k="signup.employer"><AgencyOnboarding /></UiPage>} />
-          <Route path="/agency/profile/edit" element={<AgencyProfileEdit />} />
-          <Route path="/agency/dashboard" element={<AgencyDashboard />} />
+          <Route path="/agency/register"  element={<UiPage k="signup.employer"><ListsGate><AgencyOnboarding /></ListsGate></UiPage>} />
+          <Route path="/agency/profile/edit" element={<ListsGate><AgencyProfileEdit /></ListsGate>} />
+          <Route path="/agency/dashboard" element={<ListsGate><AgencyDashboard /></ListsGate>} />
           <Route path="/agency/login"     element={<AgencyLogin />} />
           <Route path="/agency/invoices/:id" element={<InvoicePage />} />
           <Route path="/caregiver/invoices/:id" element={<InvoicePage />} />
@@ -179,6 +181,7 @@ export default function App() {
             <Route path="training"        element={<AdminTraining />} />
             <Route path="standards"       element={<AdminStandards />} />
             <Route path="website-pages"   element={<AdminWebsitePages />} />
+            <Route path="choice-lists"    element={<AdminChoiceLists />} />
             <Route path="profile-rules"   element={<AdminProfileRules />} />
             <Route path="location-tools"  element={<AdminLocationTools />} />
             <Route path="system-health"   element={<AdminSystemHealth />} />

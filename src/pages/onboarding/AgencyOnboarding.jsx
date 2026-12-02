@@ -11,15 +11,17 @@ import { FiEye, FiEyeOff } from 'react-icons/fi'
 import useEmailAvailability, { EmailStatusNote } from '../../components/onboarding/useEmailAvailability'
 import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 import { toast } from '../../components/feedback/feedback'
+import { listOptions } from '../../constants/choiceLists'
 
 const STEPS = ['Account', 'Organization', 'Services', 'Verification']
 
-const ORG_TYPES     = ['Home Care Agency', 'Assisted Living Facility', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing Facility', 'Nursing Home / Long-Term Care Facility', 'Staffing Agency', 'Nonprofit Organization', 'Other']
-const CARE_TYPES    = ['Personal Care', 'Companion Care', 'Home Health', 'Dementia / Memory Care', 'Hospice / Palliative', 'Post-Surgery Recovery', 'Pediatric Care', 'Disability Support']
-const SERVICE_AREAS = ['Seattle Metro', 'Portland Metro', 'Los Angeles', 'San Francisco Bay Area', 'New York Metro', 'Chicago Metro', 'Houston Metro', 'Phoenix Metro', 'Other / Nationwide']
-const SETTINGS      = ['Private Home', 'Assisted Living', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing', 'Community-Based', 'Group Home']
-const FOCUS         = ['Caregiver Development', 'Professional Recognition', 'Quality Assurance', 'Employment Verification', 'Fair Accountability', 'Culture Building']
-const SIZES         = ['1–10 caregivers', '11–25 caregivers', '26–50 caregivers', '51–100 caregivers', '100+ caregivers']
+/* Choice lists from Admin → Categories & Choice Lists (Phase 5c); the built-in lists until an admin edits them. */
+const ORG_TYPES = () => listOptions('employer', 'orgTypes')
+const CARE_TYPES = () => listOptions('employer', 'careTypes')
+const SERVICE_AREAS = () => listOptions('employer', 'serviceAreas')
+const SETTINGS = () => listOptions('employer', 'settings')
+const FOCUS = () => listOptions('employer', 'focus')
+const SIZES = () => listOptions('employer', 'sizes')
 
 function Field({ label, id, required, hint, children }) {
   return (
@@ -111,14 +113,14 @@ function Step2({ data, set, validationErrors }) {
         </div>
       </div>
       <Field label="Organization Name" id="orgName" required error={validationErrors.orgName}><Input id="orgName" placeholder="Full organization name" value={data.orgName} onChange={v => set('orgName', v)} /></Field>
-      <Field label="Organization Type" id="orgType" required error={validationErrors.orgType}><Select id="orgType" options={ORG_TYPES} value={data.orgType} onChange={v => set('orgType', v)} /></Field>
+      <Field label="Organization Type" id="orgType" required error={validationErrors.orgType}><Select id="orgType" options={ORG_TYPES()} value={data.orgType} onChange={v => set('orgType', v)} /></Field>
       <Field label="Primary Location" id="location" required error={validationErrors.location}><Input id="location" placeholder="City, State" value={data.location} onChange={v => set('location', v)} /></Field>
       <Field label="ZIP Code" id="zipCode" required hint="5-digit US ZIP of your main office. Used as the centre of distance searches." error={validationErrors.zipCode}><Input id="zipCode" placeholder="e.g. 40202" value={data.zipCode || ''} onChange={v => set('zipCode', v.replace(/\D/g, '').slice(0, 5))} /></Field>
       <Field label="Service Area" id="serviceArea" hint="Geographic area where you operate."><Input id="serviceArea" placeholder="e.g. Greater Seattle area" value={data.serviceArea} onChange={v => set('serviceArea', v)} /></Field>
       <Field label="Website" id="website"><Input id="website" type="url" placeholder="https://yourorganization.com" value={data.website} onChange={v => set('website', v)} /></Field>
       <div className="ob-row-2">
         <Field label="Year Established" id="year"><Input id="year" type="number" placeholder="e.g. 2008" value={data.year} onChange={v => set('year', v)} /></Field>
-        <Field label="Number of Professionals" id="size"><Select id="size" options={SIZES} value={data.size} onChange={v => set('size', v)} /></Field>
+        <Field label="Number of Professionals" id="size"><Select id="size" options={SIZES()} value={data.size} onChange={v => set('size', v)} /></Field>
       </div>
       <Field label="Organization Description" id="desc" hint="Describe your mission and approach.">
         <Textarea id="desc" placeholder="We are a mission-driven caregiving organization…" value={data.desc} onChange={v => set('desc', v)} rows={4} />
@@ -135,16 +137,16 @@ function Step3({ data, set }) {
         <p className="ob-step__sub">Help professionals understand what you do.</p>
       </div>
       <Field label="Care Types Offered" id="careTypes" hint="Select all that apply.">
-        <ChipSelect options={CARE_TYPES} selected={data.careTypes} onChange={v => set('careTypes', v)} />
+        <ChipSelect options={CARE_TYPES()} selected={data.careTypes} onChange={v => set('careTypes', v)} />
       </Field>
       <Field label="Service Areas" id="areas" hint="Where your organization operates.">
-        <ChipSelect options={SERVICE_AREAS} selected={data.areas} onChange={v => set('areas', v)} />
+        <ChipSelect options={SERVICE_AREAS()} selected={data.areas} onChange={v => set('areas', v)} />
       </Field>
       <Field label="Care Settings" id="settings" hint="Where care is delivered.">
-        <ChipSelect options={SETTINGS} selected={data.settings} onChange={v => set('settings', v)} />
+        <ChipSelect options={SETTINGS()} selected={data.settings} onChange={v => set('settings', v)} />
       </Field>
       <Field label="Professional Focus" id="focus" hint="What matters most to your organization.">
-        <ChipSelect options={FOCUS} selected={data.focus} onChange={v => set('focus', v)} />
+        <ChipSelect options={FOCUS()} selected={data.focus} onChange={v => set('focus', v)} />
       </Field>
     </div>
   )

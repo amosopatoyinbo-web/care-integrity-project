@@ -1,0 +1,18 @@
+/* Admin → Categories & Choice Lists (Phase 5c) */
+.cl-list { list-style: none; margin: 0; padding: 0; }
+.cl-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-top: 1px solid var(--ad-border); }
+.cl-row.is-hidden .ad-input { color: var(--ad-muted); background: var(--ad-surface-2); }
+.cl-move { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
+.cl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cl-side { display: flex; gap: 6px; align-items: center; flex-shrink: 0; padding-top: 8px; }
+.cl-add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--ad-border); }
+.cl-cats { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cl-catlist, .cl-catlist ul { list-style: none; margin: 0; padding: 0; }
+.cl-catlist { max-height: 70vh; overflow: auto; }
+.cl-group { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ad-muted); padding: 12px 16px 4px; display: flex; gap: 6px; align-items: center; }
+.cl-cat { width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 8px 16px; display: flex; flex-direction: column; gap: 2px; font: inherit; color: var(--ad-text); cursor: pointer; }
+.cl-cat:hover { background: var(--ad-surface-2); }
+.cl-cat.is-active { border-left-color: var(--ad-primary); background: var(--ad-primary-soft); font-weight: 600; }
+.cl-cat.is-hidden > span:first-child { color: var(--ad-muted); text-decoration: line-through; }
+.cl-catedit { min-width: 0; }
+@media (max-width: 1000px) { .cl-cats { grid-template-columns: 1fr; } .cl-catlist { max-height: 320px; } }
