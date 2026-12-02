@@ -697,3 +697,23 @@ export const unsubscribeApi = {
   status: (u, t)            => api.get(`/unsubscribe${qs({ u, t })}`),
   set:    (u, t, subscribe) => api.post('/unsubscribe', { u, t, subscribe }),
 }
+
+/* ── Admin Phase 5a: system and settings ── */
+export const adminSystemApi = {
+  health:          ()       => api.get('/admin/system/health'),
+  integrations:    ()       => api.get('/admin/system/integrations'),
+  test:            (key)    => api.post(`/admin/system/integrations/${key}/test`, {}),
+  platform:        ()       => api.get('/admin/system/settings/platform'),
+  savePlatform:    (d)      => api.put('/admin/system/settings/platform', d),
+  security:        ()       => api.get('/admin/system/settings/security'),
+  saveSecurity:    (d)      => api.put('/admin/system/settings/security', d),
+}
+export const adminReportsApi = {
+  list:           ()          => api.get('/admin/reports'),
+  run:            (key, q)    => api.get(`/admin/reports/run/${key}${qs(q)}`),
+  download:       (key, q)    => api.download(`/admin/reports/run/${key}${qs({ ...q, format: 'csv' })}`, `${key}-${new Date().toISOString().slice(0, 10)}.csv`),
+  taxCsv:         (q)         => api.download(`/admin/billing/tax-report${qs({ ...q, format: 'csv' })}`, `tax-report-${new Date().toISOString().slice(0, 10)}.csv`),
+  consents:       (q)         => api.get(`/admin/reports/consents${qs(q)}`),
+  consentsCsv:    (q)         => api.download(`/admin/reports/consents/export${qs(q)}`, `consent-records-${new Date().toISOString().slice(0, 10)}.csv`),
+}
+export const platformApi = { public: () => api.get('/platform/public') }

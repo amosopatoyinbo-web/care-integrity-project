@@ -49,6 +49,12 @@ import AdminAnnouncements  from './admin/pages/Announcements'
 import AdminEmailLog       from './admin/pages/EmailLog'
 import AdminEmailTemplates from './admin/pages/EmailTemplates'
 import AdminBroadcasts     from './admin/pages/Broadcasts'
+import AdminSystemHealth   from './admin/pages/SystemHealth'
+import AdminIntegrations   from './admin/pages/Integrations'
+import AdminReportsExports from './admin/pages/ReportsExports'
+import AdminConsentRecords from './admin/pages/ConsentRecords'
+import AdminPlatformSettings from './admin/pages/PlatformSettings'
+import AdminSecuritySettings from './admin/pages/SecuritySettings'
 import Unsubscribe         from './pages/Unsubscribe'
 import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
 import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
@@ -163,6 +169,12 @@ export default function App() {
             <Route path="ui-settings"     element={<AdminUiSettings />} />
             <Route path="audit"           element={<AdminAudit />} />
             <Route path="security"        element={<AdminSecurity />} />
+            <Route path="system-health"   element={<AdminSystemHealth />} />
+            <Route path="integrations"    element={<AdminIntegrations />} />
+            <Route path="reports"         element={<AdminReportsExports />} />
+            <Route path="consents"        element={<AdminConsentRecords />} />
+            <Route path="platform-settings" element={<AdminPlatformSettings />} />
+            <Route path="security-settings" element={<AdminSecuritySettings />} />
           </Route>
 
           {/* ── Auth pages (standalone — no Navbar/Footer) ── */}

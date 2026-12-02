@@ -34,7 +34,12 @@ export default function InvoicePage() {
         <header className="inv-head">
           <div>
             <img src="/Main Logo.png" alt="The Care Integrity Project" className="inv-logo" />
-            <p className="inv-from">The Care Integrity Project<br />www.thecareintegrityproject.com</p>
+            <p className="inv-from">
+              {inv.seller?.name || 'The Care Integrity Project'}<br />{inv.seller ? inv.seller.website : 'www.thecareintegrityproject.com'}
+              {inv.seller?.address && <><br />{inv.seller.address}</>}
+              {(inv.seller?.email || inv.seller?.phone) && <><br />{[inv.seller.email, inv.seller.phone].filter(Boolean).join(' · ')}</>}
+              {inv.seller?.taxId && <><br />Tax ID: {inv.seller.taxId}</>}
+            </p>
           </div>
           <div className="inv-meta">
             <h1>{inv.status === 'paid' || inv.status?.includes('refund') ? 'Receipt' : 'Invoice'}</h1>

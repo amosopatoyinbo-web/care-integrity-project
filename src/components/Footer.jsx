@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { platformApi } from '../lib/api'
 import './Footer.css'
 
 const quickLinks = [
@@ -11,7 +13,14 @@ const quickLinks = [
   { to: '/founding-agency', label: 'Founding Agency Program' },
 ]
 
+/* Support contact comes from Admin → Platform Settings; until it loads (or if it fails) the original text shows. */
+const DEFAULT_EMAIL = 'Contact@thecareintegrityproject.com'
+let contactRequest = null
+const loadContact = () => (contactRequest ||= platformApi.public().catch(() => { contactRequest = null; return {} }))
+
 export default function Footer() {
+  const [contact, setContact] = useState({})
+  useEffect(() => { let live = true; loadContact().then(r => { if (live && r) setContact(r) }); return () => { live = false } }, [])
   return (
     <footer className="footer">
       <div className="footer__main">
@@ -54,8 +63,14 @@ export default function Footer() {
             <div className="footer__contact-items">
               <div className="footer__contact-item">
                 <span className="footer__contact-icon">✉</span>
-                <span>Contact@thecareintegrityproject.com</span>
+                <span>{contact.supportEmail || DEFAULT_EMAIL}</span>
               </div>
+              {contact.supportPhone && (
+                <div className="footer__contact-item">
+                  <span className="footer__contact-icon">☎</span>
+                  <span>{contact.supportPhone}</span>
+                </div>
+              )}
               <div className="footer__contact-item">
                 <span className="footer__contact-icon">📍</span>
                 <span>Serving healthcare professionals nationwide</span>
