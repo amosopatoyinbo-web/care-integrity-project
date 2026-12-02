@@ -42,6 +42,10 @@ import AdminSecurity       from './admin/pages/Security'
 import AdminAudit          from './admin/pages/Audit'
 import AdminUiSettings     from './admin/pages/UiSettingsPage'
 import AdminPlans          from './admin/pages/Plans'
+import AdminRequests       from './admin/pages/Requests'
+import AdminModeration     from './admin/pages/Moderation'
+import AdminQueueOverview  from './admin/pages/QueueOverview'
+import AdminAnnouncements  from './admin/pages/Announcements'
 import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
 import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
 
@@ -141,6 +145,10 @@ export default function App() {
             <Route path="hiring"          element={<HiringPage />} />
             <Route path="billing"         element={<AdminBilling />} />
             <Route path="plans"           element={<AdminPlans />} />
+            <Route path="requests"        element={<AdminRequests />} />
+            <Route path="moderation"      element={<AdminModeration />} />
+            <Route path="queues"          element={<AdminQueueOverview />} />
+            <Route path="announcements"   element={<AdminAnnouncements />} />
             <Route path="founding-invites" element={<AdminFoundingInvites />} />
             <Route path="legal"           element={<AdminLegal />} />
             <Route path="features"        element={<FeaturesPage />} />

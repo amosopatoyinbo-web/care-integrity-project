@@ -15,6 +15,7 @@ import { categoryLabel } from '../../constants/categories'
 import { TrustBadge, DocumentAccessControl } from '../../components/profileRecords/TrustBadges'
 import ProBadge from '../../components/billing/ProBadge'
 import { documentAccessApi } from '../../lib/api'
+import ReportProfile from '../../components/ReportProfile'
 
 /* ── Status badge map ─────────────────────────────────── */
 const STATUS_MAP = {
@@ -329,9 +330,12 @@ export default function CaregiverProfile() {
 
           {/* Action button */}
           {(isAgency || previewMode) ? (
-            <button className="btn btn-green cp-interview-btn" onClick={() => setModalOpen(true)}>
-              Request an Interview
-            </button>
+            <>
+              <button className="btn btn-green cp-interview-btn" onClick={() => setModalOpen(true)}>
+                Request an Interview
+              </button>
+              {isAgency && !previewMode && currentUser?.role === 'agency' && profile?._id && <ReportProfile targetType="caregiver" targetId={profile._id} name={profile.fullName} />}
+            </>
           ) : isCaregiver && !previewMode ? (
             <>
               <Link to="/caregiver/profile/edit" className="btn btn-green cp-interview-btn">Edit Profile</Link>

@@ -1,0 +1,8 @@
+/* Review queue assignment and overdue mark (QueueTools.jsx). qt- prefix. */
+.qt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 0.78rem; }
+.qt-age, .qt-who { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-weight: 600; background: rgba(15,76,129,0.07); color: var(--ad-text, #1f2937); }
+.qt-age.is-overdue { background: rgba(220,38,38,0.12); color: #b42318; }
+.qt-who.is-none { background: transparent; color: var(--ad-muted, #6b7280); padding-left: 0; }
+.qt-btn { border: 1px solid var(--ad-border, #d0d7e2); background: var(--ad-surface, #fff); color: var(--ad-primary, #0f4c81); border-radius: 999px; padding: 3px 11px; font: inherit; font-weight: 600; cursor: pointer; }
+.qt-btn:hover { border-color: var(--ad-primary, #0f4c81); }
+.qt-select { border: 1px solid var(--ad-border, #d0d7e2); background: var(--ad-surface, #fff); color: var(--ad-text, #1f2937); border-radius: 8px; padding: 3px 8px; font: inherit; max-width: 200px; }

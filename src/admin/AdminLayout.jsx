@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   FiGrid, FiTrendingUp, FiUsers, FiUser, FiBriefcase, FiShield, FiUserCheck, FiFileText, FiAward, FiCreditCard, FiGift,
   FiBookOpen, FiToggleRight, FiSliders, FiList, FiLock, FiMenu, FiSearch, FiMoon, FiSun, FiBell, FiLogOut, FiChevronRight,
-  FiExternalLink, FiAlertTriangle, FiInbox, FiPackage,
+  FiExternalLink, FiAlertTriangle, FiInbox, FiPackage, FiMessageSquare, FiFlag, FiRadio,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
 import { Avatar, Modal, useDebounced } from './ui'
@@ -27,9 +27,15 @@ export const NAV = [
     { to: '/admin/staff', label: 'Staff & Roles', icon: FiShield, perm: 'staff.manage' },
   ] },
   { section: 'Review queues', items: [
+    { to: '/admin/queues', label: 'Queue Overview', icon: FiInbox, perm: ['reviews.accounts', 'reviews.credentials', 'reviews.employment', 'reviews.documents', 'reviews.hiring'], badge: 'overdue' },
     { to: '/admin/approvals', label: 'Account Approvals', icon: FiUserCheck, perm: 'reviews.accounts', badge: 'accounts' },
     { to: '/admin/verification', label: 'Verification & Documents', icon: FiFileText, perm: ['reviews.credentials', 'reviews.employment', 'reviews.documents'], badge: ['credentials', 'employment'] },
     { to: '/admin/hiring', label: 'Hiring Approvals', icon: FiAward, perm: 'reviews.hiring', badge: 'hiring' },
+  ] },
+  { section: 'Operations', items: [
+    { to: '/admin/requests', label: 'Interview Requests', icon: FiMessageSquare, perm: ['requests.view', 'requests.manage'] },
+    { to: '/admin/moderation', label: 'Reports & Moderation', icon: FiFlag, perm: 'moderation.manage', badge: 'reports' },
+    { to: '/admin/announcements', label: 'Announcements', icon: FiRadio, perm: 'comms.announcements' },
   ] },
   { section: 'Billing', items: [
     { to: '/admin/billing', label: 'Billing & Memberships', icon: FiCreditCard, perm: ['billing.view', 'billing.settings', 'billing.manage', 'billing.refund'] },
@@ -214,6 +220,8 @@ export default function AdminLayout() {
     if (q.credentials && can('reviews.credentials')) out.push({ to: '/admin/verification', text: `${q.credentials} credential document${q.credentials === 1 ? '' : 's'} to review`, icon: FiFileText })
     if (q.employment && can('reviews.employment')) out.push({ to: '/admin/verification', text: `${q.employment} employment verification${q.employment === 1 ? '' : 's'} waiting`, icon: FiBriefcase })
     if (q.hiring && can('reviews.hiring')) out.push({ to: '/admin/hiring', text: `${q.hiring} offer${q.hiring === 1 ? '' : 's'} or hire${q.hiring === 1 ? '' : 's'} to approve`, icon: FiAward })
+    if (q.overdue && ['reviews.accounts', 'reviews.credentials', 'reviews.employment', 'reviews.documents', 'reviews.hiring'].some(p => can(p))) out.push({ to: '/admin/queues', text: `${q.overdue} review item${q.overdue === 1 ? ' is' : 's are'} overdue`, icon: FiAlertTriangle })
+    if (q.reports && can('moderation.manage')) out.push({ to: '/admin/moderation', text: `${q.reports} profile report${q.reports === 1 ? '' : 's'} to review`, icon: FiFlag })
     for (const a of overview?.alerts || []) out.push({ to: a.to, text: a.text, icon: FiAlertTriangle })
     return out
   }, [overview, can])

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { employmentVerificationApi, credentialReviewApi, documentAccessApi } from '../../lib/api'
 import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
 import './AdminTrustQueues.css'
+import QueueTools from './QueueTools'
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const fmtDay = d => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
@@ -77,6 +78,7 @@ function EmploymentQueue() {
                   {item.startDate || '?'} – {item.endDate || 'present'} · submitted {fmtDay(item.createdAt)}
                   {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View profile</a></>}
                 </p>
+                <QueueTools queue="employment" itemId={item._id} since={item.createdAt} active={item.status === 'pending'} />
               </div>
               <span className={`atq-pill atq-pill--${item.status}`}>{STATUS_LABEL[item.status]}</span>
             </header>
@@ -174,6 +176,7 @@ function CredentialQueue() {
                   {' · '}<a href={`/caregiver/profile?view=agency&id=${row.caregiverId}`} target="_blank" rel="noreferrer">View profile</a>
                 </p>
                 {row.reviewNote && <p className="atq-card__meta"><strong>Note:</strong> {row.reviewNote}</p>}
+                <QueueTools queue="credentials" itemId={key} since={row.submittedAt} active={row.state === 'pending'} />
               </div>
               <span className={`atq-pill atq-pill--${row.state === 'verified' ? 'approved' : row.state === 'rejected' ? 'declined' : 'pending'}`}>{row.state === 'rejected' ? 'Not verified' : row.state}</span>
             </header>
@@ -226,6 +229,7 @@ function AccessQueue() {
               <h4 className="atq-card__title">{r.agency?.name || 'Agency'} → {r.caregiver?.fullName || 'Caregiver'}</h4>
               <p className="atq-card__meta">{r.credentialName} · requested {fmt(r.createdAt)}{r.expiresAt && r.status === 'approved' ? ` · access until ${fmtDay(r.expiresAt)}` : ''}</p>
               {r.message && <p className="atq-card__meta">“{r.message}”</p>}
+              <QueueTools queue="documents" itemId={r._id} since={r.createdAt} active={r.status === 'pending'} />
             </div>
             <span className={`atq-pill atq-pill--${r.status === 'approved' ? 'approved' : r.status === 'pending' ? 'pending' : 'declined'}`}>{r.status}</span>
           </header>

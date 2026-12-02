@@ -19,6 +19,7 @@ import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
 import MembershipPanel, { MembershipBanner, useMembership } from '../../components/billing/MembershipPanel'
 import { useFeatures } from '../../lib/features'
+import AnnouncementBanner from '../../components/AnnouncementBanner'
 
 /* ── Helpers ─────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -532,6 +533,7 @@ export default function AgencyDashboard() {
         </nav>
 
         <main className="adb-main">
+          <AnnouncementBanner />
 
           {/* ── Overview ── */}
           {tab === 'overview' && (

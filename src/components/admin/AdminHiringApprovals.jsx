@@ -4,6 +4,7 @@ import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
 import OfferTerms from '../hiring/OfferTerms'
 import './AdminTrustQueues.css'
 import './AdminHiringApprovals.css'
+import QueueTools from './QueueTools'
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 
@@ -98,6 +99,7 @@ function Queue({ stage }) {
                   {item.agencyId?.verificationStatus && ` · agency ${item.agencyId.verificationStatus === 'verified' ? 'verified' : 'not verified'}`}
                   {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View professional</a></>}
                 </p>
+                <QueueTools queue="hiring" itemId={item._id} since={r.submittedAt} active={r.state === 'pending'} />
               </div>
               <span className={`atq-pill atq-pill--${r.state === 'approved' ? 'approved' : r.state === 'declined' ? 'declined' : 'pending'}`}>{STATE_LABEL[r.state] || r.state}</span>
             </header>

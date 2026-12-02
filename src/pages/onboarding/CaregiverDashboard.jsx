@@ -19,6 +19,8 @@ import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../.
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
 import { useFeatures } from '../../lib/features'
+import AnnouncementBanner from '../../components/AnnouncementBanner'
+import ReportProfile from '../../components/ReportProfile'
 
 /* ── Helpers ──────────────────────────────────────────── */
 const pad = n => String(n).padStart(2, '0')
@@ -235,6 +237,7 @@ function RequestCard({ req, onRefresh, onOpenEmployment }) {
             <div className="cgd-request-card__agency">{req.agencyId?.name || 'Unknown Agency'}</div>
             <div className="cgd-request-card__meta">{req.reason} · {new Date(req.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
             <p className="cgd-request-card__preview">{req.message?.slice(0, 100)}{req.message?.length > 100 ? '…' : ''}</p>
+            {req.agencyId?._id && <ReportProfile targetType="agency" targetId={req.agencyId._id} requestId={req._id} name={req.agencyId.name} label="Report this employer" />}
           </div>
           <StatusBadge status={req.status} />
         </div>
@@ -666,6 +669,7 @@ export default function CaregiverDashboard() {
 
         {/* Main content */}
         <main className="cgd-main">
+          <AnnouncementBanner />
 
           {/* ── Overview (dashboard home) ── */}
           {tab === 'overview' && (

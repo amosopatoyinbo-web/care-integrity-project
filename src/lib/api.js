@@ -625,3 +625,43 @@ export const uploadApi = {
 }
 
 export default api
+/* ── Admin Phase 4a: operations ── */
+export const adminRequestsApi = {
+  list:     (q)          => api.get(`/admin/requests${qs(q)}`),
+  stats:    (days)       => api.get(`/admin/requests/stats${qs({ days })}`),
+  get:      (id)         => api.get(`/admin/requests/${id}`),
+  cancel:   (id, reason) => api.post(`/admin/requests/${id}/cancel`, { reason }),
+  setLink:  (id, meetLink) => api.put(`/admin/requests/${id}/meeting-link`, { meetLink }),
+  resend:   (id)         => api.post(`/admin/requests/${id}/resend`, {}),
+}
+export const moderationApi = {
+  summary:        ()             => api.get('/admin/moderation/summary'),
+  reports:        (q)            => api.get(`/admin/moderation/reports${qs(q)}`),
+  accountability: (q)            => api.get(`/admin/moderation/accountability${qs(q)}`),
+  recognition:    (q)            => api.get(`/admin/moderation/recognition${qs(q)}`),
+  hide:           (kind, id, reason) => api.post(`/admin/moderation/${kind}/${id}/hide`, { reason }),
+  restore:        (kind, id, reason) => api.post(`/admin/moderation/${kind}/${id}/restore`, reason ? { reason } : {}),
+  resolve:        (kind, id, body)   => api.post(`/admin/moderation/${kind}/${id}/resolve`, body),
+  contact:        (kind, id, body)   => api.post(`/admin/moderation/${kind}/${id}/contact`, body),
+}
+export const queuesApi = {
+  overview:    ()                       => api.get('/admin/queues/overview'),
+  assignments: (queue)                  => api.get(`/admin/queues/assignments${qs({ queue })}`),
+  staff:       (queue)                  => api.get(`/admin/queues/staff${qs({ queue })}`),
+  assign:      (queue, itemId, userId)  => api.post('/admin/queues/assign', { queue, itemId, userId: userId || null }),
+  settings:    ()                       => api.get('/admin/queues/settings'),
+  saveSettings: (sla)                   => api.put('/admin/queues/settings', { sla }),
+  runDigest:   ()                       => api.post('/admin/queues/run-digest', {}),
+}
+export const adminAnnouncementsApi = {
+  list:   ()         => api.get('/admin/announcements'),
+  create: (d)        => api.post('/admin/announcements', d),
+  update: (id, d)    => api.put(`/admin/announcements/${id}`, d),
+  end:    (id)       => api.post(`/admin/announcements/${id}/end`, {}),
+  remove: (id)       => api.delete(`/admin/announcements/${id}`),
+}
+export const announcementsApi = { active: () => api.get('/announcements/active') }
+export const reportsApi = {
+  reasons: ()  => api.get('/reports/reasons'),
+  send:    (d) => api.post('/reports', d),   // { targetType, targetId, requestId?, reason, details }
+}

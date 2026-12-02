@@ -4,6 +4,7 @@ import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
 import { DOC_INFO } from '../accountReview/verificationDocs'
 import './AdminTrustQueues.css'
 import './AdminHiringApprovals.css'
+import QueueTools from './QueueTools'
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const STATE_LABEL = { submitted: 'Ready for review', pending: 'Not submitted yet', changes_requested: 'Changes requested', approved: 'Approved', rejected: 'Rejected' }
@@ -90,6 +91,7 @@ function Queue({ type }) {
                 <p className="atq-card__meta">
                   Registered {fmt(p.createdAt)}{review.submittedAt ? ` · submitted ${fmt(review.submittedAt)}` : ''}{review.reviewedAt ? ` · reviewed ${fmt(review.reviewedAt)}` : ''}
                 </p>
+                <QueueTools queue="accounts" itemId={`${type}:${p._id}`} since={review.submittedAt || p.createdAt} active={review.state === 'submitted'} />
               </div>
               <span className={`atq-pill atq-pill--${review.state === 'approved' ? 'approved' : review.state === 'rejected' ? 'declined' : 'pending'}`}>{STATE_LABEL[review.state] || review.state}</span>
             </header>
