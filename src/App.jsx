@@ -52,6 +52,7 @@ import AdminBroadcasts     from './admin/pages/Broadcasts'
 import AdminSystemHealth   from './admin/pages/SystemHealth'
 import AdminTraining       from './admin/pages/Training'
 import AdminStandards      from './admin/pages/StandardsEditor'
+import AdminWebsitePages   from './admin/pages/WebsitePages'
 import AdminProfileRules   from './admin/pages/ProfileRules'
 import AdminLocationTools  from './admin/pages/LocationTools'
 import AdminIntegrations   from './admin/pages/Integrations'
@@ -62,6 +63,7 @@ import AdminSecuritySettings from './admin/pages/SecuritySettings'
 import Unsubscribe         from './pages/Unsubscribe'
 import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
 import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
+import SiteContent from './components/cms/SiteContent'
 
 /* Routes that render their own full-page layout — no shared Navbar/Footer */
 const STANDALONE = new Set([
@@ -103,6 +105,7 @@ function Layout({ children }) {
       {pathname !== '/' && <SubNav crumbs={false} />}
       <main>{children}</main>
       <Footer />
+      <SiteContent />{/* Phase 5b: edits from Admin → Website Pages (renders nothing for visitors) */}
     </>
   )
 }
@@ -175,6 +178,7 @@ export default function App() {
             <Route path="security"        element={<AdminSecurity />} />
             <Route path="training"        element={<AdminTraining />} />
             <Route path="standards"       element={<AdminStandards />} />
+            <Route path="website-pages"   element={<AdminWebsitePages />} />
             <Route path="profile-rules"   element={<AdminProfileRules />} />
             <Route path="location-tools"  element={<AdminLocationTools />} />
             <Route path="system-health"   element={<AdminSystemHealth />} />

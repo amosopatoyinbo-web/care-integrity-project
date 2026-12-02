@@ -4,7 +4,7 @@ import {
   FiGrid, FiTrendingUp, FiUsers, FiUser, FiBriefcase, FiShield, FiUserCheck, FiFileText, FiAward, FiCreditCard, FiGift,
   FiBookOpen, FiToggleRight, FiSliders, FiList, FiLock, FiMenu, FiSearch, FiMoon, FiSun, FiBell, FiLogOut, FiChevronRight,
   FiExternalLink, FiAlertTriangle, FiInbox, FiPackage, FiMessageSquare, FiFlag, FiRadio, FiMail, FiEdit3, FiSend,
-  FiActivity, FiLink, FiDownload, FiCheckSquare, FiSettings, FiStar, FiCheckCircle, FiMapPin,
+  FiActivity, FiLink, FiDownload, FiCheckSquare, FiSettings, FiStar, FiCheckCircle, FiMapPin, FiLayout,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
 import { Avatar, Modal, useDebounced } from './ui'
@@ -50,6 +50,7 @@ export const NAV = [
   ] },
   { section: 'Content', items: [
     { to: '/admin/legal', label: 'Legal Pages', icon: FiBookOpen, perm: 'content.legal' },
+    { to: '/admin/website-pages', label: 'Website Pages', icon: FiLayout, perm: 'content.pages' },
     { to: '/admin/standards', label: 'The 10 Standards', icon: FiStar, perm: 'content.pages' },
     { to: '/admin/training', label: 'Training Lessons', icon: FiAward, perm: 'content.training' },
   ] },

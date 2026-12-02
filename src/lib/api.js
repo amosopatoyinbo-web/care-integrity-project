@@ -718,7 +718,7 @@ export const adminReportsApi = {
 }
 export const platformApi = { public: () => api.get('/platform/public') }
 /* ── Admin Phase 5b: content ── */
-export const contentApi = { standards: () => api.get('/content/standards'), profileRules: () => api.get('/content/profile-rules') }
+export const contentApi = { standards: () => api.get('/content/standards'), profileRules: () => api.get('/content/profile-rules'), pages: () => api.get('/content/pages') }
 export const adminLocationApi = {
   missing:   (q)              => api.get(`/admin/location/missing${qs(q)}`),
   lookup:    (type, id)       => api.post(`/admin/location/lookup/${type}/${id}`, {}),
@@ -733,6 +733,12 @@ export const adminContentApi = {
   saveStandards:    (d)     => api.put('/admin/content/standards', d),
   restoreStandards: (v)     => api.post(`/admin/content/standards/restore/${v}`, {}),
   resetStandards:   ()      => api.post('/admin/content/standards/reset', {}),
+  pages:            ()      => api.get('/admin/content/pages'),
+  page:             (slug)  => api.get(`/admin/content/pages/${slug}`),
+  saveDraft:        (slug, d) => api.put(`/admin/content/pages/${slug}/draft`, d),
+  discardDraft:     (slug)  => api.delete(`/admin/content/pages/${slug}/draft`),
+  publishPage:      (slug, d) => api.post(`/admin/content/pages/${slug}/publish`, d),
+  restorePage:      (slug, v) => api.post(`/admin/content/pages/${slug}/restore/${v}`, {}),
 }
 export const adminTrainingApi = {
   lessons:      ()          => api.get('/admin/training/lessons'),

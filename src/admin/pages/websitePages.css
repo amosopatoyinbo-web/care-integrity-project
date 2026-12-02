@@ -1,0 +1,25 @@
+/* Admin → Website Pages (Phase 5b) */
+.wp-layout { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.wp-fields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wp-list { max-height: 68vh; overflow: auto; }
+.wp-group { padding: 6px 0 10px; border-top: 1px solid var(--ad-border); }
+.wp-group__head { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ad-muted); padding: 8px 18px 2px; }
+.wp-item { padding: 10px 18px; display: flex; flex-direction: column; gap: 6px; border-left: 3px solid transparent; }
+.wp-item.is-edited { border-left-color: var(--ad-primary); background: var(--ad-primary-soft); }
+.wp-item.is-picked { border-left-color: var(--ad-gold); box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.45); }
+.wp-item__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wp-item__kind { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ad-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-img { display: flex; gap: 10px; align-items: flex-start; }
+.wp-img img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ad-border); background: var(--ad-surface-2); flex-shrink: 0; }
+.wp-preview { position: sticky; top: calc(var(--ad-top) + 12px); background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: var(--ad-radius); overflow: hidden; box-shadow: var(--ad-shadow); }
+.wp-preview__bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--ad-border); font-size: 0.8rem; color: var(--ad-muted); }
+.wp-preview__bar .ad-btn--icon.is-active { color: var(--ad-primary); background: var(--ad-primary-soft); }
+.wp-frame { height: 74vh; background: #f3f5f8; display: flex; justify-content: center; }
+.wp-frame iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+.wp-frame--phone iframe { width: 390px; max-width: 100%; border-left: 1px solid var(--ad-border); border-right: 1px solid var(--ad-border); }
+@media (max-width: 1100px) {
+  .wp-layout { grid-template-columns: 1fr; }
+  .wp-preview { position: static; order: -1; }
+  .wp-frame { height: 60vh; }
+  .wp-list { max-height: none; }
+}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useStandards } from '../lib/standards'
 import './Home.css'
 
 /* ─── DATA ──────────────────────────────────────── */
@@ -147,6 +148,8 @@ const foundingIncluded = [
 /* ─── COMPONENT ─────────────────────────────────── */
 
 export default function Home() {
+  // Phase 5b: names and taglines from Admin → The 10 Standards once edited; the built-in list until then.
+  const liveStandards = useStandards()
   return (
     <div className="home">
 
@@ -537,7 +540,7 @@ export default function Home() {
           </div>
 
           <div className="h-std__grid" role="list">
-            {standards.map((s, i) => (
+            {(liveStandards?.edited ? liveStandards.items : standards).map((s, i) => (
               <article
                 key={s.num}
                 className="h-std__card"
