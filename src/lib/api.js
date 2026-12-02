@@ -665,3 +665,35 @@ export const reportsApi = {
   reasons: ()  => api.get('/reports/reasons'),
   send:    (d) => api.post('/reports', d),   // { targetType, targetId, requestId?, reason, details }
 }
+
+/* ── Admin Phase 4b: communication ── */
+export const adminEmailApi = {
+  log:          (q)         => api.get(`/admin/email/log${qs(q)}`),
+  logEntry:     (id)        => api.get(`/admin/email/log/${id}`),
+  resend:       (id)        => api.post(`/admin/email/log/${id}/resend`, {}),
+  templates:    ()          => api.get('/admin/email/templates'),
+  template:     (key)       => api.get(`/admin/email/templates/${key}`),
+  preview:      (key, d)    => api.post(`/admin/email/templates/${key}/preview`, d),
+  test:         (key, d)    => api.post(`/admin/email/templates/${key}/test`, d),
+  save:         (key, d)    => api.put(`/admin/email/templates/${key}`, d),
+  restore:      (key)       => api.delete(`/admin/email/templates/${key}`),
+  settings:     ()          => api.get('/admin/email/settings'),
+  saveSettings: (d)         => api.put('/admin/email/settings', d),
+}
+export const adminBroadcastsApi = {
+  list:      ()       => api.get('/admin/broadcasts'),
+  audiences: ()       => api.get('/admin/broadcasts/audiences'),
+  audience:  (a)      => api.get(`/admin/broadcasts/audience${qs(a)}`),
+  get:       (id)     => api.get(`/admin/broadcasts/${id}`),
+  create:    (d)      => api.post('/admin/broadcasts', d),
+  update:    (id, d)  => api.put(`/admin/broadcasts/${id}`, d),
+  remove:    (id)     => api.delete(`/admin/broadcasts/${id}`),
+  preview:   (id)     => api.post(`/admin/broadcasts/${id}/preview`, {}),
+  test:      (id)     => api.post(`/admin/broadcasts/${id}/test`, {}),
+  send:      (id, scheduledAt) => api.post(`/admin/broadcasts/${id}/send`, scheduledAt ? { scheduledAt } : {}),
+  cancel:    (id)     => api.post(`/admin/broadcasts/${id}/cancel`, {}),
+}
+export const unsubscribeApi = {
+  status: (u, t)            => api.get(`/unsubscribe${qs({ u, t })}`),
+  set:    (u, t, subscribe) => api.post('/unsubscribe', { u, t, subscribe }),
+}

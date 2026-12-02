@@ -46,6 +46,10 @@ import AdminRequests       from './admin/pages/Requests'
 import AdminModeration     from './admin/pages/Moderation'
 import AdminQueueOverview  from './admin/pages/QueueOverview'
 import AdminAnnouncements  from './admin/pages/Announcements'
+import AdminEmailLog       from './admin/pages/EmailLog'
+import AdminEmailTemplates from './admin/pages/EmailTemplates'
+import AdminBroadcasts     from './admin/pages/Broadcasts'
+import Unsubscribe         from './pages/Unsubscribe'
 import { ApprovalsPage, VerificationPage, HiringPage, FeaturesPage } from './admin/pages/Queues'
 import { UiSettingsProvider, UiPage } from './components/ui/UiSettings'
 
@@ -108,6 +112,7 @@ export default function App() {
           <Route path="/how-it-works"    element={<UiPage k="page.how"><HowItWorks /></UiPage>} />
           <Route path="/founding-agency" element={<UiPage k="page.founding"><FoundingAgency /></UiPage>} />
           <Route path="/pricing"         element={<UiPage k="page.pricing"><Pricing /></UiPage>} />
+          <Route path="/unsubscribe"     element={<Unsubscribe />} />
           <Route path="/founding/invite/:token" element={<FoundingInvite />} />
           <Route path="/privacy"         element={<LegalPage slug="privacy" title="Privacy Policy" Fallback={Privacy} />} />
           <Route path="/terms"           element={<LegalPage slug="terms" title="Terms of Service" Fallback={Terms} />} />
@@ -149,6 +154,9 @@ export default function App() {
             <Route path="moderation"      element={<AdminModeration />} />
             <Route path="queues"          element={<AdminQueueOverview />} />
             <Route path="announcements"   element={<AdminAnnouncements />} />
+            <Route path="email-log"       element={<AdminEmailLog />} />
+            <Route path="email-templates" element={<AdminEmailTemplates />} />
+            <Route path="broadcasts"      element={<AdminBroadcasts />} />
             <Route path="founding-invites" element={<AdminFoundingInvites />} />
             <Route path="legal"           element={<AdminLegal />} />
             <Route path="features"        element={<FeaturesPage />} />

@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   FiGrid, FiTrendingUp, FiUsers, FiUser, FiBriefcase, FiShield, FiUserCheck, FiFileText, FiAward, FiCreditCard, FiGift,
   FiBookOpen, FiToggleRight, FiSliders, FiList, FiLock, FiMenu, FiSearch, FiMoon, FiSun, FiBell, FiLogOut, FiChevronRight,
-  FiExternalLink, FiAlertTriangle, FiInbox, FiPackage, FiMessageSquare, FiFlag, FiRadio,
+  FiExternalLink, FiAlertTriangle, FiInbox, FiPackage, FiMessageSquare, FiFlag, FiRadio, FiMail, FiEdit3, FiSend,
 } from 'react-icons/fi'
 import { auth, authApi, adminAuthApi, analyticsApi, adminUsersApi } from '../lib/api'
 import { Avatar, Modal, useDebounced } from './ui'
@@ -36,6 +36,11 @@ export const NAV = [
     { to: '/admin/requests', label: 'Interview Requests', icon: FiMessageSquare, perm: ['requests.view', 'requests.manage'] },
     { to: '/admin/moderation', label: 'Reports & Moderation', icon: FiFlag, perm: 'moderation.manage', badge: 'reports' },
     { to: '/admin/announcements', label: 'Announcements', icon: FiRadio, perm: 'comms.announcements' },
+  ] },
+  { section: 'Communication', items: [
+    { to: '/admin/broadcasts', label: 'Email Broadcasts', icon: FiSend, perm: 'comms.broadcast' },
+    { to: '/admin/email-templates', label: 'Email Templates', icon: FiEdit3, perm: 'comms.templates' },
+    { to: '/admin/email-log', label: 'Email Log', icon: FiMail, perm: 'comms.log' },
   ] },
   { section: 'Billing', items: [
     { to: '/admin/billing', label: 'Billing & Memberships', icon: FiCreditCard, perm: ['billing.view', 'billing.settings', 'billing.manage', 'billing.refund'] },
