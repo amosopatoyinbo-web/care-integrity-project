@@ -633,6 +633,7 @@ export const adminRequestsApi = {
   cancel:   (id, reason) => api.post(`/admin/requests/${id}/cancel`, { reason }),
   setLink:  (id, meetLink) => api.put(`/admin/requests/${id}/meeting-link`, { meetLink }),
   resend:   (id)         => api.post(`/admin/requests/${id}/resend`, {}),
+  googleMeet: (id)       => api.post(`/admin/requests/${id}/google-meet`, {}),
 }
 export const moderationApi = {
   summary:        ()             => api.get('/admin/moderation/summary'),

@@ -54,6 +54,9 @@ export default function SystemHealth() {
               <dt>Credential documents</dt><dd>{d ? num(d.storage.credentialDocuments) : '—'}</dd>
               <dt>Profile photos · logos</dt><dd>{d ? `${num(d.storage.profilePhotos)} · ${num(d.storage.agencyLogos)}` : '—'}</dd>
               <dt>Legal PDFs</dt><dd>{d ? num(d.storage.legalPdfs) : '—'}</dd>
+              <dt>Google Meet links</dt><dd>{!d ? '—' : !d.google?.connected ? <span className="ad-sub">Google not connected</span> : d.google.failing
+                ? <span style={{ color: 'var(--ad-red)' }}>Failing: {d.google.lastError}<span className="ad-sub">{ago(d.google.lastErrorAt)}</span></span>
+                : d.google.lastAt ? <>Working <span className="ad-sub">{d.google.lastResult} · {ago(d.google.lastOkAt)}{d.google.failures ? ` · ${num(d.google.failures)} failed since setup` : ''}</span></> : <span className="ad-sub">Connected, not used yet</span>}</dd>
               <dt><FiGitCommit aria-hidden="true" /> API version</dt><dd>{d ? `${d.api.version || '—'}${d.api.commit ? ` · ${d.api.commit}` : ''} · ${d.api.environment}` : '—'}</dd>
               <dt>Website version</dt><dd>{WEB.commit || 'local build'}{WEB.builtAt ? ` · built ${fmtDateTime(WEB.builtAt)}` : ''}</dd>
               <dt>API running for</dt><dd>{d ? `${uptime(d.api.uptimeSeconds)} · ${d.api.memoryMb} MB memory · Node ${d.api.node}` : '—'}</dd>

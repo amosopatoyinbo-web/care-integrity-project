@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiLayers, FiCalendar, FiX, FiCheckCircle, FiClock, FiSend, FiAward, FiXCircle, FiLink, FiRefreshCw, FiExternalLink } from 'react-icons/fi'
+import { FiLayers, FiCalendar, FiX, FiCheckCircle, FiClock, FiSend, FiAward, FiXCircle, FiLink, FiRefreshCw, FiExternalLink, FiVideo } from 'react-icons/fi'
 import { adminRequestsApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import { useAdmin, RequirePerm } from '../AdminLayout'
@@ -71,6 +71,11 @@ function RequestDrawer({ id, onClose, onChanged }) {
   const load = useCallback(() => adminRequestsApi.get(id).then(setD).catch(e => { toast.error(e.message); onClose() }), [id, onClose])
   useEffect(() => { load() }, [load])
   const done = msg => { toast.success(msg); setModal(null); load(); onChanged() }
+  async function createMeet() {
+    if (!(await confirmDialog({ title: 'Create a Google Meet link?', message: `A calendar event with a Meet link is created for ${fmtDateTime(d.scheduledAt)}. The employer gets a Google invite${d.meetLink ? ' and the link replaces the current one' : ''}. The professional is ${d.caregiverConfirmed ? 'invited and emailed the link' : 'given the link once they confirm the time'}.`, confirmText: 'Create Meet link' }))) return
+    setBusy(true)
+    try { await adminRequestsApi.googleMeet(id); done('Google Meet link created.') } catch (e) { toast.error(e.message) } finally { setBusy(false) }
+  }
   async function resend() {
     if (!(await confirmDialog({ title: 'Resend the notification?', message: 'The email for the current stage is sent again.', confirmText: 'Resend' }))) return
     setBusy(true)
@@ -81,6 +86,7 @@ function RequestDrawer({ id, onClose, onChanged }) {
       footer={d && manage && (
         <div className="ad-actions">
           {d.canCancel && <button type="button" className="ad-btn ad-btn--danger-outline" onClick={() => setModal('cancel')}><FiXCircle aria-hidden="true" />Cancel request</button>}
+          {d.canCreateMeet && <button type="button" className="ad-btn ad-btn--primary" disabled={busy} onClick={createMeet}><FiVideo aria-hidden="true" />Create Google Meet link</button>}
           {d.canCancel && <button type="button" className="ad-btn ad-btn--outline" onClick={() => setModal('link')}><FiLink aria-hidden="true" />Fix meeting link</button>}
           {d.resendable && <button type="button" className="ad-btn ad-btn--outline" disabled={busy} onClick={resend}><FiRefreshCw aria-hidden="true" />Resend notification</button>}
         </div>
@@ -94,7 +100,8 @@ function RequestDrawer({ id, onClose, onChanged }) {
             <dt>Reason</dt><dd>{d.reason}{d.contactPerson ? ` · contact: ${d.contactPerson}` : ''}</dd>
             {d.message && <><dt>Message</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{d.message}</dd></>}
             {d.scheduledAt && <><dt>Interview</dt><dd>{fmtDateTime(d.scheduledAt)}</dd></>}
-            {d.meetLink && <><dt>Meeting link</dt><dd><a href={d.meetLink} target="_blank" rel="noopener noreferrer">{d.meetLink} <FiExternalLink aria-hidden="true" /></a></dd></>}
+            {d.meetLink && <><dt>Meeting link</dt><dd><a href={d.meetLink} target="_blank" rel="noopener noreferrer">{d.meetLink} <FiExternalLink aria-hidden="true" /></a><span className="ad-sub">{d.meetLinkSource === 'google' ? 'Google Meet (calendar invite sent)' : 'Added by hand'}</span></dd></>}
+            {d.scheduledAt && !d.meetLink && d.status === 'scheduled' && <><dt>Meeting link</dt><dd><span className="ad-sub">{d.google?.connected ? 'None yet. Create a Google Meet link below.' : 'None. Google is not connected (see Integrations); the employer can add a link.'}</span></dd></>}
             {d.offer?.role && <><dt>Offer</dt><dd>{d.offer.role}{d.offer.payRate ? ` · $${d.offer.payRate} / ${d.offer.payUnit || 'hour'}` : ''}{d.offer.startDate ? ` · starts ${fmtDate(d.offer.startDate)}` : ''}</dd></>}
           </dl>
           <h3 style={{ fontSize: '0.92rem', margin: '22px 0 10px' }}>Timeline</h3>
