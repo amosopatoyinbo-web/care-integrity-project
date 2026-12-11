@@ -16,6 +16,8 @@ import { toast, confirmDialog } from '../../components/feedback/feedback'
 import { useStandards } from '../../lib/standards'
 
 const STEPS = ['Account', 'About You', 'Experience', 'Training', 'Commitment']
+// Care setting choices for the Employment History dropdown on the Training step.
+const CARE_SETTINGS = ['Private Home', 'Assisted Living', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing', 'Hospital', 'Community-Based', 'Group Home']
 
 /* Experience, settings, services, skills and certifications come from the selected category
    (constants/categories.js), so each professional only sees options relevant to their role. */

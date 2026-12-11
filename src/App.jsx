@@ -20,6 +20,7 @@ import CaregiverDashboard  from './pages/onboarding/CaregiverDashboard'
 import CaregiverBrowse     from './pages/onboarding/CaregiverBrowse'
 import CaregiverLogin      from './pages/onboarding/CaregiverLogin'
 import AgencyOnboarding    from './pages/onboarding/AgencyOnboarding'
+import OnboardingErrorBoundary from './components/onboarding/OnboardingErrorBoundary'
 import AgencyProfileEdit   from './pages/onboarding/AgencyProfileEdit'
 import AgencyDashboard     from './pages/onboarding/AgencyDashboard'
 import AgencyLogin         from './pages/onboarding/AgencyLogin'
@@ -135,7 +136,7 @@ export default function App() {
           <Route path="/legal"           element={<LegalPage slug="legal" title="Legal Notice" />} />
 
           {/* ── Phase 1 — Caregiver ── */}
-          <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><ListsGate><CaregiverOnboarding /></ListsGate></UiPage>} />
+          <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><ListsGate><OnboardingErrorBoundary><CaregiverOnboarding /></OnboardingErrorBoundary></ListsGate></UiPage>} />
           <Route path="/caregiver/profile"   element={<ListsGate><CaregiverProfile /></ListsGate>} />
           <Route path="/caregiver/profile/edit" element={<ListsGate><CaregiverProfileEdit /></ListsGate>} />
           <Route path="/caregiver/dashboard" element={<ListsGate><CaregiverDashboard /></ListsGate>} />
@@ -143,7 +144,7 @@ export default function App() {
           <Route path="/caregivers/browse"   element={<ListsGate><CaregiverBrowse /></ListsGate>} />
 
           {/* ── Phase 1 — Agency ── */}
-          <Route path="/agency/register"  element={<UiPage k="signup.employer"><ListsGate><AgencyOnboarding /></ListsGate></UiPage>} />
+          <Route path="/agency/register"  element={<UiPage k="signup.employer"><ListsGate><OnboardingErrorBoundary><AgencyOnboarding /></OnboardingErrorBoundary></ListsGate></UiPage>} />
           <Route path="/agency/profile/edit" element={<ListsGate><AgencyProfileEdit /></ListsGate>} />
           <Route path="/agency/dashboard" element={<ListsGate><AgencyDashboard /></ListsGate>} />
           <Route path="/agency/login"     element={<AgencyLogin />} />
