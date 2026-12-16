@@ -1,6 +1,9 @@
 /* Admin billing + founding invitations pages. Classes prefixed abl-. */
 .abl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
 .abl-head .btn { min-height: 44px; }
+.abl-head a.btn-blue,
+.abl-head a.btn-blue:visited,
+.abl-head a.btn-blue:hover { color: #fff; text-decoration: none; }
 .abl-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 4px 0 8px; }
 .abl-field { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid rgba(15,76,129,0.15); border-radius: var(--radius-md, 12px); background: #fff; }
 .abl-field__label { font-weight: 700; font-size: 0.9rem; color: var(--charcoal, #222); }
