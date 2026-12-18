@@ -506,7 +506,7 @@ function AgencyCard({ agency, onVerify, onDelete }) {
             style={{ backgroundColor: '#28a745', color: '#fff' }}
             onClick={() => onVerify(agency._id, 'verified')}
           >
-            ✓ Verify
+            ✓ Approve Account
           </button>
         )}
         {agency.verificationStatus !== 'under_review' && (

@@ -96,7 +96,7 @@ function Queue({ stage }) {
                 <h4 className="atq-card__title">{item.offer?.role || 'Position'} · {item.agencyId?.name || 'Agency'} → {item.caregiverId?.fullName || 'Caregiver'}</h4>
                 <p className="atq-card__meta">
                   Submitted {fmt(r.submittedAt)}{r.reviewedAt ? ` · reviewed ${fmt(r.reviewedAt)}` : ''}
-                  {item.agencyId?.verificationStatus && ` · agency ${item.agencyId.verificationStatus === 'verified' ? 'verified' : 'not verified'}`}
+                  {item.agencyId?.verificationStatus && ` · agency ${item.agencyId.verificationStatus === 'verified' ? 'account approved' : 'pending approval'}`}
                   {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View professional</a></>}
                 </p>
                 <QueueTools queue="hiring" itemId={item._id} since={r.submittedAt} active={r.state === 'pending'} />

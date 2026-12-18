@@ -834,7 +834,7 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Credentials & Training</h2>
-                <p className="cgd-section-sub">Attach a document to each credential. Our team reviews it and adds a Verified badge. Agencies only see that a document exists, and can view it only if you approve.</p>
+                <p className="cgd-section-sub">Attach a document to each credential. Our team reviews it and confirms it. Agencies only see that a document exists, and can view it only if you approve.</p>
               </div>
               <DocumentRequestsPanel requests={docRequests} onDecide={decideDocRequest} busyId={docBusy} />
               {profile?.credentials?.length > 0 ? profile.credentials.map(c => (

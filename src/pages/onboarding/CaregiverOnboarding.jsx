@@ -119,7 +119,7 @@ function Step1({ data, set, error, validationErrors, emailStatus }) {
         
         <label className="ob-checkbox">
           <input type="checkbox" checked={data.profileConsent} onChange={e => set('profileConsent', e.target.checked)} />
-          <span>I understand and agree that information in my professional profile designated for employer viewing may be accessed by approved healthcare employers for recruiting purposes. I understand that creating a profile does not guarantee employment or an interview.</span>
+          <span>I understand that my profile is private by default. I am in control of when and whether to share my profile with approved employers. I agree that if I choose to make my profile visible, it may be accessed by approved healthcare employers for legitimate recruitment purposes.</span>
         </label>
         {validationErrors.profileConsent && <p className="ob-error" role="alert">{validationErrors.profileConsent}</p>}
       </div>
