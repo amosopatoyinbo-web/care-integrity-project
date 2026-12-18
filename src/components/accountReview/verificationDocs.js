@@ -12,7 +12,7 @@ export const DOC_INFO = {
 }
 
 export const CONSENT_TEXT =
-  'I consent to The Care Integrity Project reviewing these documents to verify my identity and qualifications. ' +
+  'I consent to The Care Integrity Project reviewing these documents to confirm my identity only. ' +
   'Only the platform team can see them. Photo ID images are deleted 30 days after the review decision.'
 
 /* Documents to collect at registration (before the account exists). */
@@ -22,8 +22,8 @@ export function registrationKinds(type, { licensed } = {}) {
 }
 
 export const STATE_TEXT = {
-  pending: 'Upload your verification documents and submit them for review.',
-  submitted: 'Your documents are with our team. We will email you once your account is approved.',
-  changes_requested: 'Our team needs a few changes before we can approve your account.',
-  rejected: 'Your account could not be approved.',
+  pending: 'Upload your government-issued photo ID to confirm your identity. Your profile will become visible to approved employers once your identity is confirmed.',
+  submitted: 'Your documents are with our team. We will email you once your identity is confirmed.',
+  changes_requested: 'Our team needs a few changes before we can confirm your identity.',
+  rejected: 'Your identity could not be confirmed.',
 }

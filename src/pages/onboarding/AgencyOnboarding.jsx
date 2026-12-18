@@ -88,6 +88,12 @@ function Step1({ data, set, error, validationErrors, emailStatus }) {
           <span>I understand and agree that as an employer, I will use professional information obtained through this platform only for legitimate recruitment purposes and in compliance with applicable employment and privacy laws.</span>
         </label>
         {validationErrors.employerConsent && <p className="ob-error" role="alert">{validationErrors.employerConsent}</p>}
+
+        <label className="ob-checkbox">
+          <input type="checkbox" checked={data.authorizationAccepted} onChange={e => set('authorizationAccepted', e.target.checked)} />
+          <span>I certify that I am authorized to represent this organization, create and manage its account, and accept the applicable agreements on its behalf. I confirm that the information provided is accurate and complete to the best of my knowledge.</span>
+        </label>
+        {validationErrors.authorizationAccepted && <p className="ob-error" role="alert">{validationErrors.authorizationAccepted}</p>}
       </div>
     </div>
   )
@@ -203,7 +209,7 @@ export default function AgencyOnboarding() {
   // Founding invitation: the invite link passes ?invite=<token>&email=<invited email>
   const inviteParams = new URLSearchParams(window.location.search)
   const inviteToken = inviteParams.get('invite') || (() => { try { return localStorage.getItem('cip_founding_invite') } catch { return null } })()
-  const [s1, setS1] = useState({ email: inviteParams.get('email') || '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false })
+  const [s1, setS1] = useState({ email: inviteParams.get('email') || '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false, authorizationAccepted: false })
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', zipCode: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
   const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
@@ -257,6 +263,10 @@ export default function AgencyOnboarding() {
 
       if (!s1.employerConsent) {
         errors.employerConsent = 'You must acknowledge the employer responsibilities'
+      }
+
+      if (!s1.authorizationAccepted) {
+        errors.authorizationAccepted = 'You must check the authorization acknowledgment to register your agency'
       }
     }
 
@@ -423,9 +433,11 @@ export default function AgencyOnboarding() {
         legalName:        s4.legalName,
         orgIdentifier:    s4.orgId,
         businessAddress:  s4.address,
-        authorizedRep:    s4.rep,
+        authorizedRep:    s4.rep || s1.contact,
+        repTitle:         s1.title,
         businessEmail:    s4.bizEmail,
         verificationDocUrl: '',  // Empty for now
+        authorizationAccepted: s1.authorizationAccepted,
       })
       console.log('[AgencyOnboarding] Registration response:', registrationResponse)
 

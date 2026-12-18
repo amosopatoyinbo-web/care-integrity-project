@@ -14,9 +14,9 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
         <h3 className="acr-reg__title">Identity verification</h3>
         <p className="acr-reg__sub">
           {type === 'agency'
-            ? 'To keep professionals safe, every agency is verified before using the platform. Upload a licence or an IRS EIN letter, plus a photo ID of the person registering.'
-            : 'To keep clients and agencies safe, every professional is verified before their profile goes live.'}
-          {' '}You can also finish this later from your dashboard.
+            ? 'To keep professionals safe, every agency is verified before using the platform. Upload your business registration document and a state licence or IRS EIN letter.'
+            : 'Upload your government-issued photo ID to confirm your identity. Your profile will become visible to approved employers once confirmed.'}
+          {' '}You can also complete this later from your dashboard.
         </p>
       </div>
       <label className="acr-consent">

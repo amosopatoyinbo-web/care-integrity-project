@@ -65,7 +65,7 @@ export default function UserDetail() {
               <p>{u.email} · {isAgency ? 'Employer' : 'Healthcare professional'} · joined {fmtDate(u.createdAt)}</p>
               <div className="ad-actions" style={{ marginTop: 8 }}>
                 <Pill status={u.displayStatus}>{STATUS_LABEL[u.displayStatus] || u.displayStatus}</Pill>
-                {isAgency && p?.verificationStatus === 'verified' && <Pill status="soft-green"><FiCheckCircle aria-hidden="true" /> Verified</Pill>}
+                {isAgency && p?.verificationStatus === 'verified' && <Pill status="soft-green"><FiCheckCircle aria-hidden="true" /> Account Approved</Pill>}
                 {hasBilling && d.membership && <Pill status="soft">{MEM[d.membership.access?.state] || 'No membership'}</Pill>}
                 {u.locked && <Pill status="warning">Sign-in locked</Pill>}
               </div>
@@ -181,8 +181,8 @@ function ProfileTab({ p, isAgency, canEdit, onEdit, onRemovePhoto, canVerify, on
         {canEdit && <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={onEdit}><FiEdit2 aria-hidden="true" />Edit details</button>}
         {canEdit && (isAgency ? p.logoUrl : p.photoUrl) && <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={onRemovePhoto}><FiImage aria-hidden="true" />Remove {isAgency ? 'logo' : 'photo'}</button>}
         {canVerify && (p.verificationStatus === 'verified'
-          ? <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={() => onVerify('pending')}><FiXCircle aria-hidden="true" />Remove Verified badge</button>
-          : <button type="button" className="ad-btn ad-btn--green ad-btn--sm" onClick={() => onVerify('verified')}><FiCheckCircle aria-hidden="true" />Verify agency</button>)}
+          ? <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={() => onVerify('pending')}><FiXCircle aria-hidden="true" />Remove Account Approved status</button>
+          : <button type="button" className="ad-btn ad-btn--green ad-btn--sm" onClick={() => onVerify('verified')}><FiCheckCircle aria-hidden="true" />Mark as Account Approved</button>)}
         {!isAgency && <a className="ad-btn ad-btn--ghost ad-btn--sm" href={`/caregiver/profile?id=${p._id}&view=agency`} target="_blank" rel="noopener noreferrer"><FiExternalLink aria-hidden="true" />View public profile</a>}
       </div>
       <dl className="ad-dl">{rows.map(([k, v]) => <FragmentRow key={k} k={k} v={v} />)}</dl>

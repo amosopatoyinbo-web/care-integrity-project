@@ -56,7 +56,7 @@ function Queue({ type }) {
     const name = row.profile.fullName || row.profile.name
     let reason
     if (action === 'approve') {
-      if (!(await confirmDialog({ title: `Approve ${name}?`, message: `Confirm you have checked the ID${type === 'agency' ? ', business registration and licence/EIN letter' : ' and any licence'} against official records. The account gets full access${type === 'agency' ? ' and the Verified badge' : ''}. Photo ID images are deleted in 30 days.`, confirmText: 'Approve account' }))) return
+      if (!(await confirmDialog({ title: `Approve ${name}?`, message: `Confirm you have checked the ID${type === 'agency' ? ', business registration and licence/EIN letter' : ' and confirmed identity'} against official records. The account gets full access${type === 'agency' ? ' and Account Approved status' : ' and the profile becomes visible to employers'}. Photo ID images are deleted in 30 days.`, confirmText: 'Approve account' }))) return
     } else {
       reason = await promptDialog(action === 'request-changes'
         ? { title: 'Request changes', label: 'What should they fix or upload? (sent by email)', required: true, confirmText: 'Send request' }

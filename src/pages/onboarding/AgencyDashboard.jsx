@@ -59,7 +59,7 @@ function RequestBadge({ status }) {
 const VERIF_STATUS = {
   pending:            { label: 'Verification Pending',            cls: 'adb-badge--pending'  },
   under_review:       { label: 'Under Review',                    cls: 'adb-badge--review'   },
-  verified:           { label: 'Verified',                        cls: 'adb-badge--accepted' },
+  verified:           { label: 'Account Approved',               cls: 'adb-badge--accepted' },
   attention_required: { label: 'Verification Requires Attention', cls: 'adb-badge--declined' },
 }
 function VerifBadge({ status }) {

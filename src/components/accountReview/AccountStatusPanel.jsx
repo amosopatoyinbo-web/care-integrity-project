@@ -64,13 +64,22 @@ export default function AccountStatusPanel({ type, onStatus }) {
         <Icon className="acr-panel__icon" aria-hidden="true" />
         <div>
           <h2 className="acr-panel__title">
-            {s.state === 'submitted' ? 'Your account is under review' : s.state === 'rejected' ? 'Account not approved' : 'Verify your account to get started'}
+            {s.state === 'submitted'
+              ? 'Your identity is under review'
+              : s.state === 'rejected'
+              ? 'Identity confirmation was not approved'
+              : 'Make Your Profile Visible to Employers'}
           </h2>
           <p className="acr-panel__text">
-            {STATE_TEXT[s.state]}{' '}
-            {s.state !== 'rejected' && (type === 'agency'
+            {s.state === 'submitted'
+              ? STATE_TEXT.submitted
+              : s.state === 'rejected'
+              ? STATE_TEXT.rejected
+              : s.state === 'changes_requested'
+              ? STATE_TEXT.changes_requested
+              : type === 'agency'
               ? 'Until then you can complete your profile, but you cannot search professionals or send requests.'
-              : 'Until then your profile is hidden from agencies. You can still complete your profile and use Training.')}
+              : 'Your profile is currently private. You can complete, edit and save your profile at any time. When you\'re ready to connect with employers, submit your government-issued photo ID for identity confirmation. Once your identity is confirmed and you have chosen to share your profile, it will become visible to approved employers with active network access.'}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}
         </div>
@@ -117,7 +126,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
           {s.state !== 'submitted' && (
             <div className="acr-actions">
               <button type="button" className="btn btn-green" disabled={busy || anyUploading || !s.complete} onClick={submit}>
-                {busy ? 'Submitting…' : 'Submit for review'}
+                {busy ? 'Submitting…' : type === 'caregiver' ? 'Make My Profile Visible' : 'Submit for review'}
               </button>
               {!s.complete && <span className="acr-slot__hint">Still needed: {[...s.missing.map(m => m.label), ...(s.missingFields.includes('licenseNumber') ? ['licence number'] : [])].join(', ')}.</span>}
             </div>
