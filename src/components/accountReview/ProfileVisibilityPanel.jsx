@@ -1,33 +1,29 @@
 import { useState } from 'react'
-import { FiEyeOff, FiEye, FiShield } from 'react-icons/fi'
-import { caregiverApi, accountReviewApi } from '../../lib/api'
+import { FiChevronDown, FiChevronUp } from 'react-icons/fi'
+import { caregiverApi } from '../../lib/api'
 import { toast } from '../feedback/feedback'
 import './AccountReview.css'
 
 /**
  * ProfileVisibilityPanel
  *
- * Shown on the professional dashboard overview when the profile is private (isVisible=false)
- * OR when the professional has activated visibility and it is pending identity review.
- *
- * States this panel handles:
- *   1. Profile is private, no pending review  → show "Make My Profile Visible" CTA
- *   2. Backend returns requiresIdentity: true  → identity panel (AccountStatusPanel) takes over
- *   3. Profile is visible and approved         → show "Profile is live" status with withdraw option
- *
- * Props:
- *   profile     — the professional's profile object (must have isVisible, accountReview)
- *   onRefresh   — callback to reload the profile after a visibility change
+ * Compact collapsed banner on the professional dashboard overview.
+ * Shows a single-line summary with an expand toggle.
+ * Expanded state shows the full description and the "Make My Profile Visible" button.
+ * Clicking the button calls the backend — if identity is needed, refreshes so
+ * AccountStatusPanel (ID upload) appears. If already approved, activates immediately.
  */
 export default function ProfileVisibilityPanel({ profile, onRefresh }) {
+  const [expanded, setExpanded] = useState(false)
   const [busy, setBusy] = useState(false)
 
   if (!profile) return null
 
   const isVisible = !!profile.isVisible
   const reviewState = profile.accountReview?.state
-  // If currently in an identity review flow, AccountStatusPanel handles it — don't double-render
   const inReview = ['pending', 'submitted', 'changes_requested'].includes(reviewState)
+
+  // If the account is currently in an identity review flow, AccountStatusPanel handles it
   if (inReview) return null
 
   async function activate() {
@@ -35,10 +31,9 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     try {
       const res = await caregiverApi.setVisibility(true)
       if (res.requiresIdentity) {
-        // Backend set state to pending — AccountStatusPanel will now render
-        // Reload profile so the state change is picked up
-        toast.info('Upload your government-issued photo ID to complete identity confirmation.')
         await onRefresh?.()
+        // AccountStatusPanel will now appear — collapse this panel
+        setExpanded(false)
       } else if (res.isVisible) {
         toast.success('Your profile is now visible to approved employers.')
         await onRefresh?.()
@@ -63,84 +58,77 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     }
   }
 
-  // Profile is visible and approved
-  if (isVisible && reviewState === 'approved') {
-    return (
-      <section className="acr-panel acr-panel--approved pv-panel" aria-label="Profile visibility">
-        <div className="acr-panel__head">
-          <FiEye className="acr-panel__icon" aria-hidden="true" style={{ color: 'var(--integrity-green, #2EAF8F)' }} />
-          <div>
-            <h2 className="acr-panel__title" style={{ color: 'var(--integrity-green, #2EAF8F)' }}>Your profile is visible to approved employers</h2>
-            <p className="acr-panel__text">
-              Approved employers with active network access can find your profile in search and view it directly.
-              You can make it private again at any time.
-            </p>
-          </div>
-        </div>
-        <div className="acr-actions">
-          <button
-            type="button"
-            className="btn btn-blue-outline btn-sm"
-            disabled={busy}
-            onClick={withdraw}
-          >
-            <FiEyeOff aria-hidden="true" style={{ marginRight: 6 }} />
-            {busy ? 'Updating…' : 'Make my profile private'}
-          </button>
-        </div>
-      </section>
-    )
-  }
-
-  // Profile is visible but no approved state yet (identity previously approved, re-activated)
+  // ── Profile is visible ────────────────────────────────────────────────────
   if (isVisible) {
     return (
-      <section className="acr-panel acr-panel--approved pv-panel" aria-label="Profile visibility">
-        <div className="acr-panel__head">
-          <FiEye className="acr-panel__icon" aria-hidden="true" style={{ color: 'var(--integrity-green, #2EAF8F)' }} />
-          <div>
-            <h2 className="acr-panel__title" style={{ color: 'var(--integrity-green, #2EAF8F)' }}>Your profile is visible to approved employers</h2>
-            <p className="acr-panel__text">Approved employers with active network access can find and view your profile.</p>
+      <div className="pv-banner pv-banner--visible" role="status">
+        <div className="pv-banner__row">
+          <span className="pv-banner__label pv-banner__label--green">
+            ● Profile is visible to approved employers
+          </span>
+          <div className="pv-banner__actions">
+            <button type="button" className="pv-banner__link" disabled={busy} onClick={withdraw}>
+              {busy ? 'Updating…' : 'Make private'}
+            </button>
+            <button
+              type="button"
+              className="pv-banner__toggle"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(e => !e)}
+            >
+              {expanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+            </button>
           </div>
         </div>
-        <div className="acr-actions">
-          <button type="button" className="btn btn-blue-outline btn-sm" disabled={busy} onClick={withdraw}>
-            <FiEyeOff aria-hidden="true" style={{ marginRight: 6 }} />
-            {busy ? 'Updating…' : 'Make my profile private'}
-          </button>
-        </div>
-      </section>
+        {expanded && (
+          <div className="pv-banner__detail">
+            <p>Approved employers with active network access can find and view your profile in search and by direct link. You can make it private again at any time using the link above.</p>
+          </div>
+        )}
+      </div>
     )
   }
 
-  // Default: profile is private, no review in progress — show the CTA
+  // ── Profile is private ────────────────────────────────────────────────────
   return (
-    <section className="acr-panel pv-panel" aria-label="Profile visibility">
-      <div className="acr-panel__head">
-        <FiShield className="acr-panel__icon" aria-hidden="true" />
-        <div>
-          <h2 className="acr-panel__title">Make Your Profile Visible to Employers</h2>
-          <p className="acr-panel__text">
-            Your profile is currently <strong>private</strong>. You can complete, edit and save your
-            profile at any time. When you&apos;re ready to connect with employers, submit your
-            government-issued photo ID for identity confirmation.
-          </p>
-          <p className="acr-panel__text" style={{ marginTop: 8 }}>
-            Once your identity is confirmed and you have chosen to share your profile, it will become
-            visible to approved employers with active network access.
-          </p>
+    <div className="pv-banner pv-banner--private" role="status">
+      <div className="pv-banner__row">
+        <span className="pv-banner__label">
+          ● Your profile is private
+        </span>
+        <div className="pv-banner__actions">
+          <button
+            type="button"
+            className="btn btn-green btn-sm pv-banner__cta"
+            disabled={busy}
+            onClick={activate}
+          >
+            {busy ? 'Please wait…' : 'Make My Profile Visible'}
+          </button>
+          <button
+            type="button"
+            className="pv-banner__toggle"
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Show less' : 'Learn more'}
+            onClick={() => setExpanded(e => !e)}
+          >
+            {expanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+          </button>
         </div>
       </div>
-      <div className="acr-actions">
-        <button
-          type="button"
-          className="btn btn-green"
-          disabled={busy}
-          onClick={activate}
-        >
-          {busy ? 'Please wait…' : 'Make My Profile Visible'}
-        </button>
-      </div>
-    </section>
+      {expanded && (
+        <div className="pv-banner__detail">
+          <p>
+            <strong>Make Your Profile Visible to Employers</strong>
+          </p>
+          <p>
+            Your profile is currently private. You can complete, edit and save your profile at any time.
+            When you&apos;re ready to connect with employers, click &ldquo;Make My Profile Visible&rdquo; above.
+            You will be asked to submit your government-issued photo ID for identity confirmation.
+            Once your identity is confirmed, your profile will become visible to approved employers with active network access.
+          </p>
+        </div>
+      )}
+    </div>
   )
 }

@@ -41,3 +41,20 @@
   .acr-panel { padding: 16px; }
 }
 .acr-actions .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* -- Profile Visibility Banner (compact, expandable) -- */
+.pv-banner { border-radius: 10px; border: 1.5px solid rgba(15,76,129,0.15); background: #fff; margin-bottom: 16px; overflow: hidden; }
+.pv-banner--private { border-color: rgba(15,76,129,0.2); }
+.pv-banner--visible { border-color: rgba(46,175,143,0.3); background: rgba(46,175,143,0.04); }
+.pv-banner__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; flex-wrap: wrap; }
+.pv-banner__label { font-size: 0.88rem; font-weight: 600; color: var(--charcoal, #222); flex: 1; min-width: 0; }
+.pv-banner__label--green { color: var(--integrity-green, #2EAF8F); }
+.pv-banner__actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pv-banner__cta { white-space: nowrap; }
+.pv-banner__link { background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 0.82rem; color: var(--trust-blue, #0f4c81); text-decoration: underline; white-space: nowrap; }
+.pv-banner__link:disabled { opacity: 0.5; cursor: default; }
+.pv-banner__toggle { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(15,76,129,0.15); background: none; cursor: pointer; color: var(--charcoal-light, #666); flex-shrink: 0; }
+.pv-banner__toggle:hover { background: rgba(15,76,129,0.05); }
+.pv-banner__detail { padding: 0 14px 14px; border-top: 1px solid rgba(15,76,129,0.08); }
+.pv-banner__detail p { margin: 10px 0 0; font-size: 0.84rem; color: var(--charcoal-light, #555); line-height: 1.6; }
+.pv-banner__detail p strong { color: var(--charcoal, #222); }
