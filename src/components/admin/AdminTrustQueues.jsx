@@ -41,8 +41,8 @@ function EmploymentQueue() {
     if (kind === 'decline') { reason = await askReason('Decline this position', 'Reason for declining (sent to the professional)', 'Decline'); if (!reason) return }
     if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the professional)'); if (!reason) return }
     if (kind === 'approve' && !(await confirmDialog({
-      title: 'Approve this position?',
-      message: `Approve ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show a Verified badge.`,
+      title: 'Confirm this employment?',
+      message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment Confirmed by Former Employer" on their profile.`,
       confirmText: 'Approve',
     }))) return
     setBusy(item._id)

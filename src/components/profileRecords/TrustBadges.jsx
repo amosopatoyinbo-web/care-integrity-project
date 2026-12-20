@@ -7,10 +7,10 @@ import './TrustBadges.css'
    'verified' -> Verified; everything else -> Self-reported (with "in review" when pending). */
 export function TrustBadge({ status, compact = false }) {
   if (status === 'verified') {
-    return <span className="tb tb--verified" title="Reviewed and approved by The Care Integrity Project"><FiCheckCircle aria-hidden="true" /> Verified</span>
+    return <span className="tb tb--verified" title="Employment dates and role confirmed by former employer"><FiCheckCircle aria-hidden="true" /> Employment Confirmed</span>
   }
   return (
-    <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Verification in progress' : 'Added by the professional; not yet verified by The Care Integrity Project'}>
+    <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Confirmation in progress' : 'Added by the professional; not yet confirmed by a former employer'}>
       {status === 'pending_verification' ? <FiClock aria-hidden="true" /> : <FiAlertCircle aria-hidden="true" />}
       {status === 'pending_verification' && !compact ? 'Self-reported · in review' : 'Self-reported'}
     </span>

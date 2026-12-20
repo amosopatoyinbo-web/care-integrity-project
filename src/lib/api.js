@@ -220,6 +220,7 @@ export const caregiverApi = {
   create:      (data)       => api.post('/caregivers', data),
   updateMe:    (data)       => api.put('/caregivers/me', data),
   deleteMe:    ()           => api.delete('/caregivers/me'),
+  setVisibility: (visible)  => api.patch('/caregivers/me/visibility', { visible }),
 
   // Credentials
   getCredentials:       ()          => api.get('/caregivers/me/credentials'),

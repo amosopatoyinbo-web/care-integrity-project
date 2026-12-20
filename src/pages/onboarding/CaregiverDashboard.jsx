@@ -19,6 +19,7 @@ import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestMod
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
+import ProfileVisibilityPanel from '../../components/accountReview/ProfileVisibilityPanel'
 import { useFeatures } from '../../lib/features'
 import AnnouncementBanner from '../../components/AnnouncementBanner'
 import ReportProfile from '../../components/ReportProfile'
@@ -578,7 +579,9 @@ export default function CaregiverDashboard() {
         <div className="cgd-topbar__right cgd-topbar__desktop">
           <Link to="/caregiver/profile/edit" className="btn btn-green-outline btn-sm">Edit Profile</Link>
           <Link to="/caregiver/profile?view=caregiver" className="btn btn-blue-outline btn-sm">My Profile</Link>
-          <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Public Preview</Link>
+          {profile?.isVisible
+            ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Public Preview</Link>
+            : <span className="btn btn-blue btn-sm" style={{ opacity: 0.5, cursor: 'default' }} title="Your profile is private — make it visible to preview">Profile is Private</span>}
           <button className="btn btn-sm cgd-logout-btn" onClick={signOut}>Sign Out</button>
         </div>
       </div>
@@ -689,6 +692,9 @@ export default function CaregiverDashboard() {
               </div>
 
               <AccountStatusPanel type="caregiver" />
+              <ProfileVisibilityPanel profile={profile} onRefresh={async () => {
+                try { const prof = await caregiverApi.getMe(); setProfile(prof) } catch { /* ignore */ }
+              }} />
               <ProfileCompletionCard items={checklist} userId={pcUserId} onTab={goTab} />
 
               <div className="cgd-ov-stats">
@@ -722,7 +728,9 @@ export default function CaregiverDashboard() {
                 <span className="cgd-ov-label">Quick actions</span>
                 <div className="cgd-ov-actions">
                   <Link to="/caregiver/profile/edit" className="cgd-ov-action cgd-ov-action--primary">Edit Profile</Link>
-                  <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-ov-action">View Public Profile</Link>
+                  {profile?.isVisible
+                    ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-ov-action">View Public Profile</Link>
+                    : <span className="cgd-ov-action" style={{ opacity: 0.5, cursor: 'default' }} title="Profile is private">Profile is Private</span>}
                   <button type="button" className="cgd-ov-action" onClick={() => goTab('requests')}>Interview Requests</button>
                   <button type="button" className="cgd-ov-action" onClick={() => goTab('credentials')}>Credentials & Training</button>
                 </div>
@@ -824,7 +832,9 @@ export default function CaregiverDashboard() {
               <div className="cgd-panel__actions">
                 <Link to="/caregiver/profile/edit" className="btn btn-green btn-sm">Edit Profile</Link>
                 <Link to="/caregiver/profile?view=caregiver" className="btn btn-blue-outline btn-sm">View Full Profile</Link>
-                <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Preview Public Profile</Link>
+                {profile?.isVisible
+                  ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Preview Public Profile</Link>
+                  : <span className="btn btn-blue btn-sm" style={{ opacity: 0.5, cursor: 'default' }} title="Profile is private — make it visible to preview publicly">Profile is Private</span>}
               </div>
             </div>
           )}

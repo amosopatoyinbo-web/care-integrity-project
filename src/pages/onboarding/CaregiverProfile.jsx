@@ -526,7 +526,7 @@ export default function CaregiverProfile() {
           {profile.employment?.length > 0 && (
             <section className="cp-section" data-ui="profile.employment">
               <h2 className="cp-section-title">Employment History</h2>
-              <p className="cp-verified-summary">{profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'} verified by The Care Integrity Project</p>
+              <p className="cp-verified-summary">{profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'} confirmed by former employer</p>
               {profile.employment.map(e => (
                 <div key={e._id} className="cp-entry-card">
                   <div className="cp-entry-card__top">
