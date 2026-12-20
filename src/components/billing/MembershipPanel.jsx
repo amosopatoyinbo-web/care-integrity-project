@@ -65,6 +65,21 @@ export function MembershipBanner({ s, onOpen }) {
 
 export default function MembershipPanel({ s, onChange }) {
   const [busy, setBusy] = useState(false)
+  const [agreementDocs, setAgreementDocs] = useState(null)
+  const [agreementChecked, setAgreementChecked] = useState(false)
+
+  useEffect(() => {
+    if (s?.founding?.status !== 'registered') return
+    fetch('/api/legal')
+      .then(r => r.json())
+      .then(pages => {
+        const relevant = (Array.isArray(pages) ? pages : Object.values(pages))
+          .filter(p => ['professional-agreement', 'code-of-conduct'].includes(p.slug))
+        setAgreementDocs(relevant)
+      })
+      .catch(() => setAgreementDocs([]))
+  }, [s?.founding?.status])
+
   if (!s) return <div className="mb-panel"><p className="mb-muted">Loading membership…</p></div>
   const a = s.access || {}
 
@@ -105,7 +120,32 @@ export default function MembershipPanel({ s, onChange }) {
           <p>You've been invited to the Founding Agency program: complimentary access to professional search, profile viewing and interview requests. The period starts when you activate it.</p>
           {s.founding.blockedReason === 'ACCOUNT_NOT_APPROVED'
             ? <p className="mb-warn">You can activate it as soon as our team approves your account.</p>
-            : <button type="button" className="btn btn-blue" disabled={busy} onClick={activate}>{busy ? 'Activating…' : 'Activate Founding membership'}</button>}
+            : (
+              <>
+                {agreementDocs && agreementDocs.length > 0 && (
+                  <div className="mb-agreement-step">
+                    <p>Before activating, please review and accept the following agreements:</p>
+                    <ul>
+                      {agreementDocs.map(doc => (
+                        <li key={doc.slug}><Link to={doc.path}>{doc.title}</Link></li>
+                      ))}
+                    </ul>
+                    <label className="ob-checkbox">
+                      <input type="checkbox" checked={agreementChecked} onChange={e => setAgreementChecked(e.target.checked)} />
+                      <span>I have read and agree to the above documents as part of the Founding Agency program.</span>
+                    </label>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-blue"
+                  disabled={busy || (agreementDocs && agreementDocs.length > 0 && !agreementChecked)}
+                  onClick={activate}
+                >
+                  {busy ? 'Activating…' : 'Activate Founding membership'}
+                </button>
+              </>
+            )}
         </section>
       )}
 
