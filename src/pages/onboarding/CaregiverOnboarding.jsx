@@ -113,7 +113,7 @@ function Step1({ data, set, error, validationErrors, emailStatus }) {
       <div className="ob-legal-checkboxes">
         <label className="ob-checkbox">
           <input type="checkbox" checked={data.terms} onChange={e => set('terms', e.target.checked)} />
-          <span>I confirm that I am at least 18 years old, agree to The Care Integrity Project's <Link to="/terms" className="ob-link">Terms & Conditions</Link>, and acknowledge that I have read its <Link to="/privacy" className="ob-link">Privacy Policy</Link>.</span>
+          <span>I confirm that I am at least 18 years old and agree to The Care Integrity Project's <Link to="/terms" className="ob-link">Terms of Service</Link>, <Link to="/privacy" className="ob-link">Privacy Policy</Link>, <Link to="/professional-agreement" className="ob-link">Professional User Agreement</Link>, and <Link to="/code-of-conduct" className="ob-link">Code of Conduct</Link>.</span>
         </label>
         {validationErrors.terms && <p className="ob-error" role="alert">{validationErrors.terms}</p>}
         
