@@ -672,7 +672,9 @@ export default function CaregiverDashboard() {
           <div className="cgd-nav__mobile-only">
             <Link to="/caregiver/profile/edit" className="cgd-nav__item" onClick={() => setNavOpen(false)}>Edit Profile</Link>
             <Link to="/caregiver/profile?view=caregiver" className="cgd-nav__item" onClick={() => setNavOpen(false)}>My Profile (full)</Link>
-            <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-nav__item" onClick={() => setNavOpen(false)}>Public Preview</Link>
+            {profile?.isVisible
+              ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-nav__item" onClick={() => setNavOpen(false)}>Public Preview</Link>
+              : <span className="cgd-nav__item" style={{ opacity: 0.5 }}>Profile is Private</span>}
             <button className="cgd-nav__item cgd-nav__item--danger" onClick={signOut}>Sign Out</button>
           </div>
         </nav>
