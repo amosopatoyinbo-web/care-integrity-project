@@ -176,7 +176,7 @@ function Step4({ data, set, onUploadBusy, verifyOn, children }) {
       <div className="ob-section-label" style={{ marginTop: 24 }}>{verifyOn ? 'Business Registration (required for approval)' : 'Supporting Documents (Optional)'}</div>
       <div style={{ marginBottom: 8 }}>
         {/* Stored privately the moment it is chosen; only our verification team can open it. */}
-        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label={verifyOn ? 'Upload business registration' : 'Upload verification document'} />
+        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label={verifyOn ? 'Upload business registration' : 'Upload verification document'} deferred />
       </div>
       <p className="ob-hint">{verifyOn
         ? 'Certificate of organization or good standing from the Secretary of State.'
@@ -478,11 +478,28 @@ export default function AgencyOnboarding() {
           console.warn('[AgencyOnboarding] Continuing anyway - user can upload logo later')
         }
       }
-      
-      // Verification document was already uploaded privately when chosen; attach it to the account.
-      if (s4.doc?.key) {
+
+      // Upload deferred secure documents now that we have auth tokens.
+      // s4.doc may be { _pendingFile, filename } if the user chose a file on the form.
+      // After upload it becomes { key, token, filename, previewUrl }.
+      let resolvedDoc = s4.doc
+      if (s4.doc?._pendingFile) {
         try {
-          await agencyApi.updateMe({ verificationDocKey: s4.doc.key, verificationDocToken: s4.doc.token })
+          console.log('[AgencyOnboarding] Uploading verification document with authentication...')
+          const docRes = await uploadApi.secureDocument(s4.doc._pendingFile)
+          resolvedDoc = { key: docRes.key, token: docRes.token, filename: docRes.filename || s4.doc.filename, previewUrl: docRes.previewUrl }
+          console.log('[AgencyOnboarding] Verification document uploaded:', resolvedDoc.key)
+        } catch (docUploadErr) {
+          console.warn('[AgencyOnboarding] Verification document upload failed:', docUploadErr.message)
+          resolvedDoc = null
+          toast.error('Your account was created, but the verification document could not be uploaded. Please send it again from your dashboard.', { duration: 12000 })
+        }
+      }
+
+      // Verification document: attach to account using the resolved key+token.
+      if (resolvedDoc?.key) {
+        try {
+          await agencyApi.updateMe({ verificationDocKey: resolvedDoc.key, verificationDocToken: resolvedDoc.token })
         } catch (docErr) {
           console.warn('[AgencyOnboarding] Verification document not attached:', docErr.message)
           // Toast stays visible after the redirect to the dashboard.
@@ -491,10 +508,24 @@ export default function AgencyOnboarding() {
       }
 
       // Account verification: the business registration above plus the documents from the verification block.
+      // Resolve any deferred uploads (files chosen before account creation) now that we have auth tokens.
       if (verifyOn) {
-        const docs = { ...verify.docs, ...(s4.doc?.key ? { business_registration: s4.doc } : {}) }
-        if (Object.values(docs).some(Boolean)) {
-          const v = await attachRegistrationDocs(docs, { npi: verify.npi })
+        const resolvedDocs = {}
+        for (const [kind, doc] of Object.entries({ ...verify.docs, ...(resolvedDoc?.key ? { business_registration: resolvedDoc } : {}) })) {
+          if (!doc) continue
+          if (doc._pendingFile) {
+            try {
+              const r = await uploadApi.secureDocument(doc._pendingFile)
+              resolvedDocs[kind] = { key: r.key, token: r.token, filename: r.filename || doc.filename, previewUrl: r.previewUrl }
+            } catch {
+              resolvedDocs[kind] = null // will be counted as failed by attachRegistrationDocs
+            }
+          } else {
+            resolvedDocs[kind] = doc
+          }
+        }
+        if (Object.values(resolvedDocs).some(Boolean)) {
+          const v = await attachRegistrationDocs(resolvedDocs, { npi: verify.npi })
           if (v.failed.length) toast.error(`Your account was created, but we could not attach: ${v.failed.join(', ')}. Please upload ${v.failed.length === 1 ? 'it' : 'them'} again from your dashboard.`, { duration: 15000 })
         }
       }

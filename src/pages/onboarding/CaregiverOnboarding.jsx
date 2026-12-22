@@ -600,7 +600,7 @@ export default function CaregiverOnboarding() {
       console.log('[CaregiverOnboarding] Auth tokens set successfully')
       console.log('[CaregiverOnboarding] Registration complete!')
       
-      // Step 4: Upload photo NOW that we have auth tokens (FIXED: declare updatedProfile outside if block)
+      // Step 4: Upload photo and any deferred secure documents NOW that we have auth tokens.
       let updatedProfile = null  // FIX: Declare outside if block
       
       if (s2.photo) {
@@ -623,17 +623,26 @@ export default function CaregiverOnboarding() {
       }
       
       // Step 5: Save credentials and employment to the account right away.
-      // Documents were already uploaded (privately) when chosen; we attach them by key + claim token.
-      // (Previously these were parked in sessionStorage and only saved if the profile page was opened.)
+      // Credentials may have deferred document uploads (chosen before account creation).
+      // Upload any pending files now that we have auth tokens, then attach by key + claim token.
       const notSaved = []
       for (const c of s4.credentials.filter(c => c.name && c.org)) {
         try {
+          let docFields = {}
+          if (c.doc?._pendingFile) {
+            try {
+              const r = await uploadApi.secureDocument(c.doc._pendingFile)
+              docFields = { documentKey: r.key, documentToken: r.token, documentName: r.filename || c.doc.filename }
+            } catch { /* skip doc; credential still saves */ }
+          } else if (c.doc?.key) {
+            docFields = { documentKey: c.doc.key, documentToken: c.doc.token, documentName: c.doc.filename }
+          }
           await caregiverApi.addCredential({
             name: c.name,
             org: c.org,
             issuedDate: c.date || undefined,
             expiryDate: c.expiry || undefined,
-            ...(c.doc?.key ? { documentKey: c.doc.key, documentToken: c.doc.token, documentName: c.doc.filename } : {}),
+            ...docFields,
           })
         } catch (saveErr) {
           console.error('[CaregiverOnboarding] Credential not saved:', c.name, saveErr.message)
@@ -657,8 +666,23 @@ export default function CaregiverOnboarding() {
       }
       sessionStorage.removeItem('cip_pending_profile_data') // never re-add from an old session
       if (verifyOn && Object.values(verify.docs).some(Boolean)) {
-        const v = await attachRegistrationDocs(verify.docs)
-        if (v.failed.length) toast.error(`Your account was created, but we could not attach: ${v.failed.join(', ')}. Please upload ${v.failed.length === 1 ? 'it' : 'them'} again from your dashboard.`, { duration: 15000 })
+        // Resolve any deferred verification document uploads.
+        const resolvedVerifyDocs = {}
+        for (const [kind, doc] of Object.entries(verify.docs)) {
+          if (!doc) continue
+          if (doc._pendingFile) {
+            try {
+              const r = await uploadApi.secureDocument(doc._pendingFile)
+              resolvedVerifyDocs[kind] = { key: r.key, token: r.token, filename: r.filename || doc.filename, previewUrl: r.previewUrl }
+            } catch { resolvedVerifyDocs[kind] = null }
+          } else {
+            resolvedVerifyDocs[kind] = doc
+          }
+        }
+        if (Object.values(resolvedVerifyDocs).some(Boolean)) {
+          const v = await attachRegistrationDocs(resolvedVerifyDocs)
+          if (v.failed.length) toast.error(`Your account was created, but we could not attach: ${v.failed.join(', ')}. Please upload ${v.failed.length === 1 ? 'it' : 'them'} again from your dashboard.`, { duration: 15000 })
+        }
       }
       if (notSaved.length) {
         // The account exists; tell the user exactly what to re-add from the dashboard.

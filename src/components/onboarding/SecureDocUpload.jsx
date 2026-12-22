@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiUploadCloud, FiFileText, FiTrash2, FiRefreshCw } from 'react-icons/fi'
+import { FiUploadCloud, FiFileText, FiTrash2, FiRefreshCw, FiClock } from 'react-icons/fi'
 import { uploadApi } from '../../lib/api'
 import './SecureDocUpload.css'
 
@@ -9,8 +9,14 @@ const EXT_OK = /\.(pdf|jpe?g|png)$/i
 
 /* Uploads a sensitive document the moment it is chosen (private storage) and reports progress.
    value: { key, token, filename, previewUrl } | null. onChange(value | null).
-   onBusyChange(bool) lets the parent disable "Continue" while an upload is running. */
-export default function SecureDocUpload({ value, onChange, onBusyChange, label = 'Upload document', hint, existingName, onViewExisting }) {
+   onBusyChange(bool) lets the parent disable "Continue" while an upload is running.
+
+   deferred={true}: holds the File object in state instead of uploading immediately. The value
+   passed to onChange is { _pendingFile: File, filename: string } — no key/token yet. The parent
+   must call uploadApi.secureDocument(value._pendingFile) after auth tokens are set, then replace
+   the value with the resulting { key, token, filename, previewUrl }. Used by onboarding forms
+   that must upload after account creation (requireAuth endpoint). */
+export default function SecureDocUpload({ value, onChange, onBusyChange, label = 'Upload document', hint, existingName, onViewExisting, deferred = false }) {
   const [progress, setProgress] = useState(null) // null = idle, 0–100 = uploading
   const [error, setError] = useState('')
   const busy = progress !== null
@@ -26,6 +32,13 @@ export default function SecureDocUpload({ value, onChange, onBusyChange, label =
     if (!EXT_OK.test(file.name)) { setError('Unsupported file. Upload a PDF, JPG or PNG.'); return }
     if (file.size > MAX_MB * 1024 * 1024) { setError(`File is too large. Maximum size is ${MAX_MB}MB.`); return }
     setError('')
+
+    if (deferred) {
+      // Hold the File object; upload will fire after auth tokens are set.
+      onChange({ _pendingFile: file, filename: file.name })
+      return
+    }
+
     setProgress(0)
     setBusy(true)
     try {
@@ -39,6 +52,9 @@ export default function SecureDocUpload({ value, onChange, onBusyChange, label =
     }
   }
 
+  // A deferred file that has not yet been uploaded to the server: show a "ready to upload" state.
+  const isPending = value?._pendingFile && !value.key
+
   const fileInput = <input type="file" accept={DOC_ACCEPT} onChange={handleFile} disabled={busy} hidden />
 
   return (
@@ -48,13 +64,15 @@ export default function SecureDocUpload({ value, onChange, onBusyChange, label =
           <span className="sdu-progress__label">Uploading… {progress}%</span>
           <span className="sdu-progress__bar"><span style={{ width: `${progress}%` }} /></span>
         </div>
-      ) : value ? (
+      ) : (isPending || value?.key) ? (
         <div className="sdu-file">
-          <FiFileText className="sdu-file__icon" aria-hidden="true" />
-          {value.previewUrl
+          {isPending
+            ? <FiClock className="sdu-file__icon" aria-hidden="true" />
+            : <FiFileText className="sdu-file__icon" aria-hidden="true" />}
+          {(!isPending && value.previewUrl)
             ? <a className="sdu-file__name" href={value.previewUrl} target="_blank" rel="noopener noreferrer">{value.filename}</a>
             : <span className="sdu-file__name">{value.filename}</span>}
-          <span className="sdu-file__ok">✓ Saved</span>
+          <span className="sdu-file__ok">{isPending ? '✓ Ready' : '✓ Saved'}</span>
           <label className="sdu-icon-btn" title="Replace file" aria-label="Replace file"><FiRefreshCw />{fileInput}</label>
           <button type="button" className="sdu-icon-btn sdu-icon-btn--danger" onClick={() => onChange(null)} aria-label="Remove file"><FiTrash2 /></button>
         </div>
