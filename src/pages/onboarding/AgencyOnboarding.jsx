@@ -312,7 +312,7 @@ export default function AgencyOnboarding() {
 
   const canAdvance = () => {
     if (step === 1) {
-      return s1.email && s1.password && s1.contact && s1.title && s1.phone && s1.terms && s1.employerConsent
+      return s1.email && s1.password && s1.contact && s1.title && s1.phone && s1.terms && s1.employerConsent && s1.authorizationAccepted
         && s1.password.length >= 8
         && emailStatus !== 'taken' && emailStatus !== 'checking'
     }
