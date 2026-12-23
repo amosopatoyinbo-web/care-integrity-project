@@ -8,7 +8,7 @@ import InterviewRequestModal from './InterviewRequestModal'
 import { fixMojibake } from '../../lib/fixText'
 import ProBadge from '../../components/billing/ProBadge'
 import { formatTravelDistance, getCountyShortName } from '../../constants/locations'
-import { EMPLOYMENT_STATUS_OPTIONS } from '../../constants/professionalCategories'
+import { EMPLOYMENT_STATUS_OPTIONS, PREFERRED_EMPLOYMENT_TYPE_OPTIONS, PREFERRED_SHIFT_OPTIONS } from '../../constants/professionalCategories'
 import { groupedCategories, getCategory, categoryLabel, roleValuesFor, allOptions } from '../../constants/categories'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
@@ -45,7 +45,7 @@ const CHIP_FILTERS = [
   ['settings', 'settings', 'Care settings'],
 ]
 const EMPTY = {
-  category: '', skills: [], certifications: [], services: [], experience: [], settings: [],
+  category: '', skills: [], certifications: [], services: [], experience: [], settings: [], employmentTypes: [], shifts: [],
   license: false, verified: false, verifiedCreds: false, employmentStatus: '', minYears: '', minTravel: '', location: '',
   near: '', radius: '25', travelCovers: false,
 }
@@ -119,6 +119,7 @@ export default function CaregiverBrowse() {
     roles: filters.category ? roleValuesFor(filters.category) : [],
     skills: filters.skills, certifications: filters.certifications, services: filters.services,
     experience: filters.experience, settings: filters.settings,
+    employmentTypes: filters.employmentTypes, shifts: filters.shifts,
     license: filters.license ? '1' : '', verified: filters.verified ? '1' : '', verifiedCreds: filters.verifiedCreds ? '1' : '',
     employmentStatus: filters.employmentStatus, minYears: filters.minYears, minTravel: filters.minTravel,
     location: debouncedLocation, sort, limit: PAGE_SIZE,
@@ -165,6 +166,8 @@ export default function CaregiverBrowse() {
   const active = []
   if (filters.category) active.push({ label: categoryLabel(filters.category), clear: () => setCategory('') })
   for (const [key, , label] of CHIP_FILTERS) for (const v of filters[key]) active.push({ label: v, title: label, clear: () => toggle(key, v) })
+  for (const v of filters.employmentTypes) active.push({ label: v, title: 'Employment type', clear: () => toggle('employmentTypes', v) })
+  for (const v of filters.shifts) active.push({ label: v, title: 'Shift availability', clear: () => toggle('shifts', v) })
   if (filters.minYears) active.push({ label: YEARS.find(y => y[0] === filters.minYears)[1], clear: () => set('minYears', '') })
   if (filters.minTravel) active.push({ label: `Travels ${TRAVEL.find(t => t[0] === filters.minTravel)[1].toLowerCase()}`, clear: () => set('minTravel', '') })
   if (filters.employmentStatus) active.push({ label: EMPLOYMENT_STATUS_OPTIONS.find(o => o.value === filters.employmentStatus)?.label, clear: () => set('employmentStatus', '') })
@@ -241,6 +244,10 @@ export default function CaregiverBrowse() {
           {EMPLOYMENT_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </label>
+
+      {/* Employment / shift preferences are not category-dependent, so they get their own chip groups */}
+      <ChipFilter label="Preferred Employment Types" options={PREFERRED_EMPLOYMENT_TYPE_OPTIONS} selected={filters.employmentTypes} onToggle={v => toggle('employmentTypes', v)} />
+      <ChipFilter label="Shift Availability" options={PREFERRED_SHIFT_OPTIONS} selected={filters.shifts} onToggle={v => toggle('shifts', v)} />
 
       <fieldset className="cbs-checks">
         <legend className="cbs-field__label">Verification</legend>

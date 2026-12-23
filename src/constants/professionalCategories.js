@@ -19,6 +19,13 @@ export const EMPLOYMENT_STATUS_OPTIONS = [
   { value: 'not_seeking', label: 'Not Currently Seeking' }
 ]
 
+/* Employment preferences (optional multi-select on caregiver profiles).
+   NOTE (deferred pass): these two lists are validated client-side only; register them in the
+   admin Categories & Choice Lists system (constants/choiceLists.js) in a future pass so admins
+   can edit them like the other lists. Values must match the backend's stored values exactly. */
+export const PREFERRED_EMPLOYMENT_TYPE_OPTIONS = ['Full-time', 'Part-time', 'PRN / Per Diem', 'Temporary / Contract', 'Live-in']
+export const PREFERRED_SHIFT_OPTIONS = ['Weekday days', 'Weekday evenings', 'Weekday overnights', 'Weekend days', 'Weekend evenings', 'Weekend overnights', 'PRN / As needed', 'Flexible / Any shift']
+
 export const US_STATES = [
   'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado',
   'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho',

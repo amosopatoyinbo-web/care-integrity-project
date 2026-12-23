@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { caregiverApi, uploadApi, auth } from '../../lib/api'
 import { TRAVEL_DISTANCES, KENTUCKY_COUNTIES } from '../../constants/locations'
-import { EMPLOYMENT_STATUS_OPTIONS, US_STATES } from '../../constants/professionalCategories'
+import { EMPLOYMENT_STATUS_OPTIONS, US_STATES, PREFERRED_EMPLOYMENT_TYPE_OPTIONS, PREFERRED_SHIFT_OPTIONS } from '../../constants/professionalCategories'
 import { CATEGORIES, canonicalRole, getCategory, groupedCategories, categoryLabel, CATEGORY_FIELDS, optionsFor, incompatibleSelections, pruneSelections } from '../../constants/categories'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import SubNav from '../../components/SubNav'
@@ -37,6 +37,8 @@ export default function CaregiverProfileEdit() {
     skills: [],
     careExperience: [],
     standards: [],
+    preferredEmploymentTypes: [],
+    preferredShifts: [],
     travelDistance: 'up-to-20',
     workAreas: [],
   })
@@ -52,7 +54,7 @@ export default function CaregiverProfileEdit() {
       try {
         const data = await caregiverApi.getMe()
         // Older role names (e.g. 'Certified Nursing Assistant (CNA)') map to today's category value.
-        setProfile({ ...data, role: canonicalRole(data.role) })
+        setProfile({ ...data, role: canonicalRole(data.role), preferredEmploymentTypes: data.preferredEmploymentTypes || [], preferredShifts: data.preferredShifts || [] })
         setPhotoPreview(data.photoUrl || '')
         setLoading(false)
       } catch (err) {
@@ -169,6 +171,8 @@ export default function CaregiverProfileEdit() {
         careSettings: profile.careSettings,
         skills: profile.skills,
         standards: profile.standards,
+        preferredEmploymentTypes: profile.preferredEmploymentTypes || [],
+        preferredShifts: profile.preferredShifts || [],
         travelDistance: profile.travelDistance,
         workAreas: profile.workAreas,
       })
@@ -323,6 +327,52 @@ export default function CaregiverProfileEdit() {
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
+          </div>
+
+          {/* Preferred Employment Types (optional multi-select) */}
+          <div className="cp-field">
+            <label className="cp-label">Preferred Employment Types</label>
+            <p className="cp-hint" style={{ marginTop: 0 }}>Optional — select all that apply</p>
+            <div className="cp-chips">
+              {PREFERRED_EMPLOYMENT_TYPE_OPTIONS.map(type => (
+                <label key={type} className="cp-chip">
+                  <input
+                    type="checkbox"
+                    checked={(profile.preferredEmploymentTypes || []).includes(type)}
+                    onChange={e => setProfile(prev => ({
+                      ...prev,
+                      preferredEmploymentTypes: e.target.checked
+                        ? [...(prev.preferredEmploymentTypes || []), type]
+                        : (prev.preferredEmploymentTypes || []).filter(v => v !== type),
+                    }))}
+                  />
+                  {type}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Preferred Shift Availability (optional multi-select) */}
+          <div className="cp-field">
+            <label className="cp-label">Preferred Shift Availability</label>
+            <p className="cp-hint" style={{ marginTop: 0 }}>Optional — select all that apply</p>
+            <div className="cp-chips">
+              {PREFERRED_SHIFT_OPTIONS.map(shift => (
+                <label key={shift} className="cp-chip">
+                  <input
+                    type="checkbox"
+                    checked={(profile.preferredShifts || []).includes(shift)}
+                    onChange={e => setProfile(prev => ({
+                      ...prev,
+                      preferredShifts: e.target.checked
+                        ? [...(prev.preferredShifts || []), shift]
+                        : (prev.preferredShifts || []).filter(v => v !== shift),
+                    }))}
+                  />
+                  {shift}
+                </label>
+              ))}
+            </div>
           </div>
 
           {/* Conditional License Fields - Show only for licensed professionals */}

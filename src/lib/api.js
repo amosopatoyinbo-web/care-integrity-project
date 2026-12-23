@@ -205,8 +205,9 @@ export const caregiverApi = {
     return api.post('/caregivers/register', data)
   },
   /** Search/list. Accepts any server filter (q, roles, skills, services, experience, settings,
-   *  certifications, license, verified, verifiedCreds, employmentStatus, minYears, minTravel,
-   *  location, sort, page, limit). Arrays are sent comma-separated; empty values are skipped. */
+   *  certifications, license, verified, verifiedCreds, employmentStatus, employmentTypes, shifts,
+   *  minYears, minTravel, location, sort, page, limit). Arrays are sent comma-separated; empty
+   *  values are skipped. */
   list: (params = {}) => {
     const query = new URLSearchParams()
     for (const [k, v] of Object.entries({ page: 1, ...params })) {

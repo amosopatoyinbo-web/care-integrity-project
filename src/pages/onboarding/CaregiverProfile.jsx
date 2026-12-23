@@ -411,7 +411,7 @@ export default function CaregiverProfile() {
           </section>
 
           {/* Experience & Skills */}
-          {(profile.careExperience?.length > 0 || profile.careTypes?.length > 0 || profile.careSettings?.length > 0 || profile.skills?.length > 0) && (
+          {(profile.careExperience?.length > 0 || profile.careTypes?.length > 0 || profile.careSettings?.length > 0 || profile.skills?.length > 0 || profile.preferredEmploymentTypes?.length > 0 || profile.preferredShifts?.length > 0) && (
             <section className="cp-section" data-ui="profile.experience">
               <h2 className="cp-section-title">Experience & Skills</h2>
               {profile.careExperience?.length > 0 && (
@@ -436,6 +436,18 @@ export default function CaregiverProfile() {
                 <div className="cp-chips-group">
                   <div className="cp-chips-label">Professional Skills</div>
                   <div className="cp-chips">{profile.skills.map(s => <span key={s} className="cp-chip cp-chip--green">{s}</span>)}</div>
+                </div>
+              )}
+              {profile.preferredEmploymentTypes?.length > 0 && (
+                <div className="cp-chips-group">
+                  <div className="cp-chips-label">Preferred Employment Types</div>
+                  <div className="cp-chips">{profile.preferredEmploymentTypes.map(t => <span key={t} className="cp-chip cp-chip--blue">{t}</span>)}</div>
+                </div>
+              )}
+              {profile.preferredShifts?.length > 0 && (
+                <div className="cp-chips-group">
+                  <div className="cp-chips-label">Preferred Shift Availability</div>
+                  <div className="cp-chips">{profile.preferredShifts.map(s => <span key={s} className="cp-chip cp-chip--aqua">{s}</span>)}</div>
                 </div>
               )}
             </section>
