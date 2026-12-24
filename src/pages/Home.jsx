@@ -461,7 +461,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="h-cpm__section">
-                <div className="h-cpm__section-label">Standards Demonstrated</div>
+                <div className="h-cpm__section-label">Care values highlighted</div>
                 <div className="h-cpm__tags">
                   {['Compassion','Dependability','Safety','Integrity'].map(t => (
                     <span key={t} className="h-cpm__tag">{t}</span>

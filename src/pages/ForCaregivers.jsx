@@ -93,8 +93,8 @@ export default function ForCaregivers() {
               as a professional.
             </p>
             <p>
-              It includes your employment history (verified by agencies), the standards
-              you've demonstrated, any recognition you've received, and your own voice
+              It includes your employment history (verified by agencies), the care
+              values you've highlighted, any recognition you've received, and your own voice
               through caregiver-reported information.
             </p>
             <p>
@@ -125,7 +125,7 @@ export default function ForCaregivers() {
               </div>
 
               <div className="mock-card__section">
-                <p className="mock-card__label">Standards Demonstrated</p>
+                <p className="mock-card__label">Care values highlighted</p>
                 <div className="mock-card__badges">
                   {badges.map((b) => (
                     <span

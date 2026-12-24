@@ -26,7 +26,7 @@ export default function RecognitionModal({ caregiver, onClose, onSuccess }) {
     e.preventDefault()
     
     if (selectedStandards.length === 0) {
-      setError('Please select at least one standard.')
+      setError('Please select at least one care value.')
       return
     }
 
@@ -56,7 +56,7 @@ export default function RecognitionModal({ caregiver, onClose, onSuccess }) {
           <div>
             <h2 className="irm-title">Recognize {caregiver.fullName}</h2>
             <p className="irm-subtitle">
-              Publicly acknowledge this caregiver for demonstrating The Care Integrity Standards.
+              Publicly acknowledge this caregiver by highlighting the care values they've shown in their work.
             </p>
           </div>
           <button className="irm-close" onClick={onClose}>✕</button>
@@ -69,7 +69,7 @@ export default function RecognitionModal({ caregiver, onClose, onSuccess }) {
           {/* Standards Selection */}
           <div className="irm-field">
             <label className="irm-label">
-              Select Standards Demonstrated *
+              Select care values to highlight *
               <span style={{ fontWeight: 400, fontSize: '0.85rem', color: 'var(--charcoal-pale)' }}>
                 {' '}(Choose 1 or more)
               </span>

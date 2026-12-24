@@ -5,14 +5,14 @@ import './TrustBadges.css'
 
 /* Verified / Self-reported badge. `status` is the stored record status:
    'verified' -> Verified; everything else -> Self-reported (with "in review" when pending).
-   `kind` picks the verified label: employment records show "Employment Confirmed",
+   `kind` picks the verified label: employment records show "Employment confirmed",
    credentials show "Verified". */
 export function TrustBadge({ status, kind = 'employment', compact = false }) {
   if (status === 'verified') {
     if (kind === 'credential') {
       return <span className="tb tb--verified" title="Credential verified"><FiCheckCircle aria-hidden="true" /> Verified</span>
     }
-    return <span className="tb tb--verified" title="Employment dates and role confirmed by former employer"><FiCheckCircle aria-hidden="true" /> Employment Confirmed</span>
+    return <span className="tb tb--verified" title="Employment dates and role confirmed by former employer"><FiCheckCircle aria-hidden="true" /> Employment confirmed</span>
   }
   return (
     <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Confirmation in progress' : 'Added by the professional; not yet confirmed by a former employer'}>
