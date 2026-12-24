@@ -16,7 +16,7 @@ const features = [
   },
   {
     title: 'See More Than a Résumé',
-    desc: 'Access care professional profiles that show verified employment history, demonstrated standards, recognition received, and professional context-not just dates and titles.',
+    desc: 'Access care professional profiles that show verified employment history, highlighted care values, recognition received, and professional context-not just dates and titles.',
   },
   {
     title: 'Build Your Workforce',
@@ -125,7 +125,7 @@ export default function ForAgencies() {
           <h2 className="section-heading">The Outcomes You're Looking For</h2>
           <div className="agencies__outcomes-grid">
             {[
-              { num: '01', heading: 'More Informed Hiring', desc: 'Access care professional profiles that show professional context beyond a résumé-verified positions, demonstrated standards, and recognition history.' },
+              { num: '01', heading: 'More Informed Hiring', desc: 'Access care professional profiles that show professional context beyond a résumé-verified positions, highlighted care values, and recognition history.' },
               { num: '02', heading: 'Stronger Retention', desc: 'Care professionals who feel recognized and professionally supported stay longer. Recognition isn\'t just nice-it\'s a retention strategy.' },
               { num: '03', heading: 'Consistent Standards', desc: 'Shared professional standards across your organization mean every care professional starts from the same professional foundation.' },
               { num: '04', heading: 'Fair Accountability', desc: 'When something goes wrong, handle it with documentation, evidence, and care professional response-protecting everyone involved.' },
