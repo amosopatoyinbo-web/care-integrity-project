@@ -48,7 +48,7 @@ const caregiverBenefits = [
   'Build a professional caregiving profile',
   'Document experience, skills, and training',
   'Learn the 10 Care Integrity Standards',
-  'Demonstrate professional behaviors',
+  'Highlight care values',
   'Receive recognition tied to specific standards',
   'Build verified employment history',
   'Review and respond to accountability matters',
@@ -65,7 +65,7 @@ const agencyCards = [
   {
     num: '02',
     title: 'Recognize What Goes Right',
-    desc: 'Acknowledge specific demonstrated standards - not just problems. Good caregiving deserves to be seen.',
+    desc: 'Acknowledge specific highlighted care values - not just problems. Good caregiving deserves to be seen.',
     color: 'var(--integrity-green)',
   },
   {
@@ -118,7 +118,7 @@ const accountFlow = [
 
 const growthTimeline = [
   'Experience',
-  'Demonstrated Standards',
+  'Care values highlighted',
   'Recognition',
   'Verified Employment',
   'Accountability & Response',
@@ -239,7 +239,7 @@ export default function Home() {
             </p>
             {/* Profile progression visual */}
             <div className="h-why__progression" aria-label="Professional development progression" role="list">
-              {['Experience', 'Standards', 'Demonstrated Behaviors', 'Recognition', 'Professional Growth'].map(
+              {['Experience', 'Standards', 'Highlighted care values', 'Recognition', 'Professional Growth'].map(
                 (item, i, arr) => (
                   <div key={item} className="h-why__prog-group" role="listitem">
                     <div className="h-why__prog-node">
@@ -375,7 +375,7 @@ export default function Home() {
                       <h3 className="h-how__card-title" style={{ color: '#2EAF8F' }}>Grow</h3>
                     </div>
                     <p className="h-how__card-headline">Build a Reputation Over Time</p>
-                    <p className="h-how__card-desc">Professional reputation isn&rsquo;t created in one moment. It grows through experience, demonstrated standards, recognition, accountability, and continued commitment to excellent care.</p>
+                    <p className="h-how__card-desc">Professional reputation isn&rsquo;t created in one moment. It grows through experience, highlighted care values, recognition, accountability, and continued commitment to excellent care.</p>
                     <div className="h-how__card-tags">
                       <span className="h-how__tag" style={{ background: 'rgba(46,175,143,0.1)', color: '#1d8a70' }}>Experience</span>
                       <span className="h-how__tag" style={{ background: 'rgba(46,175,143,0.1)', color: '#1d8a70' }}>Reputation</span>
@@ -649,7 +649,7 @@ export default function Home() {
             </h2>
             <p className="h-grow__body">
               A professional reputation is not created by a single score. It is built
-              through experience, demonstrated standards, recognition, accountability,
+              through experience, highlighted care values, recognition, accountability,
               and continued growth.
             </p>
             <blockquote className="h-grow__quote">

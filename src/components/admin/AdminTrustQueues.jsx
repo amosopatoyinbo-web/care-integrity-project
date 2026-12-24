@@ -42,7 +42,7 @@ function EmploymentQueue() {
     if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the professional)'); if (!reason) return }
     if (kind === 'approve' && !(await confirmDialog({
       title: 'Confirm this employment?',
-      message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment Confirmed by Former Employer" on their profile.`,
+      message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment confirmed" on their profile.`,
       confirmText: 'Approve',
     }))) return
     setBusy(item._id)
