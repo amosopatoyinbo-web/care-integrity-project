@@ -25,6 +25,8 @@ const PUBLIC_TRAILS = {
   '/terms': 'Terms of Service',
   '/refund-policy': 'Refund Policy',
   '/legal': 'Legal Notice',
+  '/professional-agreement': 'Professional User Agreement',
+  '/code-of-conduct': 'Code of Conduct',
   '/pricing': 'Packages & Pricing',
 }
 

@@ -7,7 +7,8 @@ import './AdminBilling.css'
 import './AdminLegal.css'
 import '../Legal.css'
 
-/* Admin editor for the legal pages: Terms of Service, Privacy Policy, Refund Policy, Legal Notice.
+/* Admin editor for the legal pages: Terms of Service, Privacy Policy, Refund Policy, Legal Notice,
+   Professional User Agreement, Code of Conduct.
    Edit Markdown (or import a Word/Markdown/HTML/text file), preview, save a draft, publish.
    Every published version is kept and can be restored into a new draft. */
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—')

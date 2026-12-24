@@ -89,7 +89,7 @@ export default function Users({ type }) {
     { key: 'location', label: 'Location', render: r => r.location || '—' },
     { key: 'status', label: 'Status', sort: 'status', render: r => <Pill status={r.status}>{STATUS_LABEL[r.status] || r.status}</Pill> },
     isAgency
-      ? { key: 'membership', label: 'Membership', render: r => <><Pill status={r.membershipActive ? 'soft-green' : 'soft'}>{r.membership}</Pill>{r.verified && <span className="ad-sub"><FiCheckCircle aria-hidden="true" /> Verified</span>}</> }
+      ? { key: 'membership', label: 'Membership', render: r => <><Pill status={r.membershipActive ? 'soft-green' : 'soft'}>{r.membership}</Pill>{r.verified && <span className="ad-sub"><FiCheckCircle aria-hidden="true" /> Account Review Completed</span>}</> }
       : { key: 'creds', label: 'Credentials', render: r => (r.credentials ? `${r.verifiedCredentials} of ${r.credentials} verified` : 'None') },
     { key: 'joined', label: 'Joined Date', sort: 'joined', render: r => fmtDate(r.joined) },
     { key: 'last', label: 'Last Active', sort: 'lastActive', render: r => ago(r.lastActive) },
@@ -111,7 +111,7 @@ export default function Users({ type }) {
             <SearchBox value={q.q} onChange={v => set({ q: v })} placeholder={isAgency ? 'Search name, email, location' : 'Search name, email, area, ZIP'} />
             <FilterPill icon={FiActivity} label="Status" value={q.status} options={STATUS_OPTS} onChange={v => set({ status: v })} />
             <FilterPill icon={FiCalendar} label="Date" value={q.days} options={DATE_OPTS} onChange={v => set({ days: v })} />
-            <FilterPill icon={FiFilter} label="Verified" value={q.verified} options={[{ value: '', label: 'Verified or not' }, { value: 'yes', label: isAgency ? 'Verified agencies' : 'Has a verified credential' }, { value: 'no', label: isAgency ? 'Not verified' : 'No verified credential' }]} onChange={v => set({ verified: v })} />
+            <FilterPill icon={FiFilter} label={isAgency ? 'Account review' : 'Verified'} value={q.verified} options={[{ value: '', label: isAgency ? 'Review completed or not' : 'Verified or not' }, { value: 'yes', label: isAgency ? 'Account Review Completed' : 'Has a verified credential' }, { value: 'no', label: isAgency ? 'Review not completed' : 'No verified credential' }]} onChange={v => set({ verified: v })} />
             {filtered && <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => set({ q: '', status: '', days: '', verified: '' })}><FiX aria-hidden="true" />Clear</button>}
             <div className="ad-filters__right">
               {can('users.export') && <button type="button" className="ad-btn ad-btn--outline" onClick={() => adminUsersApi.export({ type, q: q.q, status: q.status, verified: q.verified }).catch(e => toast.error(e.message))}><FiDownload aria-hidden="true" />Export</button>}

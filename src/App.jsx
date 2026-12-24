@@ -134,6 +134,8 @@ export default function App() {
           <Route path="/terms"           element={<LegalPage slug="terms" title="Terms of Service" Fallback={Terms} />} />
           <Route path="/refund-policy"   element={<LegalPage slug="refund" title="Refund Policy" />} />
           <Route path="/legal"           element={<LegalPage slug="legal" title="Legal Notice" />} />
+          <Route path="/professional-agreement" element={<LegalPage slug="professional-agreement" title="Professional User Agreement" />} />
+          <Route path="/code-of-conduct"        element={<LegalPage slug="code-of-conduct" title="Code of Conduct" />} />
 
           {/* ── Phase 1 — Caregiver ── */}
           <Route path="/caregiver/register"  element={<UiPage k="signup.professional"><ListsGate><OnboardingErrorBoundary><CaregiverOnboarding /></OnboardingErrorBoundary></ListsGate></UiPage>} />

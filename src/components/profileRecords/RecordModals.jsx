@@ -350,8 +350,8 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
     <Modal
       title={resubmit ? 'Add information' : 'Request Employment Confirmation'}
       subtitle={resubmit
-        ? 'Our team asked for a little more information before verifying this position.'
-        : 'To request confirmation, you can upload a supporting document. The employer will be asked to confirm your job title and dates. Your documents stay private and are only seen by the platform team.'}
+        ? 'More information is needed to complete this confirmation request. Add a document, a note, or an HR contact so the employer can confirm your job title and dates.'
+        : 'The employer will be asked to confirm your job title and dates. A supporting document is only needed when the employer is not on the platform. Your documents are stored privately, can be viewed only by the platform team, and are never shared with an employer without your approval.'}
       onClose={onClose}
       busy={busy}
     >
