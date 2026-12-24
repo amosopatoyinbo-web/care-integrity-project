@@ -580,7 +580,7 @@ export default function CaregiverDashboard() {
           <Link to="/caregiver/profile/edit" className="btn btn-green-outline btn-sm">Edit Profile</Link>
           <Link to="/caregiver/profile?view=caregiver" className="btn btn-blue-outline btn-sm">My Profile</Link>
           {profile?.isVisible
-            ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Public Preview</Link>
+            ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Employer Profile Preview</Link>
             : <span className="btn btn-blue btn-sm" style={{ opacity: 0.5, cursor: 'default' }} title="Your profile is private — make it visible to preview">Profile is Private</span>}
           <button className="btn btn-sm cgd-logout-btn" onClick={signOut}>Sign Out</button>
         </div>
@@ -673,7 +673,7 @@ export default function CaregiverDashboard() {
             <Link to="/caregiver/profile/edit" className="cgd-nav__item" onClick={() => setNavOpen(false)}>Edit Profile</Link>
             <Link to="/caregiver/profile?view=caregiver" className="cgd-nav__item" onClick={() => setNavOpen(false)}>My Profile (full)</Link>
             {profile?.isVisible
-              ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-nav__item" onClick={() => setNavOpen(false)}>Public Preview</Link>
+              ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-nav__item" onClick={() => setNavOpen(false)}>Employer Profile Preview</Link>
               : <span className="cgd-nav__item" style={{ opacity: 0.5 }}>Profile is Private</span>}
             <button className="cgd-nav__item cgd-nav__item--danger" onClick={signOut}>Sign Out</button>
           </div>
@@ -835,7 +835,7 @@ export default function CaregiverDashboard() {
                 <Link to="/caregiver/profile/edit" className="btn btn-green btn-sm">Edit Profile</Link>
                 <Link to="/caregiver/profile?view=caregiver" className="btn btn-blue-outline btn-sm">View Full Profile</Link>
                 {profile?.isVisible
-                  ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Preview Public Profile</Link>
+                  ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="btn btn-blue btn-sm">Employer Profile Preview</Link>
                   : <span className="btn btn-blue btn-sm" style={{ opacity: 0.5, cursor: 'default' }} title="Profile is private — make it visible to preview publicly">Profile is Private</span>}
               </div>
             </div>
@@ -846,7 +846,7 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Credentials & Training</h2>
-                <p className="cgd-section-sub">Attach a document to each credential. Our team reviews it and confirms it. Agencies only see that a document exists, and can view it only if you approve.</p>
+                <p className="cgd-section-sub">Attach a document to each credential. Documents are stored privately. Agencies only see that a document is on file, and can view it only if you approve.</p>
               </div>
               <DocumentRequestsPanel requests={docRequests} onDecide={decideDocRequest} busyId={docBusy} />
               {profile?.credentials?.length > 0 ? profile.credentials.map(c => (
@@ -871,12 +871,12 @@ export default function CaregiverDashboard() {
                         📄 View Document{c.documentName ? ` (${c.documentName})` : ''}
                       </button>
                     )}
-                    {c.status === 'pending_verification' && <div className="tb-status tb-status--pending"><span>Document submitted. Our team will review it.</span></div>}
+                    {c.status === 'pending_verification' && <div className="tb-status tb-status--pending"><span>Document on file.</span></div>}
                     {c.status !== 'verified' && c.reviewNote && (
                       <div className="tb-status tb-status--declined"><span><strong>Not verified:</strong> {c.reviewNote} Upload a clearer or updated document to try again.</span></div>
                     )}
                     {c.status !== 'verified' && !c.documentPath && !c.documentUrl && !c.reviewNote && (
-                      <div className="tb-status tb-status--pending"><span>Add a document to have this credential verified.</span></div>
+                      <div className="tb-status tb-status--pending"><span>Add a document to keep on file.</span></div>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
@@ -899,9 +899,9 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Employment History</h2>
-                <p className="cgd-section-sub">Agencies can verify positions you have listed. Use "Request Verification" to link an employment entry to the agency and ask them to confirm it.</p>
+                <p className="cgd-section-sub">Adding employment history is optional. Positions are self-reported until an employer confirms the job title and dates. Use "Request Employment Confirmation" to ask an employer to confirm a position.</p>
               </div>
-              {profile?.employment?.length > 0 ? profile.employment.map(e => (
+              {profile?.employment?.length > 0 ? profile.employment.slice().sort((a, b) => { if (!a.endDate && b.endDate) return -1; if (a.endDate && !b.endDate) return 1; return new Date(b.startDate) - new Date(a.startDate); }).map(e => (
                 <div key={e._id} className="cgd-entry-card">
                   <div className="cgd-entry-card__left">
                     <div className="cgd-entry-card__title">{e.role} — {e.orgName}</div>
@@ -920,7 +920,7 @@ export default function CaregiverDashboard() {
                         style={{ fontSize: '0.72rem', padding: '4px 10px' }}
                         onClick={() => setRecordModal({ type: 'verify', item: e })}
                       >
-                        Request Verification
+                        Request Employment Confirmation
                       </button>
                     )}
                     {e.status !== 'verified' && (

@@ -202,7 +202,7 @@ function EmployerPicker({ value, employer, onChange }) {
       )}
       {employer
         ? <span className="rec-employer__note rec-employer__note--linked">✓ On the platform. {employer.name} can confirm this position for you.</span>
-        : <span className="rec-field__hint">{searching ? 'Searching…' : 'Not on the platform? Just type the name. Our team verifies it with the evidence and HR contact you provide.'}</span>}
+        : <span className="rec-field__hint">{searching ? 'Searching…' : 'Not on the platform? Just type the name. You can provide an HR contact to request confirmation of your job title and dates.'}</span>}
     </div>
   )
 }
@@ -261,7 +261,7 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
   return (
     <Modal
       title={editing ? 'Edit position' : 'Add a position'}
-      subtitle="After saving, you can ask the employer to verify this position."
+      subtitle="After saving, you can ask the employer to confirm the job title and dates."
       onClose={onClose}
       busy={saving}
     >
@@ -326,7 +326,7 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!resubmit && evidence.length === 0) { setError('Upload at least one piece of evidence, such as an employment letter or pay stub.'); return }
+    if (!resubmit && evidence.length === 0 && !onPlatform) { setError('To request confirmation from an employer not on the platform, upload one supporting document such as an employment letter.'); return }
     if (!onPlatform && !hrEmail.trim() && !resubmit) { setError('Enter the HR or company contact email so we can confirm this position.'); return }
     if (!emailOk) { setError('Enter a valid HR email address.'); return }
     if (resubmit && evidence.length === 0 && !note.trim() && hrEmail.trim() === (existing?.hr?.email || '')) {
@@ -348,10 +348,10 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
 
   return (
     <Modal
-      title={resubmit ? 'Add information' : 'Request verification'}
+      title={resubmit ? 'Add information' : 'Request Employment Confirmation'}
       subtitle={resubmit
         ? 'Our team asked for a little more information before verifying this position.'
-        : 'Our verification team reviews your evidence and contacts the employer. Your documents stay private.'}
+        : 'To request confirmation, you can upload a supporting document. The employer will be asked to confirm your job title and dates. Your documents stay private and are only seen by the platform team.'}
       onClose={onClose}
       busy={busy}
     >
@@ -401,7 +401,7 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
         {error && <p className="rec-error" role="alert">{error}</p>}
         <div className="rec-actions">
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="submit" className="btn btn-green" disabled={busy}>{saving ? 'Sending…' : uploading ? 'Uploading…' : resubmit ? 'Send information' : 'Submit for verification'}</button>
+          <button type="submit" className="btn btn-green" disabled={busy}>{saving ? 'Sending…' : uploading ? 'Uploading…' : resubmit ? 'Send information' : 'Request Confirmation'}</button>
         </div>
       </form>
     </Modal>

@@ -338,6 +338,7 @@ export default function AgencyOnboarding() {
     setValidationErrors({})
     setApiError('')
     setStep(s => s + 1)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function handleSubmit(e) {

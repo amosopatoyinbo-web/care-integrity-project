@@ -25,7 +25,7 @@ export default function BackButton({ className = '', onBack }) {
 
   return (
     <button type="button" className={`cip-back ${className}`.trim()} onClick={goBack} aria-label="Go back">
-      <span aria-hidden="true">←</span> Back
+      <span aria-hidden="true">{'<'}</span> Back
     </button>
   )
 }

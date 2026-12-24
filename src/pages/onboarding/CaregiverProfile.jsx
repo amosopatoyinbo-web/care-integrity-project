@@ -280,7 +280,7 @@ export default function CaregiverProfile() {
           {isCaregiver && !previewMode && (
             <>
               <Link to="/caregiver/profile/edit" className="btn btn-green-outline btn-sm">Edit Profile</Link>
-              <button className="btn btn-blue-outline btn-sm" onClick={() => setPreview(true)}>Public Profile Preview</button>
+              <button className="btn btn-blue-outline btn-sm" onClick={() => setPreview(true)}>Employer Profile Preview</button>
               <Link to="/caregiver/dashboard" className="btn btn-blue btn-sm">My Dashboard</Link>
             </>
           )}
@@ -538,8 +538,8 @@ export default function CaregiverProfile() {
           {profile.employment?.length > 0 && (
             <section className="cp-section" data-ui="profile.employment">
               <h2 className="cp-section-title">Employment History</h2>
-              <p className="cp-verified-summary">{profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'} confirmed by former employer</p>
-              {profile.employment.map(e => (
+              <p className="cp-verified-summary">Employers have confirmed {profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'}.</p>
+              {profile.employment.slice().sort((a, b) => { if (!a.endDate && b.endDate) return -1; if (a.endDate && !b.endDate) return 1; return new Date(b.startDate) - new Date(a.startDate); }).map(e => (
                 <div key={e._id} className="cp-entry-card">
                   <div className="cp-entry-card__top">
                     <div>

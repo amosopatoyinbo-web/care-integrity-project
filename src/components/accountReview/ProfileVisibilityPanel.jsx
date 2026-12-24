@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi'
 import { caregiverApi } from '../../lib/api'
 import { toast } from '../feedback/feedback'
@@ -16,6 +16,12 @@ import './AccountReview.css'
 export default function ProfileVisibilityPanel({ profile, onRefresh }) {
   const [expanded, setExpanded] = useState(false)
   const [busy, setBusy] = useState(false)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
+  }, [])
 
   if (!profile) return null
 
@@ -31,9 +37,14 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     try {
       const res = await caregiverApi.setVisibility(true)
       if (res.requiresIdentity) {
+        // Do NOT collapse the panel before the refresh completes — avoids a gap where
+        // neither this panel nor AccountStatusPanel is visible.
         await onRefresh?.()
-        // AccountStatusPanel will now appear — collapse this panel
-        setExpanded(false)
+        // After refresh the parent re-renders: if inReview becomes true this component
+        // unmounts naturally. Only show the guidance toast if we are still mounted.
+        if (mountedRef.current) {
+          toast.info('Please scroll up — your identity confirmation section is now ready.')
+        }
       } else if (res.isVisible) {
         toast.success('Your profile is now visible to approved employers.')
         await onRefresh?.()
@@ -41,7 +52,7 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     } catch (err) {
       toast.error(err.message || 'Could not update profile visibility.')
     } finally {
-      setBusy(false)
+      if (mountedRef.current) setBusy(false)
     }
   }
 
@@ -105,6 +116,7 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
           >
             {busy ? 'Please wait…' : 'Make My Profile Visible'}
           </button>
+          {busy && <span className="pv-banner__hint" style={{ fontSize: '0.8rem', color: 'var(--charcoal-light)', marginLeft: 8 }}>Setting up identity confirmation…</span>}
           <button
             type="button"
             className="pv-banner__toggle"

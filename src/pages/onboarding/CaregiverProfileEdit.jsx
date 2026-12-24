@@ -506,7 +506,8 @@ export default function CaregiverProfileEdit() {
 
           {/* Standards Commitment */}
           <div className="cp-field">
-            <label className="cp-label">Care Integrity Standards (10 commitments)</label>
+            <label className="cp-label">Care Values to Highlight (optional)</label>
+            <p className="cp-hint" style={{ marginTop: 0 }}>Select the professional values you would like to highlight on your profile. These are separate from your Care Integrity Commitment accepted during registration.</p>
             <div className="cp-chips">
               {standardOptions.map(standard => (
                 <label key={standard} className="cp-chip">

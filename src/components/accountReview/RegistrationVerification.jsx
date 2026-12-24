@@ -15,7 +15,7 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
         <p className="acr-reg__sub">
           {type === 'agency'
             ? 'To keep professionals safe, every agency is verified before using the platform. Upload your business registration document and a state licence or IRS EIN letter.'
-            : 'Upload your government-issued photo ID to confirm your identity. Your profile will become visible to approved employers once confirmed.'}
+            : 'You can save a private profile without uploading ID. If you choose to share your profile with approved employers, we will ask for a government-issued photo ID to confirm your identity.'}
           {' '}You can also complete this later from your dashboard.
         </p>
       </div>

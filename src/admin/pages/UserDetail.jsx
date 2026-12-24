@@ -65,7 +65,7 @@ export default function UserDetail() {
               <p>{u.email} · {isAgency ? 'Employer' : 'Healthcare professional'} · joined {fmtDate(u.createdAt)}</p>
               <div className="ad-actions" style={{ marginTop: 8 }}>
                 <Pill status={u.displayStatus}>{STATUS_LABEL[u.displayStatus] || u.displayStatus}</Pill>
-                {isAgency && p?.verificationStatus === 'verified' && <Pill status="soft-green"><FiCheckCircle aria-hidden="true" /> Account Approved</Pill>}
+                {isAgency && p?.verificationStatus === 'verified' && <Pill status="soft-green"><FiCheckCircle aria-hidden="true" /> Account Review Completed</Pill>}
                 {hasBilling && d.membership && <Pill status="soft">{MEM[d.membership.access?.state] || 'No membership'}</Pill>}
                 {u.locked && <Pill status="warning">Sign-in locked</Pill>}
               </div>
@@ -109,7 +109,7 @@ export default function UserDetail() {
               </div>
             )}
 
-            {tab === 'profile' && <ProfileTab p={p} isAgency={isAgency} canEdit={can('users.edit')} onEdit={() => setModal('profile')} onRemovePhoto={async () => { if (await confirmDialog({ title: `Remove the ${isAgency ? 'logo' : 'photo'}?`, message: 'Use this for inappropriate images. The user can upload a new one.', confirmText: 'Remove' })) act('photo', () => adminUsersApi.removePhoto(u.id), 'Removed.') }} canVerify={isAgency && can('reviews.agencies')} onVerify={async status => { if (await confirmDialog({ title: status === 'verified' ? 'Give the Verified badge?' : 'Remove the Verified badge?', message: status === 'verified' ? 'The agency shows as Verified on the platform and gets an email.' : 'The agency no longer shows as Verified.', confirmText: status === 'verified' ? 'Verify' : 'Remove badge' })) act('verify', () => adminUsersApi.verifyAgency(p._id, status), status === 'verified' ? 'Agency verified.' : 'Badge removed.') }} />}
+            {tab === 'profile' && <ProfileTab p={p} isAgency={isAgency} canEdit={can('users.edit')} onEdit={() => setModal('profile')} onRemovePhoto={async () => { if (await confirmDialog({ title: `Remove the ${isAgency ? 'logo' : 'photo'}?`, message: 'Use this for inappropriate images. The user can upload a new one.', confirmText: 'Remove' })) act('photo', () => adminUsersApi.removePhoto(u.id), 'Removed.') }} canVerify={isAgency && can('reviews.agencies')} onVerify={async status => { if (await confirmDialog({ title: status === 'verified' ? 'Mark Account Review Completed?' : 'Remove the Verified badge?', message: status === 'verified' ? 'The agency will be marked as Account Review Completed and will receive a confirmation email.' : 'The agency no longer shows as Verified.', confirmText: status === 'verified' ? 'Verify' : 'Remove badge' })) act('verify', () => adminUsersApi.verifyAgency(p._id, status), status === 'verified' ? 'Agency verified.' : 'Badge removed.') }} />}
 
             {tab === 'documents' && <DocumentsTab p={p} canReview={can('reviews.credentials')} reload={load} />}
 
@@ -181,8 +181,8 @@ function ProfileTab({ p, isAgency, canEdit, onEdit, onRemovePhoto, canVerify, on
         {canEdit && <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={onEdit}><FiEdit2 aria-hidden="true" />Edit details</button>}
         {canEdit && (isAgency ? p.logoUrl : p.photoUrl) && <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={onRemovePhoto}><FiImage aria-hidden="true" />Remove {isAgency ? 'logo' : 'photo'}</button>}
         {canVerify && (p.verificationStatus === 'verified'
-          ? <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={() => onVerify('pending')}><FiXCircle aria-hidden="true" />Remove Account Approved status</button>
-          : <button type="button" className="ad-btn ad-btn--green ad-btn--sm" onClick={() => onVerify('verified')}><FiCheckCircle aria-hidden="true" />Mark as Account Approved</button>)}
+          ? <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={() => onVerify('pending')}><FiXCircle aria-hidden="true" />Remove Account Review Completed status</button>
+          : <button type="button" className="ad-btn ad-btn--green ad-btn--sm" onClick={() => onVerify('verified')}><FiCheckCircle aria-hidden="true" />Mark as Account Review Completed</button>)}
         {!isAgency && <a className="ad-btn ad-btn--ghost ad-btn--sm" href={`/caregiver/profile?id=${p._id}&view=agency`} target="_blank" rel="noopener noreferrer"><FiExternalLink aria-hidden="true" />View public profile</a>}
       </div>
       <dl className="ad-dl">{rows.map(([k, v]) => <FragmentRow key={k} k={k} v={v} />)}</dl>
