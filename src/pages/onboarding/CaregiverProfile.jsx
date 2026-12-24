@@ -17,21 +17,6 @@ import ProBadge from '../../components/billing/ProBadge'
 import { documentAccessApi } from '../../lib/api'
 import ReportProfile from '../../components/ReportProfile'
 
-/* ── Status badge map ─────────────────────────────────── */
-const STATUS_MAP = {
-  'verified':           { label: 'Verified',             cls: 'badge--verified' },
-  'caregiver_reported': { label: 'Self-reported',   cls: 'badge--reported' },
-  'employer_submitted': { label: 'Employer Submitted',   cls: 'badge--employer' },
-  'pending_verification':{ label: 'Pending Verification', cls: 'badge--pending' },
-  'disputed':           { label: 'Disputed',             cls: 'badge--disputed' },
-  'unresolved':         { label: 'Unresolved',           cls: 'badge--disputed' },
-  'corrected':          { label: 'Corrected',            cls: 'badge--verified' },
-}
-function Badge({ status }) {
-  const s = STATUS_MAP[status] || STATUS_MAP['caregiver_reported']
-  return <span className={`cp-badge ${s.cls}`}>{s.label}</span>
-}
-
 function PrivacyGuard() {
   return (
     <div className="cp-privacy-banner" role="note">
@@ -354,7 +339,7 @@ export default function CaregiverProfile() {
           {/* Standards */}
           {features.recognition && profile.standards?.length > 0 && (
             <div className="cp-sidebar-section">
-              <div className="cp-sidebar-label">Standards Demonstrated</div>
+              <div className="cp-sidebar-label">Care values highlighted</div>
               <div className="cp-standards-chips">
                 {profile.standards.map(s => <span key={s} className="cp-std-chip">{s}</span>)}
               </div>
@@ -488,7 +473,7 @@ export default function CaregiverProfile() {
                         {c.issuedDate && `Issued ${c.issuedDate}`}{c.expiryDate ? ` · Expires ${c.expiryDate}` : ''}
                       </div>
                     </div>
-                    <TrustBadge status={c.status} compact />
+                    <TrustBadge status={c.status} kind="credential" compact />
                   </div>
                   {/* Agencies see only that a document exists; viewing needs the caregiver's consent. */}
                   {isAgency && c.hasDocument && (

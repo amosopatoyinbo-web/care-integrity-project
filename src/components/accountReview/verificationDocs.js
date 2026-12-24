@@ -22,7 +22,6 @@ export function registrationKinds(type, { licensed } = {}) {
 }
 
 export const STATE_TEXT = {
-  pending: 'Upload your government-issued photo ID to confirm your identity. Your profile will become visible to approved employers once your identity is confirmed.',
   submitted: 'Your documents are with our team. We will email you once your identity is confirmed.',
   changes_requested: 'Our team needs a few changes before we can confirm your identity.',
   rejected: 'Your identity could not be confirmed.',

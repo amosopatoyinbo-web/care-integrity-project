@@ -880,7 +880,7 @@ export default function CaregiverDashboard() {
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                    <TrustBadge status={c.status} />
+                    <TrustBadge status={c.status} kind="credential" />
                     {c.status !== 'verified' && (
                       <div className="rec-entry-actions">
                         <button type="button" className="rec-link-btn" onClick={() => setRecordModal({ type: 'credential', item: c })}>{c.documentUrl ? 'Edit' : 'Edit / add document'}</button>

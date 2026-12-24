@@ -367,7 +367,7 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
         )}
 
         <div className="rec-field">
-          <span className="rec-field__label">Evidence{!resubmit && <span className="rec-req" aria-hidden="true"> *</span>}</span>
+          <span className="rec-field__label">Evidence{!onPlatform && <span className="rec-req" aria-hidden="true"> *</span>}</span>
           <span className="rec-field__hint">An employment or reference letter, experience certificate, pay stub or W-2 (you can black out amounts). PDF, JPG or PNG.</span>
           {files.map((f, i) => (
             <SecureDocUpload

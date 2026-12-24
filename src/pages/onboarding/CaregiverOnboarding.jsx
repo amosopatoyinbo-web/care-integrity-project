@@ -280,9 +280,9 @@ function Step4({ data, set, onUploadBusy, role }) {
       <div className="ob-section-label" style={{ marginTop: 36 }}>Employment History</div>
       <div className="ob-verification-note">
         <span className="ob-badge ob-badge--reported">Self-reported</span>
-        <span className="ob-badge ob-badge--pending">Pending Verification</span>
-        <span className="ob-badge ob-badge--verified">Verified</span>
-        <p>Employment starts as self-reported. Our team verifies it with evidence from your employer.</p>
+        <span className="ob-badge ob-badge--pending">Confirmation pending</span>
+        <span className="ob-badge ob-badge--verified">Employer confirmed</span>
+        <p>Adding employment history is optional. Positions are self-reported until an employer confirms the job title and dates.</p>
       </div>
       {data.employment.map((e, i) => (
         <div key={i} className="ob-card-entry">
