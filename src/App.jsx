@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { auth } from './lib/api'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import SubNav from './components/SubNav'
@@ -114,6 +116,16 @@ function Layout({ children }) {
 }
 
 export default function App() {
+  const [bootstrapped, setBootstrapped] = useState(false)
+
+  useEffect(() => {
+    auth.bootstrap().finally(() => setBootstrapped(true))
+  }, [])
+
+  if (!bootstrapped) {
+    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }} aria-live="polite" aria-label="Loading…" />
+  }
+
   return (
     <BrowserRouter>
       <UiSettingsProvider>

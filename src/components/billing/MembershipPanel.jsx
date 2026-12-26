@@ -18,10 +18,10 @@ export function useMembership() {
   const [s, setS] = useState(null)
   const load = useCallback(async () => {
     try {
-      const pending = localStorage.getItem(PENDING_INVITE_KEY)
+      const pending = sessionStorage.getItem(PENDING_INVITE_KEY)
       if (pending) {
         try { await billingApi.claim(pending); toast.success('Founding invitation added to your account.') } catch { /* invalid or used: ignore */ }
-        localStorage.removeItem(PENDING_INVITE_KEY)
+        sessionStorage.removeItem(PENDING_INVITE_KEY)
       }
       setS(await billingApi.me())
     } catch { setS(null) }

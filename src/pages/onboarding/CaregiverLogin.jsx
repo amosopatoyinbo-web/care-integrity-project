@@ -30,7 +30,7 @@ export default function CaregiverLogin() {
               await authApi.me()
               navigate('/caregiver/dashboard', { replace: true })
             } catch {
-              auth.clearTokens()
+              auth.clearSession()
             }
           } else if (user?.role === 'agency') {
             navigate('/agency/login', { replace: true })
@@ -115,8 +115,7 @@ export default function CaregiverLogin() {
       }
 
       console.log('[CaregiverLogin] Login successful, setting tokens and redirecting')
-      auth.setTokens(accessToken, refreshToken)
-      auth.setUser(user)
+      auth.setSession(accessToken, user)
       navigate('/caregiver/dashboard', { replace: true })
       
     } catch (err) {

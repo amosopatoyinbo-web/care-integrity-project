@@ -19,14 +19,14 @@ export default function FoundingInvite() {
 
   useEffect(() => {
     billingApi.invite(token).then(setInfo).catch(e => setError(e.message || 'This invitation is not valid.'))
-    try { localStorage.setItem(PENDING_INVITE_KEY, token) } catch { /* private mode */ }
+    try { sessionStorage.setItem(PENDING_INVITE_KEY, token) } catch { /* private mode */ }
   }, [token])
 
   async function claim() {
     setBusy(true)
     try {
       await billingApi.claim(token)
-      localStorage.removeItem(PENDING_INVITE_KEY)
+      sessionStorage.removeItem(PENDING_INVITE_KEY)
       toast.success('Invitation added to your account. Activate it whenever you are ready.')
       navigate('/agency/dashboard?tab=membership')
     } catch (e) { toast.error(e.message || 'Could not add the invitation.') } finally { setBusy(false) }

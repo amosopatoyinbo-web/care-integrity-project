@@ -1,35 +1,97 @@
 /* ============================================================
    THE CARE INTEGRITY PROJECT — API Client
    Centralises all fetch calls to the backend.
-   Handles token storage, refresh, and error normalisation.
+   Handles in-memory session, refresh, and error normalisation.
    ============================================================ */
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 
-/* -- Token helpers ----------------------------------------- */
+/* -- In-memory session module ------------------------------ */
+
+let _accessToken = null
+let _user = null
 
 export const auth = {
-  getAccess:      () => localStorage.getItem('cip_access'),
-  getRefresh:     () => localStorage.getItem('cip_refresh'),
-  setTokens:      (a, r) => { localStorage.setItem('cip_access', a); if (r) localStorage.setItem('cip_refresh', r) },
-  clearTokens:    () => { localStorage.removeItem('cip_access'); localStorage.removeItem('cip_refresh'); localStorage.removeItem('cip_user') },
-  getUser:        () => { try { return JSON.parse(localStorage.getItem('cip_user')) } catch { return null } },
-  setUser:        (u) => localStorage.setItem('cip_user', JSON.stringify(u)),
-  isLoggedIn:     () => !!localStorage.getItem('cip_access'),
+  setSession:   (accessToken, user) => { _accessToken = accessToken; _user = user },
+  clearSession: () => { _accessToken = null; _user = null },
+  getAccess:    () => _accessToken,
+  getUser:      () => _user,
+  isLoggedIn:   () => !!_accessToken,
+  // Legacy compatibility shims so callers that use setTokens/setUser/clearTokens still work
+  setTokens:    (a) => { _accessToken = a },
+  setUser:      (u) => { _user = u },
+  clearTokens:  () => { _accessToken = null; _user = null },
+  /** Bootstrap: attempt a silent refresh on page load.
+   *  Returns true if a session was established, false otherwise. */
+  bootstrap: async () => {
+    try {
+      const res = await fetch(`${BASE}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+      if (!res.ok) return false
+      const data = await res.json()
+      if (data.accessToken) {
+        _accessToken = data.accessToken
+        if (data.user) _user = data.user
+        return true
+      }
+      return false
+    } catch { return false }
+  },
+}
+
+/* -- CSRF token cache -------------------------------------- */
+
+let _csrfToken = null
+let _csrfFetchedAt = 0
+const CSRF_TTL = 4 * 60 * 1000 // 4 minutes
+
+export async function getCsrfToken(force = false) {
+  const now = Date.now()
+  if (!force && _csrfToken && now - _csrfFetchedAt < CSRF_TTL) return _csrfToken
+  try {
+    const res = await fetch(`${BASE}/auth/csrf-token`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+    if (res.status === 403) {
+      // Clear cache and retry once
+      _csrfToken = null
+      _csrfFetchedAt = 0
+      return getCsrfToken(true)
+    }
+    if (!res.ok) return null
+    const data = await res.json()
+    _csrfToken = data.csrfToken || data.token || null
+    _csrfFetchedAt = now
+    return _csrfToken
+  } catch { return null }
 }
 
 /* -- Core fetch wrapper ------------------------------------ */
+
+const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 async function request(path, options = {}, retry = true, isPostRegistration = false) {
   console.log(`[API] Request: ${options.method || 'GET'} ${path}`)
   
   const token = auth.getAccess()
+  const method = (options.method || 'GET').toUpperCase()
+
+  // Attach CSRF token for all state-changing requests
+  let csrfHeader = {}
+  if (MUTATING.has(method)) {
+    const csrf = await getCsrfToken()
+    if (csrf) csrfHeader = { 'X-CSRF-Token': csrf }
+  }
 
   const headers = {
     ...(options.body && !(options.body instanceof FormData)
       ? { 'Content-Type': 'application/json' }
       : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...csrfHeader,
     ...options.headers,
   }
 
@@ -42,6 +104,7 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
     const res = await fetch(`${BASE}${path}`, {
       ...options,
       headers,
+      credentials: 'include',
       signal: controller.signal,
       body: options.body instanceof FormData
         ? options.body
@@ -54,7 +117,6 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
     let data
     try { 
       data = await res.json()
-      if (!path.startsWith('/admin-auth')) console.log(`[API] Response data:`, data) // never log 2FA keys or backup codes
     } catch { 
       data = {}
       console.warn(`[API] No JSON data in response`)
@@ -79,7 +141,7 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
       // Token refresh failed - clear auth and throw error (let React components handle navigation)
       console.error(`[API] ? Token refresh failed`)
       console.error(`[API] Path: ${path}`)
-      auth.clearTokens()
+      auth.clearSession()
       const err = new Error('Session expired. Please log in again.')
       err.status = 401
       throw err
@@ -120,17 +182,16 @@ async function request(path, options = {}, retry = true, isPostRegistration = fa
 }
 
 async function tryRefresh() {
-  const refreshToken = auth.getRefresh()
-  if (!refreshToken) return false
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      credentials: 'include',
     })
     if (!res.ok) return false
-    const { accessToken, refreshToken: newRefresh } = await res.json()
-    auth.setTokens(accessToken, newRefresh)
+    const { accessToken, user } = await res.json()
+    if (!accessToken) return false
+    _accessToken = accessToken
+    if (user) _user = user
     return true
   } catch { return false }
 }
@@ -146,7 +207,7 @@ const api = {
   upload: (path, form)   => request(path, { method: 'POST',   body: form }),
   // Authenticated file download (CSV exports)
   download: async (path, filename) => {
-    const res = await fetch(`${BASE}${path}`, { headers: auth.getAccess() ? { Authorization: `Bearer ${auth.getAccess()}` } : {} })
+    const res = await fetch(`${BASE}${path}`, { credentials: 'include', headers: auth.getAccess() ? { Authorization: `Bearer ${auth.getAccess()}` } : {} })
     if (!res.ok) { let d = {}; try { d = await res.json() } catch { /* not json */ } throw new Error(d.error || `Download failed (${res.status})`) }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
@@ -189,7 +250,7 @@ export const authApi = {
     console.log('[authApi] verifySignupOTP called for:', email)
     return api.post('/auth-otp/verify-signup', { email, otp, sessionToken })
   },
-  logout:         ()                 => api.post('/auth/logout', { refreshToken: auth.getRefresh() }),
+  logout:         ()                 => api.post('/auth/logout', {}),
   me:             ()                 => api.get('/auth/me'),
   changePassword: (cur, next)        => api.post('/auth/change-password', { currentPassword: cur, newPassword: next }),
   forgotPassword: (email)            => api.post('/auth/forgot-password', { email }),
@@ -560,8 +621,11 @@ function uploadSecureDocument(file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${BASE}/uploads/secure-document`)
+    xhr.withCredentials = true
     const token = auth.getAccess()
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    // Attach CSRF token for the XHR upload (async, best-effort)
+    getCsrfToken().then(csrf => { if (csrf) xhr.setRequestHeader('X-CSRF-Token', csrf) }).catch(() => {})
     xhr.timeout = 120000
     xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)) }
     xhr.onload = () => {

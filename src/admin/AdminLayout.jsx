@@ -180,12 +180,12 @@ export default function AdminLayout() {
 
   const signOut = useCallback(async (reason) => {
     await authApi.logout().catch(() => {})
-    auth.clearTokens()
+    auth.clearSession()
     navigate('/admin/login', { replace: true, state: reason ? { reason } : undefined })
   }, [navigate])
 
   const loadMe = useCallback(async () => {
-    try { setMe(await adminAuthApi.me()) } catch (e) { if ([401, 403].includes(e.status)) { auth.clearTokens(); navigate('/admin/login', { replace: true }) } }
+    try { setMe(await adminAuthApi.me()) } catch (e) { if ([401, 403].includes(e.status)) { auth.clearSession(); navigate('/admin/login', { replace: true }) } }
   }, [navigate])
   useEffect(() => {
     const u = auth.getUser()

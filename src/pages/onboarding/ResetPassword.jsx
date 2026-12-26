@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { authApi } from '../../lib/api'
+import { authApi, auth } from '../../lib/api'
 import './Login.css'
 
 export default function ResetPassword() {
@@ -59,9 +59,10 @@ export default function ResetPassword() {
             <button
               className="btn btn-green login-submit"
               onClick={() => {
-                // Determine which login page to show based on stored user role or default to caregiver
-                const user = JSON.parse(localStorage.getItem('cip_user') || '{}')
-                const loginPage = user?.role === 'agency' ? '/agency/login' : '/caregiver/login'
+                // Determine which login page to show based on in-memory session or URL role param
+                const user = auth.getUser()
+                const role = user?.role || params.get('role')
+                const loginPage = role === 'agency' ? '/agency/login' : '/caregiver/login'
                 navigate(loginPage, { replace: true })
               }}
             >

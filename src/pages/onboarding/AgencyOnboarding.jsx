@@ -208,7 +208,7 @@ export default function AgencyOnboarding() {
 
   // Founding invitation: the invite link passes ?invite=<token>&email=<invited email>
   const inviteParams = new URLSearchParams(window.location.search)
-  const inviteToken = inviteParams.get('invite') || (() => { try { return localStorage.getItem('cip_founding_invite') } catch { return null } })()
+  const inviteToken = inviteParams.get('invite') || (() => { try { return sessionStorage.getItem('cip_founding_invite') } catch { return null } })()
   const [s1, setS1] = useState({ email: inviteParams.get('email') || '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false, authorizationAccepted: false })
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', zipCode: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
@@ -448,17 +448,14 @@ export default function AgencyOnboarding() {
         throw new Error('Registration succeeded but tokens were not returned. Please contact support.')
       }
 
-      // Step 3: Set authentication tokens IMMEDIATELY
-      console.log('[AgencyOnboarding] Setting auth tokens and user data...')
-      auth.setTokens(accessToken, refreshToken)
-      auth.setUser(user)
+      // Step 3: Set authentication session IMMEDIATELY
+      console.log('[AgencyOnboarding] Setting auth session and user data...')
+      auth.setSession(accessToken, user)
       
-      // Small delay to ensure localStorage writes complete
+      // Small delay to ensure session is established
       await new Promise(resolve => setTimeout(resolve, 100))
       
-      console.log('[AgencyOnboarding] Auth tokens set successfully')
-      console.log('[AgencyOnboarding] Stored access token:', localStorage.getItem('cip_access')?.substring(0, 20) + '...')
-      console.log('[AgencyOnboarding] Stored user:', JSON.parse(localStorage.getItem('cip_user')))
+      console.log('[AgencyOnboarding] Auth session set successfully')
 
       // Step 4: NOW upload files with authentication (optional, non-blocking)
       let logoUrl = ''

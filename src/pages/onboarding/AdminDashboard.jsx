@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { authApi, agencyApi, caregiverApi, auth } from '../../lib/api'
+import { authApi, agencyApi, caregiverApi, auth, getCsrfToken } from '../../lib/api'
 import trainingApi from '../../lib/trainingApi'
 import SubNav from '../../components/SubNav'
 import { homePath } from '../../lib/navTrail'
@@ -62,11 +62,14 @@ export default function AdminDashboard() {
   async function handleVerifyAgency(agencyId, newStatus) {
     try {
       // Call backend to update verification status
+      const csrf = await getCsrfToken()
       await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000/api'}/agencies/${agencyId}/verification`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${auth.getAccess()}`
+          'Authorization': `Bearer ${auth.getAccess()}`,
+          ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
         },
         body: JSON.stringify({ status: newStatus })  // ✅ Fixed: backend expects 'status' not 'verificationStatus'
       })

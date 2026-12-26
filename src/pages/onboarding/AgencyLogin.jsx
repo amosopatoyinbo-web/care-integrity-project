@@ -31,8 +31,8 @@ export default function AgencyLogin() {
               await authApi.me()
               navigate('/agency/dashboard', { replace: true })
             } catch {
-              // Profile doesn't exist — clear tokens and show login form
-              auth.clearTokens()
+              // Profile doesn't exist — clear session and show login form
+              auth.clearSession()
             }
           } else if (user?.role === 'caregiver') {
             // Wrong login page — send to caregiver login
@@ -118,8 +118,7 @@ export default function AgencyLogin() {
       }
 
       console.log('[AgencyLogin] Login successful, setting tokens and redirecting')
-      auth.setTokens(accessToken, refreshToken)
-      auth.setUser(user)
+      auth.setSession(accessToken, user)
       navigate('/agency/dashboard', { replace: true })
       
     } catch (err) {

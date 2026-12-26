@@ -108,10 +108,16 @@ export default function Navbar() {
   const navigate = useNavigate()
   const [, setAuthTick] = useState(0)
   useEffect(() => {
-    const onStorage = () => setAuthTick(n => n + 1)
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+    // Cross-tab logout via BroadcastChannel
+    const channel = new BroadcastChannel('cip_auth')
+    channel.onmessage = (e) => {
+      if (e.data?.type === 'logout') {
+        auth.clearSession()
+        navigate('/')
+      }
+    }
+    return () => channel.close()
+  }, [navigate])
   /* Re-read auth on every render; route changes re-render this component via useLocation. */
   const loggedIn = auth.isLoggedIn()
   const home = homePath()
@@ -121,7 +127,9 @@ export default function Navbar() {
   const signOut = async () => {
     close()
     await authApi.logout().catch(() => {})
-    auth.clearTokens()
+    auth.clearSession()
+    // Notify other tabs
+    try { new BroadcastChannel('cip_auth').postMessage({ type: 'logout' }) } catch { /* unsupported */ }
     navigate('/')
   }
 

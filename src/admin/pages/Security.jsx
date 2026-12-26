@@ -13,16 +13,16 @@ export default function Security() {
   const [codeModal, setCodeModal] = useState(false)
   const [busy, setBusy] = useState('')
   useEffect(() => { setName(me.name || '') }, [me.name])
-  const saveName = async e => { e.preventDefault(); setBusy('name'); try { await adminAuthApi.updateName(name.trim()); auth.setUser({ ...auth.getUser(), name: name.trim() }); toast.success('Name saved.'); reloadMe() } catch (err) { toast.error(err.message) } finally { setBusy('') } }
+  const saveName = async e => { e.preventDefault(); setBusy('name'); try { await adminAuthApi.updateName(name.trim()); auth.setSession(auth.getAccess(), { ...auth.getUser(), name: name.trim() }); toast.success('Name saved.'); reloadMe() } catch (err) { toast.error(err.message) } finally { setBusy('') } }
   const savePw = async e => {
     e.preventDefault()
     if (pw.next !== pw.again) { toast.error('The two new passwords do not match.'); return }
     setBusy('pw')
-    try { const r = await adminAuthApi.changePassword(pw.current, pw.next); auth.setTokens(r.accessToken, r.refreshToken); setPw({ current: '', next: '', again: '' }); toast.success('Password changed. Your other sessions were signed out.') } catch (err) { toast.error(err.message) } finally { setBusy('') }
+    try { const r = await adminAuthApi.changePassword(pw.current, pw.next); auth.setSession(r.accessToken, auth.getUser()); setPw({ current: '', next: '', again: '' }); toast.success('Password changed. Your other sessions were signed out.') } catch (err) { toast.error(err.message) } finally { setBusy('') }
   }
   const removeDevice = async d => {
     if (!(await confirmDialog({ title: d ? `Forget ${d.label}?` : 'Forget all trusted devices?', message: 'The authenticator code will be asked again at the next sign-in on ' + (d ? 'that device.' : 'every device.'), confirmText: 'Forget' }))) return
-    try { await adminAuthApi.removeDevice(d?.id); if (!d) localStorage.removeItem('cip_admin_device'); toast.success('Done.'); reloadMe() } catch (e) { toast.error(e.message) }
+    try { await adminAuthApi.removeDevice(d?.id); toast.success('Done.'); reloadMe() } catch (e) { toast.error(e.message) }
   }
   return (
     <>

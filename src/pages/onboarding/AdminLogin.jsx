@@ -25,8 +25,8 @@ export default function AdminLogin() {
               await authApi.me()
               navigate('/admin/dashboard', { replace: true })
             } catch {
-              // User doesn't exist — clear tokens and show login form
-              auth.clearTokens()
+              // User doesn't exist — clear session and show login form
+              auth.clearSession()
             }
           } else if (user?.role === 'caregiver') {
             // Wrong login page — send to caregiver login
@@ -71,8 +71,7 @@ export default function AdminLogin() {
         return
       }
 
-      auth.setTokens(accessToken, refreshToken)
-      auth.setUser(user)
+      auth.setSession(accessToken, user)
       navigate('/admin/dashboard', { replace: true })
     } catch (err) {
       console.error('Admin login error:', err)

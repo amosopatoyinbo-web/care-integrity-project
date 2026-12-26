@@ -593,12 +593,11 @@ export default function CaregiverOnboarding() {
         throw new Error('Registration succeeded but tokens were not returned. Please contact support.')
       }
 
-      // Step 3: Set authentication tokens and user data
-      console.log('[CaregiverOnboarding] Setting auth tokens and user data...')
-      auth.setTokens(accessToken, refreshToken)
-      auth.setUser(user)
+      // Step 3: Set authentication session and user data
+      console.log('[CaregiverOnboarding] Setting auth session and user data...')
+      auth.setSession(accessToken, user)
       
-      console.log('[CaregiverOnboarding] Auth tokens set successfully')
+      console.log('[CaregiverOnboarding] Auth session set successfully')
       console.log('[CaregiverOnboarding] Registration complete!')
       
       // Step 4: Upload photo and any deferred secure documents NOW that we have auth tokens.

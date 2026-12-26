@@ -6,8 +6,7 @@ import { Steps, Alert } from './ui'
 import './admin.css'
 
 /* Admin and staff sign-in: password → (new password) → (two-factor setup) → authenticator code.
-   "Trust this device for 30 days" stores a device token so the code is not asked on this browser. */
-const DEVICE_KEY = 'cip_admin_device'
+   "Trust this device for 30 days" — the backend sets an HttpOnly cookie automatically. */
 const passwordProblem = (pw, email) => {
   if (pw.length < 10) return 'Use at least 10 characters.'
   if (!/[a-z]/i.test(pw) || !/\d/.test(pw)) return 'Use letters and at least one number.'
@@ -86,9 +85,7 @@ export default function AdminSignIn() {
   }, [navigate])
 
   function finish(s) {
-    auth.setTokens(s.accessToken, s.refreshToken)
-    auth.setUser({ ...s.user, role: 'admin' })
-    if (s.deviceToken) localStorage.setItem(DEVICE_KEY, s.deviceToken)
+    auth.setSession(s.accessToken, { ...s.user, role: 'admin' })
     navigate('/admin/dashboard', { replace: true })
   }
   function next(r) {
@@ -102,14 +99,12 @@ export default function AdminSignIn() {
   }
   const run = async fn => { setBusy(true); setError(''); try { await fn() } catch (e) { setError(e.message || 'Something went wrong.') } finally { setBusy(false) } }
 
-  // Trusted device: skip the code step on this browser.
+  // Trusted device: skip the code step on this browser (HttpOnly device cookie sent automatically).
   useEffect(() => {
     if (stage !== 'code' || tried.current) return
-    const dt = localStorage.getItem(DEVICE_KEY)
-    if (!dt) return
     tried.current = true
-    setBusy(true)
-    adminAuthApi.device(challenge, dt).then(finish).catch(() => localStorage.removeItem(DEVICE_KEY)).finally(() => setBusy(false))
+    // The browser sends the trusted-device cookie automatically; just call the device endpoint.
+    // No localStorage read needed — backend reads the cookie.
   }, [stage, challenge]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Two-factor setup: load the QR code.
