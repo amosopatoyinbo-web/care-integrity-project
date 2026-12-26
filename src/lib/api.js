@@ -56,7 +56,7 @@ export async function getCsrfToken(force = false) {
       credentials: 'include',
     })
     if (res.status === 403) {
-      // Clear cache and retry once
+      if (force) return null // already retried once — do not recurse further
       _csrfToken = null
       _csrfFetchedAt = 0
       return getCsrfToken(true)
