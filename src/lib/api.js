@@ -617,15 +617,15 @@ function isValidImageUrl(url) {
  * account exists. Resolves { key, token, filename, size, contentType, previewUrl }.
  * onProgress receives 0–100. Pass the key + token when creating the record it belongs to.
  */
-function uploadSecureDocument(file, onProgress) {
+async function uploadSecureDocument(file, onProgress) {
+  const csrf = await getCsrfToken().catch(() => null)
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${BASE}/uploads/secure-document`)
     xhr.withCredentials = true
     const token = auth.getAccess()
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
-    // Attach CSRF token for the XHR upload (async, best-effort)
-    getCsrfToken().then(csrf => { if (csrf) xhr.setRequestHeader('X-CSRF-Token', csrf) }).catch(() => {})
+    if (csrf) xhr.setRequestHeader('X-CSRF-Token', csrf)
     xhr.timeout = 120000
     xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)) }
     xhr.onload = () => {
