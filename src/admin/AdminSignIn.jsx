@@ -103,8 +103,8 @@ export default function AdminSignIn() {
   useEffect(() => {
     if (stage !== 'code' || tried.current) return
     tried.current = true
-    // The browser sends the trusted-device cookie automatically; just call the device endpoint.
-    // No localStorage read needed — backend reads the cookie.
+    setBusy(true)
+    adminAuthApi.device(challenge).then(finish).catch(() => {}).finally(() => setBusy(false))
   }, [stage, challenge]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Two-factor setup: load the QR code.
