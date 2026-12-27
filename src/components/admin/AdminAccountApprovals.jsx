@@ -161,7 +161,7 @@ export default function AdminAccountApprovals() {
   return (
     <section className="atq" aria-label="Account approvals">
       <h2 className="atq-title">Account Approvals</h2>
-      <p className="atq-sub">Verify that new professionals and agencies are real before they can use the platform.</p>
+      <p className="atq-sub">Professionals can create a private profile without submitting ID. Identity confirmation is required to share a profile with employers. Agencies need account approval and active access to view shared profiles.</p>
       <div className="ahr-switches">
         <div className={`ahr-switch${on ? ' is-on' : ''}`}>
           <div className="ahr-switch__text">
@@ -177,7 +177,7 @@ export default function AdminAccountApprovals() {
         </div>
       </div>
       <div className="atq-tabs" role="tablist">
-        {[['caregiver', 'Caregivers'], ['agency', 'Agencies']].map(([k, label]) => (
+        {[['caregiver', 'Professionals'], ['agency', 'Agencies']].map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`atq-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>

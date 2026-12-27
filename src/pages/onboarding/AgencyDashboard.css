@@ -494,3 +494,20 @@ a.adb-nav__item { text-decoration: none; box-sizing: border-box; }
 /* Admin dashboard: quick links to billing pages */
 .abl-quicklinks { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
 .abl-quicklinks .btn { min-height: 44px; }
+
+/* Contact email shown to agency after professional accepts */
+.adb-contact-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #f0f7ff;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+.adb-contact-email__label { font-weight: 600; color: var(--trust-blue); }
+.adb-contact-email__value { color: var(--trust-blue); text-decoration: none; }
+.adb-contact-email__value:hover { text-decoration: underline; }
+.adb-contact-email__note { width: 100%; font-size: 0.75rem; color: var(--charcoal-light); }

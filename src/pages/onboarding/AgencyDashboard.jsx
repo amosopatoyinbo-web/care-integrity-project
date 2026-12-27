@@ -110,6 +110,13 @@ function AgencyRequestCard({ req, onUpdated }) {
           {cg.role && <div className="adb-req-card__role">{cg.role}</div>}
           <div className="adb-req-card__meta">{req.reason} · Sent {fmtDate(req.createdAt)}</div>
           {req.caregiverResponse && <div className="adb-caregiver-response">{req.caregiverResponse}</div>}
+        {req.status === 'accepted' && req.caregiverEmail && (
+          <div className="adb-contact-email">
+            <span className="adb-contact-email__label">Contact email:</span>{' '}
+            <a href={`mailto:${req.caregiverEmail}`} className="adb-contact-email__value">{req.caregiverEmail}</a>
+            <span className="adb-contact-email__note">Shared for this hiring process only. Phone numbers remain private.</span>
+          </div>
+        )}
         </div>
         <div className="adb-req-card__side">
           <RequestBadge status={req.status} />
@@ -423,14 +430,14 @@ export default function AgencyDashboard() {
   const STAT_CARDS = [
     { key: 'caregivers',     label: 'Professionals',           value: hiredCaregivers.length,      sub: 'Hired by you',                 color: 'var(--trust-blue)' },
     { key: 'requests',       label: 'Interview Requests',      value: requests.length,             sub: `${pending.length} awaiting`,   color: 'var(--integrity-green)' },
-    { key: 'verifications',  label: 'Employment Verifications',value: pendingVerif.length,         sub: 'Pending review',               color: 'var(--calm-aqua)' },
+    { key: 'verifications',  label: 'Employment Confirmation',value: pendingVerif.length,         sub: 'Pending review',               color: 'var(--calm-aqua)' },
     { key: 'recognition',    label: 'Recognition Given',       value: recognition.length,          sub: 'All time',                     color: 'var(--accent-gold)' },
     { key: 'accountability', label: 'Accountability Reports',  value: accountability.length,       sub: 'Documented',                   color: '#c0392b' },
   ].filter(c => featureOn(c.key))
 
   const QUICK_ACTIONS = [
     { label: 'Browse Professionals',      icon: FiUsers,       to: '/caregivers/browse', primary: true },
-    { label: 'Verify Employment',      icon: FiCheckSquare, tab: 'verifications' },
+    { label: 'Employment Confirmation',   icon: FiCheckSquare, tab: 'verifications' },
     { label: 'Recognize a Professional',  icon: FiAward,       tab: 'recognition' },
     { label: 'Interview Requests',     icon: FiCalendar,    tab: 'requests' },
     { label: 'Accountability Reports', icon: FiFileText,    tab: 'accountability' },
@@ -445,7 +452,7 @@ export default function AgencyDashboard() {
     { key: 'overview',       label: 'Overview' },
     { key: 'caregivers',     label: 'Professionals' },
     { key: 'requests',       label: 'Interview Requests', count: pending.length },
-    { key: 'verifications',  label: 'Employment Verification', count: pendingVerif.length },
+    { key: 'verifications',  label: 'Employment Confirmation', count: pendingVerif.length },
     { key: 'recognition',    label: 'Professional Recognition' },
     { key: 'accountability', label: 'Accountability Reports' },
     { key: 'membership',     label: 'Membership', dot: !!membership?.founding?.canActivate || (!!membership?.required && !membership?.access?.active) },
@@ -661,8 +668,8 @@ export default function AgencyDashboard() {
           {/* ── Verifications ── */}
           {tab === 'verifications' && (
             <div className="adb-panel">
-              <div className="adb-section-title" style={{ marginBottom: 12 }}>Employment Verification</div>
-              <p className="adb-panel__note">Professionals who listed your organization as an employer. Confirm or dispute each position; our verification team reviews your answer with the professional's evidence and makes the final decision.</p>
+              <div className="adb-section-title" style={{ marginBottom: 12 }}>Employment Confirmation</div>
+              <p className="adb-panel__note">A professional has listed your organization as an employer. Please use your records to confirm or dispute the job title and dates shown. Our team reviews your response along with the professional's evidence and makes the final decision.</p>
               {pendingVerif.length > 0 ? pendingVerif.map((item, i) => (
                 <div key={i} className="adb-list-item">
                   <div className="adb-list-item__avatar">{item.caregiverName?.split(' ').map(n=>n[0]).join('') || 'CG'}</div>
@@ -672,24 +679,24 @@ export default function AgencyDashboard() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-green btn-sm" onClick={async () => {
-                      if (!(await confirmDialog({ title: 'Confirm employment?', message: `Confirm that ${item.caregiverName} worked at your organization as ${item.employment?.role}?`, confirmText: 'Confirm employment' }))) return
+                      if (!(await confirmDialog({ title: 'Confirm employment?', message: `Confirm that ${item.caregiverName} worked at your organization as ${item.employment?.role}?`, confirmText: 'Confirm Employment' }))) return
                       try {
                         const res = await verificationApi.action(item.caregiverId, item.employment._id, 'verify')
-                        toast.success(res?.message || 'Thank you. Sent to our verification team.')
+                        toast.success(res?.message || 'Position marked as Employer Confirmed.')
                       } catch (err) { toast.error(err.message || 'Could not send your confirmation.') }
                       loadData()
-                    }}>Confirm employment</button>
+                    }}>Confirm Employment</button>
                     <button className="btn btn-sm" style={{ border: '1.5px solid #c0392b', color: '#c0392b', background: 'transparent' }} onClick={async () => {
                       if (!(await confirmDialog({ title: 'Dispute this position?', message: `Report that ${item.caregiverName}'s listed position is not accurate?`, confirmText: 'Report as inaccurate', danger: true }))) return
                       try {
                         const res = await verificationApi.action(item.caregiverId, item.employment._id, 'dispute')
-                        toast.success(res?.message || 'Thank you. Sent to our verification team.')
+                        toast.success(res?.message || 'Response recorded. Awaiting CIP review.')
                       } catch (err) { toast.error(err.message || 'Could not send your response.') }
                       loadData()
                     }}>Dispute</button>
                   </div>
                 </div>
-              )) : <div className="adb-empty">No pending verifications.</div>}
+              )) : <div className="adb-empty">No employment confirmation requests are waiting for your response.</div>}
             </div>
           )}
 

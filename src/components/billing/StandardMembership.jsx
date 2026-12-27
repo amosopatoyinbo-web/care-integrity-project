@@ -41,7 +41,7 @@ function limitLine(l) {
   if (!l.countable || l.perMonth === null || l.perMonth === undefined) return l.label
   return `${l.label}: ${l.perMonth} ${l.unit}`
 }
-function PackageCard({ p, selected, onSelect, current }) {
+function PackageCard({ p, selected, onSelect, current, sole }) {
   const lines = (p.features?.length ? p.features : (p.limits || []).map(limitLine).filter(Boolean)).slice(0, 6)
   const excluded = (p.limits || []).filter(l => !l.included)
   return (
@@ -49,7 +49,7 @@ function PackageCard({ p, selected, onSelect, current }) {
       <input type="radio" name="mb-package" checked={!!selected} onChange={onSelect} disabled={current} />
       <span className="mb-pkg__head">
         <strong>{p.name}</strong>
-        {p.popular && <span className="mb-pkg__badge"><FiStar aria-hidden="true" /> Most popular</span>}
+        {p.popular && !sole && <span className="mb-pkg__badge"><FiStar aria-hidden="true" /> Most popular</span>}
         {current && <span className="mb-pkg__badge mb-pkg__badge--current">Your package</span>}
       </span>
       <span className="mb-pkg__price">{priceText(p)}</span>
@@ -215,7 +215,7 @@ function Subscribe(props) {
       {s.membershipsOpen && !methods.length && <p className="mb-muted">Online payment is being set up and will be available here shortly.</p>}
       {pkgs.length > 0 && (
         <div className="mb-pkgs" role="radiogroup" aria-label="Packages">
-          {pkgs.map(p => <PackageCard key={p.id} p={p} selected={String(p.id) === String(selected)} onSelect={() => { setSelected(p.id); setOpen(false) }} />)}
+          {pkgs.map(p => <PackageCard key={p.id} p={p} selected={String(p.id) === String(selected)} onSelect={() => { setSelected(p.id); setOpen(false) }} sole={pkgs.length === 1} />)}
         </div>
       )}
       <p className="mb-muted">Subscribing is subject to our <Link to="/terms">Terms of Service</Link> and <Link to="/refund-policy">Refund Policy</Link>.</p>

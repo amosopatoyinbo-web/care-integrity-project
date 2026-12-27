@@ -379,20 +379,20 @@ export default function CaregiverProfileEdit() {
           {profile.role && getCategory(profile.role).credential && (
             <>
               <div className="cp-field">
-                <label className="cp-label">{getCategory(profile.role).credential.label}: {getCategory(profile.role).credential.numberLabel}</label>
-                <input
-                  type="text"
-                  className="cp-input"
-                  value={profile.licenseNumber || ''}
-                  onChange={e => setProfile({ ...profile, licenseNumber: e.target.value })}
-                  placeholder={getCategory(profile.role).credential.numberLabel}
-                />
-                <p className="cp-hint">{getCategory(profile.role).credential.hint}</p>
-              </div>
+                  <label className="cp-label">{getCategory(profile.role).credential.label}: {getCategory(profile.role).credential.numberLabel}</label>
+                  <input
+                    type="text"
+                    className="cp-input"
+                    value={profile.licenseNumber || ''}
+                    onChange={e => setProfile({ ...profile, licenseNumber: e.target.value })}
+                    placeholder={getCategory(profile.role).credential.numberLabel}
+                  />
+                  <p className="cp-hint">You provide this license information. Employers are responsible for checking professional credentials.</p>
+                </div>
               
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div className="cp-field">
-                  <label className="cp-label">Licensing State</label>
+                  <label className="cp-label">Licensing State <span className="cp-optional">(optional)</span></label>
                   <select
                     className="cp-input"
                     value={profile.licensingState}
@@ -406,7 +406,7 @@ export default function CaregiverProfileEdit() {
                 </div>
                 
                 <div className="cp-field">
-                  <label className="cp-label">License Expiry Date</label>
+                  <label className="cp-label">License Expiration Date <span className="cp-optional">(optional)</span></label>
                   <input
                     type="date"
                     className="cp-input"

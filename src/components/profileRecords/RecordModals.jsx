@@ -351,7 +351,9 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
       title={resubmit ? 'Add information' : 'Request Employment Confirmation'}
       subtitle={resubmit
         ? 'More information is needed to complete this confirmation request. Add a document, a note, or an HR contact so the employer can confirm your job title and dates.'
-        : 'The employer will be asked to confirm your job title and dates. A supporting document is only needed when the employer is not on the platform. Your documents are stored privately, can be viewed only by the platform team, and are never shared with an employer without your approval.'}
+        : onPlatform
+          ? 'This employer is on the platform and will be asked to confirm your job title and dates. Adding a supporting document is optional. Your documents are stored privately and are never shared with an employer without your approval.'
+          : 'The employer will be asked to confirm your job title and dates. Upload at least one supporting document for employers not on the platform. Your documents are stored privately and are never shared with an employer without your approval.'}
       onClose={onClose}
       busy={busy}
     >
@@ -367,8 +369,15 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved 
         )}
 
         <div className="rec-field">
-          <span className="rec-field__label">Evidence{!onPlatform && <span className="rec-req" aria-hidden="true"> *</span>}</span>
-          <span className="rec-field__hint">An employment or reference letter, experience certificate, pay stub or W-2 (you can black out amounts). PDF, JPG or PNG.</span>
+          <span className="rec-field__label">
+            {onPlatform ? 'Supporting document (optional)' : 'Evidence'}
+            {!onPlatform && <span className="rec-req" aria-hidden="true"> *</span>}
+          </span>
+          <span className="rec-field__hint">
+            {onPlatform
+              ? 'Adding a supporting document is optional. Employers can see that a document is on file. They can view the document only with your permission.'
+              : 'An employment or reference letter, experience certificate, pay stub or W-2 (you can black out amounts). PDF, JPG or PNG.'}
+          </span>
           {files.map((f, i) => (
             <SecureDocUpload
               key={i}

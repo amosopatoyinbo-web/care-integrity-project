@@ -12,7 +12,10 @@ export function TrustBadge({ status, kind = 'employment', compact = false }) {
     if (kind === 'credential') {
       return <span className="tb tb--verified" title="Credential verified"><FiCheckCircle aria-hidden="true" /> Verified</span>
     }
-    return <span className="tb tb--verified" title="Employment dates and role confirmed by former employer"><FiCheckCircle aria-hidden="true" /> Employment confirmed</span>
+    return <span className="tb tb--verified" title="Employment dates and role confirmed"><FiCheckCircle aria-hidden="true" /> Employment confirmed</span>
+  }
+  if (status === 'employer_confirmed') {
+    return <span className="tb tb--verified" title="Job title and dates confirmed by registered employer"><FiCheckCircle aria-hidden="true" /> Employer Confirmed</span>
   }
   return (
     <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Confirmation in progress' : 'Added by the professional; not yet confirmed by a former employer'}>

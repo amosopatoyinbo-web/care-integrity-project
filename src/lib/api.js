@@ -255,7 +255,9 @@ export const authApi = {
   changePassword: (cur, next)        => api.post('/auth/change-password', { currentPassword: cur, newPassword: next }),
   forgotPassword: (email)            => api.post('/auth/forgot-password', { email }),
   verifyOTP:      (email, otp)       => api.post('/auth/verify-otp', { email, otp }),
-  resetPassword:  (email, verificationToken, newPassword) => api.post('/auth/reset-password', { email, verificationToken, newPassword }),
+  // HIGH-2 fix: The verification token is now delivered as an HttpOnly cookie by /verify-otp.
+  // The frontend never touches the token — just sends email + newPassword; the cookie is attached automatically.
+  resetPassword:  (email, newPassword) => api.post('/auth/reset-password', { email, newPassword }),
 }
 
 /* -- Caregiver endpoints ----------------------------------- */
@@ -413,6 +415,7 @@ export const adminBillingApi = {
   resend:         (id)         => api.post(`/admin/billing/invites/${id}/resend`, {}),
   revoke:         (id)         => api.post(`/admin/billing/invites/${id}/revoke`, {}),
   extend:         (id, days)   => api.post(`/admin/billing/invites/${id}/extend`, { days }),
+  activate:       (id)         => api.post(`/admin/billing/invites/${id}/activate`, {}),
   taxRules:       ()           => api.get('/admin/billing/tax-rules'),
   createTaxRule:  (r)          => api.post('/admin/billing/tax-rules', r),
   updateTaxRule:  (id, r)      => api.put(`/admin/billing/tax-rules/${id}`, r),

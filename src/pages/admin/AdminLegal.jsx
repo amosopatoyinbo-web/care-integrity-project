@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import DOMPurify from 'dompurify'
 import AdminPageShell from '../../components/admin/AdminPageShell'
 import { adminLegalApi } from '../../lib/api'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
@@ -221,7 +222,7 @@ export default function AdminLegal() {
               </label>
               <div className="alg-pane">
                 <span className="alg-pane__label">Preview</span>
-                <div className="alg-preview legal__rendered" dangerouslySetInnerHTML={{ __html: preview || '<p><em>Nothing to preview yet.</em></p>' }} />
+                <div className="alg-preview legal__rendered" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(preview || '<p><em>Nothing to preview yet.</em></p>') }} />
               </div>
             </div>
 
@@ -281,7 +282,7 @@ export default function AdminLegal() {
                   <strong>v{viewing.version} · {viewing.title}</strong>
                   <button type="button" className="btn btn-sm btn-blue-outline" onClick={() => setViewing(null)}>Close</button>
                 </div>
-                <div className="legal__rendered" dangerouslySetInnerHTML={{ __html: viewing.html }} />
+                <div className="legal__rendered" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(viewing.html) }} />
               </div>
             )}
           </section>

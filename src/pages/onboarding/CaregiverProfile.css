@@ -724,6 +724,14 @@
   line-height: 1.5;
 }
 
+/* "(optional)" inline label next to field labels */
+.cp-optional {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--charcoal-light);
+  margin-left: 4px;
+}
+
 .cp-field-warning {
   background: rgba(212,175,55,0.1);
   border: 1px solid rgba(212,175,55,0.3);

@@ -141,6 +141,9 @@ function RespondPanel({ req, onDone, onRefresh }) {
           {message.length}/10 characters minimum
         </span>
       </p>
+      <div className="cgd-privacy-notice" role="note" style={{ fontSize: '0.8rem', color: 'var(--charcoal-light)', background: 'var(--soft-cream)', borderRadius: 6, padding: '8px 12px', marginBottom: 10 }}>
+        <strong>Before you accept:</strong> your email address will be shared with this employer so they can contact you about this opportunity. Your phone number remains private.
+      </div>
       <textarea 
         className="cgd-respond-textarea" 
         rows={4} 
@@ -752,7 +755,15 @@ export default function CaregiverDashboard() {
                     </span>
                     <StatusBadge status={r.status} />
                   </button>
-                )) : <div className="cgd-empty">No interview requests yet. Agencies can find you once your profile is complete.</div>}
+                )) : (
+                  <div className="cgd-empty">
+                    {!profile?.isVisible
+                      ? 'No interview requests yet. Your profile is private. Employers cannot see it.'
+                      : profile?.accountReview?.state === 'submitted' || profile?.accountReview?.state === 'changes_requested'
+                        ? 'No interview requests yet. Your profile remains private while we review your ID.'
+                        : 'No interview requests yet. Approved employers with active access can now see your profile.'}
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -790,7 +801,13 @@ export default function CaregiverDashboard() {
               {requests.length > 0 && requests.filter(REQUEST_TABS.find(t => t.key === reqTab).match).length === 0 && (
                 <div className="cgd-empty">No requests in this category.</div>
               )}              {requests.length === 0 && (
-                <div className="cgd-empty">No interview requests yet. Your profile is visible to agencies who may reach out.</div>
+                <div className="cgd-empty">
+                  {!profile?.isVisible
+                    ? 'No interview requests yet. Your profile is private. Employers cannot see it.'
+                    : profile?.accountReview?.state === 'submitted' || profile?.accountReview?.state === 'changes_requested'
+                      ? 'No interview requests yet. Your profile remains private while we review your ID.'
+                      : 'No interview requests yet. Approved employers with active access can now see your profile.'}
+                </div>
               )}
             </div>
           )}
@@ -846,7 +863,7 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Credentials & Training</h2>
-                <p className="cgd-section-sub">Attach a document to each credential. Documents are stored privately. Agencies only see that a document is on file, and can view it only if you approve.</p>
+                <p className="cgd-section-sub">Adding a supporting document is optional. Employers can see that a document is on file. They can view the document only with your permission.</p>
               </div>
               <DocumentRequestsPanel requests={docRequests} onDecide={decideDocRequest} busyId={docBusy} />
               {profile?.credentials?.length > 0 ? profile.credentials.map(c => (

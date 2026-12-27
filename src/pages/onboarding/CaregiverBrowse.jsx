@@ -174,8 +174,8 @@ export default function CaregiverBrowse() {
   if (filters.location) active.push({ label: `Area: ${filters.location}`, clear: () => set('location', '') })
   if (nearActive) active.push({ label: `${RADII.find(r => r[0] === filters.radius)?.[1] || 'Within 25 miles'} of ${debouncedNear}${filters.travelCovers ? ' (willing to travel)' : ''}`, clear: () => setFilters(f => ({ ...f, near: '', travelCovers: false })) })
   if (filters.license) active.push({ label: 'License on file', clear: () => set('license', false) })
-  if (filters.verified) active.push({ label: 'Verified employment', clear: () => set('verified', false) })
-  if (filters.verifiedCreds) active.push({ label: 'Verified credentials', clear: () => set('verifiedCreds', false) })
+  if (filters.verified) active.push({ label: 'Employer-confirmed employment', clear: () => set('verified', false) })
+  if (filters.verifiedCreds) active.push({ label: 'Credential documents on file', clear: () => set('verifiedCreds', false) })
   const clearAll = () => { setFilters(EMPTY); setQ('') }
 
   const totalPages = Math.ceil(total / PAGE_SIZE)
@@ -250,9 +250,9 @@ export default function CaregiverBrowse() {
       <ChipFilter label="Shift Availability" options={PREFERRED_SHIFT_OPTIONS} selected={filters.shifts} onToggle={v => toggle('shifts', v)} />
 
       <fieldset className="cbs-checks">
-        <legend className="cbs-field__label">Verification</legend>
-        <label className="cbs-check"><input type="checkbox" checked={filters.verified} onChange={e => set('verified', e.target.checked)} /> Verified employment history</label>
-        <label className="cbs-check"><input type="checkbox" checked={filters.verifiedCreds} onChange={e => set('verifiedCreds', e.target.checked)} /> Verified credentials</label>
+        <legend className="cbs-field__label">Employment &amp; Credentials</legend>
+        <label className="cbs-check"><input type="checkbox" checked={filters.verified} onChange={e => set('verified', e.target.checked)} /> Employer-confirmed employment</label>
+        <label className="cbs-check"><input type="checkbox" checked={filters.verifiedCreds} onChange={e => set('verifiedCreds', e.target.checked)} /> Credential documents on file</label>
         <label className="cbs-check"><input type="checkbox" checked={filters.license} onChange={e => set('license', e.target.checked)} /> License / certification number on file</label>
       </fieldset>
 

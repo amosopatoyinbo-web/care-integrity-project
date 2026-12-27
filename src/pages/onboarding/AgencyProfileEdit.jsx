@@ -36,6 +36,7 @@ export default function AgencyProfileEdit() {
   const [logoPreview, setLogoPreview] = useState('')
   const [uploadedUrl, setUploadedUrl] = useState('')
   const [logoStatus, setLogoStatus] = useState('') // '' | 'uploading' | 'saved'
+  const [websiteError, setWebsiteError] = useState('')
 
   // Load existing profile
   useEffect(() => {
@@ -92,11 +93,54 @@ export default function AgencyProfileEdit() {
     }
   }
 
+  // Normalize a website value: prepend https:// if the user omitted the scheme.
+  function normalizeWebsite(value) {
+    const trimmed = value.trim()
+    if (!trimmed) return trimmed
+    if (/^https?:\/\//i.test(trimmed)) return trimmed
+    return 'https://' + trimmed
+  }
+
+  // Returns an error string if the URL is invalid, or '' if it is fine.
+  function validateWebsite(value) {
+    if (!value) return '' // optional field
+    try {
+      const url = new URL(value)
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        return 'Please enter a valid website address (e.g. https://yourwebsite.com).'
+      }
+      return ''
+    } catch {
+      return 'Please enter a valid website address (e.g. https://yourwebsite.com).'
+    }
+  }
+
+  function handleWebsiteBlur() {
+    const normalized = normalizeWebsite(profile.website)
+    if (normalized !== profile.website) {
+      setProfile(prev => ({ ...prev, website: normalized }))
+    }
+    setWebsiteError(validateWebsite(normalized))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     setSaving(true)
     setError('')
     setSuccess(false)
+
+    // Normalize and validate the website before submitting
+    const normalizedWebsite = normalizeWebsite(profile.website)
+    const wsError = validateWebsite(normalizedWebsite)
+    if (wsError) {
+      setWebsiteError(wsError)
+      setSaving(false)
+      // Scroll the website field into view
+      document.getElementById('sec-website')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    // Apply normalized value so the API receives a full URL
+    const submittedProfile = { ...profile, website: normalizedWebsite }
 
     try {
       // Upload new logo if provided
@@ -141,20 +185,20 @@ export default function AgencyProfileEdit() {
 
       // Update profile
       const updatedProfile = await agencyApi.updateMe({
-        name: profile.name,
-        orgType: profile.orgType,
-        location: profile.location,
-        zipCode: profile.zipCode ?? undefined,
-        serviceArea: profile.serviceArea,
-        website: profile.website,
-        yearEstablished: profile.yearEstablished,
-        size: profile.size,
-        description: profile.description,
+        name: submittedProfile.name,
+        orgType: submittedProfile.orgType,
+        location: submittedProfile.location,
+        zipCode: submittedProfile.zipCode ?? undefined,
+        serviceArea: submittedProfile.serviceArea,
+        website: submittedProfile.website,
+        yearEstablished: submittedProfile.yearEstablished,
+        size: submittedProfile.size,
+        description: submittedProfile.description,
         logoUrl,
-        careTypes: profile.careTypes,
-        serviceAreas: profile.serviceAreas,
-        settings: profile.settings,
-        focus: profile.focus,
+        careTypes: submittedProfile.careTypes,
+        serviceAreas: submittedProfile.serviceAreas,
+        settings: submittedProfile.settings,
+        focus: submittedProfile.focus,
       })
 
       // ?? KEY FIX: Update local state with server response
@@ -303,14 +347,24 @@ export default function AgencyProfileEdit() {
 
           {/* Website */}
           <div id="sec-website" className="ob-field">
-            <label className="ob-label">Website</label>
+            <label className="ob-label" htmlFor="website">Website</label>
             <input
-              type="url"
-              className="ob-input"
+              id="website"
+              type="text"
+              className={`ob-input${websiteError ? ' ob-input--error' : ''}`}
               value={profile.website}
-              onChange={e => setProfile({ ...profile, website: e.target.value })}
+              onChange={e => {
+                setProfile({ ...profile, website: e.target.value })
+                if (websiteError) setWebsiteError('')
+              }}
+              onBlur={handleWebsiteBlur}
               placeholder="https://yourwebsite.com"
+              autoComplete="url"
+              inputMode="url"
             />
+            {websiteError && (
+              <p className="ob-field-error" role="alert" aria-live="polite">{websiteError}</p>
+            )}
           </div>
 
           {/* Year Established */}

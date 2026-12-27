@@ -6,7 +6,9 @@ import './Login.css'
 export default function ResetPassword() {
   const [params]    = useSearchParams()
   const navigate    = useNavigate()
-  const token       = params.get('token') || ''
+  // HIGH-2 fix: The token is no longer passed in the URL.
+  // It is stored as an HttpOnly cookie set by /verify-otp and sent automatically.
+  // We only need the email from the URL (used for the DB lookup on reset).
   const email       = params.get('email') || ''
 
   const [password,  setPassword]  = useState('')
@@ -15,7 +17,7 @@ export default function ResetPassword() {
   const [error,     setError]     = useState('')
   const [loading,   setLoading]   = useState(false)
 
-  const invalidLink = !token || !email
+  const invalidLink = !email
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -30,7 +32,8 @@ export default function ResetPassword() {
     }
     setLoading(true)
     try {
-      await authApi.resetPassword(token, email, password)
+      // Token is sent automatically via the HttpOnly cookie set after OTP verification
+      await authApi.resetPassword(email, password)
       setDone(true)
     } catch (err) {
       setError(err.message || 'This link is invalid or has expired. Please request a new one.')

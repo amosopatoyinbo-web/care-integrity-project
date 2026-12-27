@@ -32,6 +32,14 @@ export default function AdminFoundingInvites() {
   async function act(inv, kind) {
     let days
     if (kind === 'revoke' && !(await confirmDialog({ title: 'Revoke this invitation?', message: inv.status === 'activated' ? `${inv.agency?.name || inv.email}'s Founding access ends immediately.` : 'The invitation link stops working.', confirmText: 'Revoke', danger: true }))) return
+    if (kind === 'activate') {
+      const ok = await confirmDialog({
+        title: `Activate Founding pilot for ${inv.agency?.name || inv.email}?`,
+        message: 'This starts their 30-day complimentary period immediately. Only activate after the agency is approved and has accepted the Employer Membership Agreement.',
+        confirmText: 'Activate pilot',
+      })
+      if (!ok) return
+    }
     if (kind === 'extend') {
       const v = await promptDialog({ title: 'Extend Founding access', label: 'Number of days to add (1–90)', required: true, confirmText: 'Extend', defaultValue: '7' })
       if (v === null) return
@@ -40,7 +48,10 @@ export default function AdminFoundingInvites() {
     }
     setBusy(inv._id)
     try {
-      const r = kind === 'resend' ? await adminBillingApi.resend(inv._id) : kind === 'revoke' ? await adminBillingApi.revoke(inv._id) : await adminBillingApi.extend(inv._id, days)
+      const r = kind === 'resend' ? await adminBillingApi.resend(inv._id)
+        : kind === 'revoke' ? await adminBillingApi.revoke(inv._id)
+        : kind === 'activate' ? await adminBillingApi.activate(inv._id)
+        : await adminBillingApi.extend(inv._id, days)
       toast.success(r.message || 'Done.')
       load()
     } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
@@ -52,7 +63,8 @@ export default function AdminFoundingInvites() {
         <h2 className="atq-title">Invite an agency</h2>
         <p className="atq-sub">
           The agency receives an email with a personal link. New agencies are recognised when they register with that link or email;
-          agencies that already have an account just sign in. Their {data?.days || 30} complimentary days start when they click Activate.
+          agencies that already have an account just sign in. Their {data?.days || 30} complimentary days start when an administrator
+          activates the pilot after the agency is approved and has accepted the Employer Membership Agreement.
           {data && <> <strong>{data.activeCount} of {data.cap}</strong> Founding places are in use.</>}
         </p>
         <form className="abl-form" onSubmit={send} noValidate>
@@ -88,6 +100,7 @@ export default function AdminFoundingInvites() {
                     <td>
                       <div className="abl-actions">
                         {['sent', 'registered'].includes(inv.status) && <button type="button" className="btn btn-sm btn-outline" disabled={busy === inv._id} onClick={() => act(inv, 'resend')}>Resend</button>}
+                        {inv.status === 'registered' && <button type="button" className="btn btn-sm btn-green" disabled={busy === inv._id} onClick={() => act(inv, 'activate')}>Activate Pilot</button>}
                         {['activated', 'ended'].includes(inv.status) && <button type="button" className="btn btn-sm btn-outline" disabled={busy === inv._id} onClick={() => act(inv, 'extend')}>Extend</button>}
                         {['sent', 'registered', 'activated'].includes(inv.status) && <button type="button" className="btn btn-sm atq-danger" disabled={busy === inv._id} onClick={() => act(inv, 'revoke')}>Revoke</button>}
                       </div>

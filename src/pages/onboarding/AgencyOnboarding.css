@@ -322,3 +322,27 @@
 
 /* Official tagline in the registration header */
 .ob-page__brand-tagline { margin: 2px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--trust-blue, #0f4c81); }
+
+/* Inline field hint (e.g. ZIP helper text) */
+.ob-hint {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+/* Inline field validation error */
+.ob-field-error {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #c0392b;
+  font-weight: 500;
+}
+
+/* Input error state */
+.ob-input--error {
+  border-color: #c0392b !important;
+  outline-color: #c0392b;
+}
+.ob-input--error:focus {
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+}

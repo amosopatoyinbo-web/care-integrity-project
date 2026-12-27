@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import DOMPurify from 'dompurify'
 import { legalApi } from '../lib/api'
 import './Legal.css'
 
 /* Public legal page (Terms, Privacy, Refund Policy, Legal Notice).
    Content is managed by admins at /admin/legal and arrives as sanitized HTML from the API.
-   If the API cannot be reached, the built-in `Fallback` page is shown when one exists. */
+   If the API cannot be reached, the built-in `Fallback` page is shown when one exists.
+   MED-1: DOMPurify provides a client-side safety net on top of the server-side sanitize-html. */
 const cache = {}
 
 /* A leading "*Effective Date: ...*" line is shown in the hero, like the original pages. */
@@ -49,7 +51,7 @@ export default function LegalPage({ slug, title, Fallback }) {
                   <a className="legal__link" href={page.pdfUrl} target="_blank" rel="noopener noreferrer">Download this page as a PDF</a>
                 </p>
               )}
-              <div className="legal__rendered" dangerouslySetInnerHTML={{ __html: body }} />
+              <div className="legal__rendered" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(body) }} />
             </>
           ) : failed ? (
             <div className="legal__state" role="alert">

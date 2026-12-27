@@ -151,7 +151,10 @@ export default function ForgotPassword() {
 
     try {
       const response = await authApi.verifyOTP(email, otpCode)
-      setVerificationToken(response.verificationToken)
+      // HIGH-2 fix: The backend now delivers the verification token as an HttpOnly cookie.
+      // We no longer store it in state — just track that verification succeeded.
+      void response // response has { message, expiresIn } only
+      setVerificationToken('verified') // flag to show password step (no actual token stored)
       // Move to password reset step (we'll handle this in the UI)
     } catch (err) {
       const errorMsg = err.message || 'Invalid OTP code. Please try again.'
@@ -218,7 +221,9 @@ export default function ForgotPassword() {
     setResetError('')
 
     try {
-      await authApi.resetPassword(email, verificationToken, newPassword)
+      // HIGH-2 fix: Token is now sent automatically via the HttpOnly cookie set by /verify-otp.
+      // We only pass email and newPassword.
+      await authApi.resetPassword(email, newPassword)
       setResetSuccess(true)
       // Redirect to login after 3 seconds
       setTimeout(() => navigate(loginPath), 3000)
