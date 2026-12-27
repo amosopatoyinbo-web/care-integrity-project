@@ -420,15 +420,16 @@ export default function CaregiverProfileEdit() {
 
           {/* Service Area */}
           <div className="cp-field">
-            <label className="cp-label">Service Area *</label>
+            <label className="cp-label">Service Area (City and State) *</label>
             <input
               type="text"
               className="cp-input"
               value={profile.serviceArea}
               onChange={e => setProfile({ ...profile, serviceArea: e.target.value })}
-              placeholder="e.g., Greater Seattle Area"
+              placeholder="e.g., Georgetown, KY"
               required
             />
+            <small className="cp-hint">Enter your city and state. This is shown on your profile and in search results.</small>
           </div>
           {/* ZIP code (distance search) */}
           <div className="cp-field">
@@ -440,9 +441,9 @@ export default function CaregiverProfileEdit() {
               className="cp-input"
               value={profile.zipCode || ''}
               onChange={e => setProfile({ ...profile, zipCode: e.target.value.replace(/\D/g, '').slice(0, 5) })}
-              placeholder="e.g., 40202"
+              placeholder="e.g., 40324"
             />
-            <small className="cp-hint">Lets agencies find you in distance searches. Only the approximate area is used; your ZIP is not shown on your profile.</small>
+            <small className="cp-hint">Used for distance searches only. Your ZIP code is never shown on your profile.</small>
           </div>
 
           {/* Years of Experience */}

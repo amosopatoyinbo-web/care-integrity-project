@@ -195,11 +195,11 @@ function Step2({ data, set, validationErrors, onRoleChange }) {
       <Field label="Years of Experience" id="years" required error={validationErrors.years}>
         <Select id="years" options={['Less than 1 year', '1–2 years', '3–5 years', '6–10 years', '10+ years']} value={data.years} onChange={v => set('years', v)} />
       </Field>
-      <Field label="Primary Service Area" id="serviceArea" required hint="City, region, or zip code." error={validationErrors.serviceArea}>
-        <Input id="serviceArea" placeholder="e.g. Seattle, WA" value={data.serviceArea} onChange={v => set('serviceArea', v)} />
+      <Field label="Service Area (City and State)" id="serviceArea" required hint="Enter your city and state. This is shown on your profile and in search results." error={validationErrors.serviceArea}>
+        <Input id="serviceArea" placeholder="e.g. Georgetown, KY" value={data.serviceArea} onChange={v => set('serviceArea', v)} />
       </Field>
-      <Field label="ZIP Code" id="zipCode" required hint="5-digit US ZIP. Used for distance search; only the approximate area is shown." error={validationErrors.zipCode}>
-        <Input id="zipCode" placeholder="e.g. 40202" value={data.zipCode || ''} onChange={v => set('zipCode', v.replace(/\D/g, '').slice(0, 5))} />
+      <Field label="ZIP Code" id="zipCode" required hint="5-digit US ZIP. Used for distance search only — never shown on your profile." error={validationErrors.zipCode}>
+        <Input id="zipCode" placeholder="e.g. 40324" value={data.zipCode || ''} onChange={v => set('zipCode', v.replace(/\D/g, '').slice(0, 5))} />
       </Field>
       <Field label="Professional Bio" id="bio" hint="Appears on your public profile.">
         <Textarea id="bio" placeholder="I am a dedicated professional with a passion for..." value={data.bio} onChange={v => set('bio', v)} rows={4} />

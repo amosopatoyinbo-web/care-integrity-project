@@ -30,15 +30,15 @@ export function useMembership() {
   return [s, setS, load]
 }
 
-/* Short banner for the overview when access is blocked or Founding can be activated. */
+/* Short banner for the overview when access is blocked or Founding is pending admin activation. */
 export function MembershipBanner({ s, onOpen }) {
   if (!s) return null
-  if (s.founding?.canActivate) {
+  if (s.founding?.canActivate || s.founding?.status === 'registered') {
     return (
       <div className="mb-banner mb-banner--invite" role="status">
         <FiAward aria-hidden="true" />
-        <span>You have a Founding Agency invitation: complimentary access is ready to activate.</span>
-        <button type="button" className="btn btn-sm btn-blue" onClick={onOpen}>Activate</button>
+        <span>You have a Founding Agency invitation. An administrator will activate your pilot once your account is approved and your agreement is on file.</span>
+        <button type="button" className="btn btn-sm btn-blue" onClick={onOpen}>View details</button>
       </div>
     )
   }
@@ -64,38 +64,8 @@ export function MembershipBanner({ s, onOpen }) {
 }
 
 export default function MembershipPanel({ s, onChange }) {
-  const [busy, setBusy] = useState(false)
-  const [agreementDocs, setAgreementDocs] = useState(null)
-  const [agreementChecked, setAgreementChecked] = useState(false)
-
-  useEffect(() => {
-    if (s?.founding?.status !== 'registered') return
-    fetch('/api/legal')
-      .then(r => r.json())
-      .then(pages => {
-        const relevant = (Array.isArray(pages) ? pages : Object.values(pages))
-          .filter(p => ['professional-agreement', 'code-of-conduct'].includes(p.slug))
-        setAgreementDocs(relevant)
-      })
-      .catch(() => setAgreementDocs([]))
-  }, [s?.founding?.status])
-
   if (!s) return <div className="mb-panel"><p className="mb-muted">Loading membership…</p></div>
   const a = s.access || {}
-
-  async function activate() {
-    const ok = await confirmDialog({
-      title: 'Activate your Founding membership?',
-      message: 'Your complimentary period starts now and ends automatically. No payment details are needed and nothing is charged.',
-      confirmText: 'Activate now',
-    })
-    if (!ok) return
-    setBusy(true)
-    try {
-      onChange(await billingApi.activate())
-      toast.success('Founding membership activated. Welcome!')
-    } catch (e) { toast.error(e.message || 'Could not activate.') } finally { setBusy(false) }
-  }
 
   const planName = s.plan?.name || 'Standard Employer Membership'
   return (
@@ -117,35 +87,11 @@ export default function MembershipPanel({ s, onChange }) {
       {s.founding?.status === 'registered' && (
         <section className="mb-card mb-card--invite">
           <h3><FiAward aria-hidden="true" /> Founding Agency invitation</h3>
-          <p>You've been invited to the Founding Agency program: complimentary access to professional search, profile viewing and interview requests. The period starts when you activate it.</p>
+          <p>You have been invited to the Founding Agency program: complimentary access to professional search, profile viewing and interview requests for 30 days.</p>
           {s.founding.blockedReason === 'ACCOUNT_NOT_APPROVED'
-            ? <p className="mb-warn">You can activate it as soon as our team approves your account.</p>
-            : (
-              <>
-                {agreementDocs && agreementDocs.length > 0 && (
-                  <div className="mb-agreement-step">
-                    <p>Before activating, please review and accept the following agreements:</p>
-                    <ul>
-                      {agreementDocs.map(doc => (
-                        <li key={doc.slug}><Link to={doc.path}>{doc.title}</Link></li>
-                      ))}
-                    </ul>
-                    <label className="ob-checkbox">
-                      <input type="checkbox" checked={agreementChecked} onChange={e => setAgreementChecked(e.target.checked)} />
-                      <span>I have read and agree to the above documents as part of the Founding Agency program.</span>
-                    </label>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-blue"
-                  disabled={busy || (agreementDocs && agreementDocs.length > 0 && !agreementChecked)}
-                  onClick={activate}
-                >
-                  {busy ? 'Activating…' : 'Activate Founding membership'}
-                </button>
-              </>
-            )}
+            ? <p className="mb-warn">Your account is pending approval. An administrator will activate your pilot once your account is approved and your Employer Membership Agreement is on file.</p>
+            : <p className="mb-warn">Your Founding pilot will be activated by an administrator once your account is approved and your Employer Membership Agreement is on file. No action is needed from you at this stage.</p>
+          }
         </section>
       )}
 
