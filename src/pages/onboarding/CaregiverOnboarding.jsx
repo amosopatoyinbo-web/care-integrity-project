@@ -601,7 +601,7 @@ export default function CaregiverOnboarding() {
       console.log('[CaregiverOnboarding] Registration complete!')
       
       // Step 4: Upload photo and any deferred secure documents NOW that we have auth tokens.
-      let updatedProfile = null  // FIX: Declare outside if block
+      let updatedProfile = null
       
       if (s2.photo) {
         console.log('[CaregiverOnboarding] Uploading profile photo with auth token...')
@@ -613,8 +613,8 @@ export default function CaregiverOnboarding() {
           await caregiverApi.updateMe({ photoUrl: url })
           console.log('[CaregiverOnboarding] Profile updated with photo')
           
-          // Fetch the updated profile to pass to navigation
-          updatedProfile = await caregiverApi.getMe()  // FIX: Assign to outer variable
+          // Always fetch updated profile after photo upload so navigation carries the photo URL
+          updatedProfile = await caregiverApi.getMe()
           console.log('[CaregiverOnboarding] Fetched updated profile with photo')
         } catch (photoErr) {
           console.error('[CaregiverOnboarding] Photo upload failed (non-fatal):', photoErr.message)
@@ -685,13 +685,10 @@ export default function CaregiverOnboarding() {
         }
       }
       if (notSaved.length) {
-        // The account exists; tell the user exactly what to re-add from the dashboard.
-        // Toast stays visible after the redirect to the profile page.
         toast.error(`Your account was created, but we could not save: ${notSaved.join(', ')}.\n\nPlease add ${notSaved.length === 1 ? 'it' : 'them'} again from your dashboard (Credentials & Training / Employment History).`, { duration: 15000 })
       }
-      if (notSaved.length || s4.credentials.length || s4.employment.length) {
-        try { updatedProfile = await caregiverApi.getMe() } catch { /* keep earlier profile */ }
-      }
+      // Always fetch the final profile so navigation carries the latest data including photo
+      try { updatedProfile = await caregiverApi.getMe() } catch { /* keep earlier profile */ }
 
       // Step 7: Navigate to profile page with updated profile data (FIXED)
       console.log('[CaregiverOnboarding] Navigating to profile page...')

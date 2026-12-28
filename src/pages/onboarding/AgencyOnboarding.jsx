@@ -460,6 +460,7 @@ export default function AgencyOnboarding() {
       // Step 4: NOW upload files with authentication (optional, non-blocking)
       let logoUrl = ''
       let verificationDocUrl = ''
+      let updatedProfile = null
       
       if (s2.logo) {
         try {
@@ -471,6 +472,10 @@ export default function AgencyOnboarding() {
           // Update profile with logo URL
           await agencyApi.updateMe({ logoUrl })
           console.log('[AgencyOnboarding] Profile updated with logo')
+
+          // Fetch updated profile so navigation carries the logo URL
+          updatedProfile = await agencyApi.getMe()
+          console.log('[AgencyOnboarding] Fetched updated profile with logo')
         } catch (logoErr) {
           console.warn('[AgencyOnboarding] Logo upload failed:', logoErr.message)
           console.warn('[AgencyOnboarding] Continuing anyway - user can upload logo later')
@@ -528,9 +533,13 @@ export default function AgencyOnboarding() {
         }
       }
 
-      // Step 5: Navigate to dashboard
+      // Step 5: Navigate to dashboard with updated profile
       console.log('[AgencyOnboarding] Registration complete! Navigating to dashboard...')
-      navigate('/agency/dashboard')
+      // Always fetch final profile if not already fetched (e.g. no logo uploaded)
+      if (!updatedProfile) {
+        try { updatedProfile = await agencyApi.getMe() } catch { /* navigate without state */ }
+      }
+      navigate('/agency/dashboard', updatedProfile ? { state: { updatedProfile, setupPending: true } } : {})
       
     } catch (err) {
       console.error('[AgencyOnboarding] Registration error:', err)
