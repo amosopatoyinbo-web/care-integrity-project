@@ -587,9 +587,9 @@ export default function CaregiverOnboarding() {
       })
       console.log('[CaregiverOnboarding] Registration response:', registrationResponse)
 
-      const { user, accessToken, refreshToken } = registrationResponse
+      const { user, accessToken } = registrationResponse
 
-      if (!accessToken || !refreshToken || !user) {
+      if (!accessToken || !user) {
         throw new Error('Registration succeeded but tokens were not returned. Please contact support.')
       }
 
