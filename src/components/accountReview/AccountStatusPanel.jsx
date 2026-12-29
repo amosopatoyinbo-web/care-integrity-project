@@ -65,27 +65,27 @@ export default function AccountStatusPanel({ type, onStatus }) {
         <div>
           <h2 className="acr-panel__title">
             {s.state === 'submitted'
-              ? (type === 'agency' ? 'Account review in progress' : 'Your identity is under review')
+              ? (type === 'agency' ? 'Account review in progress' : 'Identity confirmation in progress')
               : s.state === 'rejected'
               ? (type === 'agency' ? 'Account was not approved' : 'Identity confirmation was not approved')
               : s.state === 'changes_requested'
               ? 'Supporting documents needed'
-              : (type === 'agency' ? 'Account Pending Review' : 'Make Your Profile Visible to Employers')}
+              : (type === 'agency' ? 'Account Pending Review' : 'Optional: Add Identity Confirmation')}
           </h2>
           <p className="acr-panel__text">
             {s.state === 'submitted'
               ? (type === 'agency'
                   ? 'Our team is reviewing your account. We will confirm your business registration through the state Secretary of State registry and notify you by email once your account is approved. You can complete your profile in the meantime.'
-                  : STATE_TEXT.submitted)
+                  : 'Your documents are with our team. We will email you once your identity is confirmed. You can continue using your profile while this is in progress.')
               : s.state === 'rejected'
-              ? (type === 'agency' ? 'Our team was unable to approve your account. Please contact support if you believe this is a mistake.' : STATE_TEXT.rejected)
+              ? (type === 'agency' ? 'Our team was unable to approve your account. Please contact support if you believe this is a mistake.' : 'Our team was unable to confirm your identity from the documents provided. Please contact support if you believe this is a mistake.')
               : s.state === 'changes_requested'
               ? (type === 'agency'
                   ? 'Our team was unable to confirm your business registration through the state registry. Please upload the requested documents so we can complete your account review.'
-                  : STATE_TEXT.changes_requested)
+                  : 'Our team needs a few changes before we can confirm your identity.')
               : type === 'agency'
               ? 'Your account is pending review. Our team will verify your business information and notify you once approved.'
-              : 'Your profile is currently private. You can complete, edit and save your profile at any time. When you\'re ready to connect with employers, submit your government-issued photo ID for identity confirmation. Once your identity is confirmed and you have chosen to share your profile, it will become visible to approved employers with active network access.'}
+              : 'Uploading a government-issued photo ID is optional and adds an identity confirmation badge to your profile. You can also do this later from your dashboard at any time.'}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}
         </div>
@@ -153,10 +153,9 @@ export default function AccountStatusPanel({ type, onStatus }) {
           )}
           {s.state !== 'submitted' && (
             <div className="acr-actions">
-              <button type="button" className="btn btn-green" disabled={busy || anyUploading || !s.complete} onClick={submit}>
-                {busy ? 'Submitting…' : type === 'caregiver' ? 'Make My Profile Visible' : 'Submit for review'}
+              <button type="button" className="btn btn-green" disabled={busy || anyUploading} onClick={submit}>
+                {busy ? 'Submitting…' : 'Make My Profile Visible'}
               </button>
-              {!s.complete && <span className="acr-slot__hint">Still needed: {[...s.missing.map(m => m.label), ...(s.missingFields.includes('licenseNumber') ? ['licence number'] : [])].join(', ')}.</span>}
             </div>
           )}
           </>

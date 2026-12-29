@@ -11,12 +11,11 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
   return (
     <div className="acr-reg">
       <div className="acr-reg__head">
-        <h3 className="acr-reg__title">Identity verification</h3>
+        <h3 className="acr-reg__title">Supporting documents <span style={{ fontWeight: 400, fontSize: '0.85rem', color: '#666' }}>(all optional)</span></h3>
         <p className="acr-reg__sub">
           {type === 'agency'
-            ? 'To keep professionals safe, every agency is verified before using the platform. Upload your business registration document and a state licence or IRS EIN letter.'
-            : 'You can save a private profile without uploading ID. If you choose to share your profile with approved employers, we will ask for a government-issued photo ID to confirm your identity.'}
-          {' '}You can also complete this later from your dashboard.
+            ? 'All documents are optional. CIP will confirm your business registration through your state\'s Secretary of State registry. If we cannot confirm online, we may request a document before approving your account.'
+            : 'Uploading ID is optional. You can share your profile with employers without uploading documents. If you choose to add a government-issued photo ID, it adds an identity confirmation badge to your profile. You can upload from your dashboard at any time.'}
         </p>
       </div>
       <label className="acr-consent">
@@ -27,9 +26,7 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
         <div key={kind} className="acr-slot">
           <span className="acr-slot__label">
             {DOC_INFO[kind].label}
-            {type === 'agency' && (kind === 'state_license' || kind === 'ein_letter')
-              ? <span className="acr-slot__either"> (licence or EIN letter)</span>
-              : <span className="acr-req" aria-hidden="true"> *</span>}
+            <span className="acr-slot__either"> (optional)</span>
           </span>
           <span className="acr-slot__hint">{DOC_INFO[kind].hint}</span>
           {consent

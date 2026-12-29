@@ -1,5 +1,5 @@
 /* Account verification documents shown during registration and on the dashboards.
-   The server decides what is required (GET /account-review/me); these are display texts. */
+   All documents are optional — the server never requires uploads to access any feature. */
 export const DOC_INFO = {
   id_front: { label: 'Government photo ID — front', hint: "Driver's licence, state ID card or passport photo page." },
   id_back: { label: 'Government photo ID — back', hint: 'Back of the same card. For a passport, upload the signature page.' },
@@ -15,14 +15,14 @@ export const CONSENT_TEXT =
   'I consent to The Care Integrity Project reviewing these documents to confirm my identity only. ' +
   'Only the platform team can see them. Photo ID images are deleted 30 days after the review decision.'
 
-/* Documents to collect at registration (before the account exists). */
+/* Documents shown during registration (all optional). */
 export function registrationKinds(type, { licensed } = {}) {
-  if (type === 'agency') return ['rep_id_front', 'rep_id_back', 'state_license', 'ein_letter']
+  if (type === 'agency') return ['business_registration', 'state_license', 'ein_letter']
   return ['id_front', 'id_back', ...(licensed ? ['credential'] : [])]
 }
 
 export const STATE_TEXT = {
-  submitted: 'Your documents are with our team. We will email you once your identity is confirmed.',
+  submitted: 'Your documents are with our team. We will email you once your identity is confirmed. You can continue using your profile in the meantime.',
   changes_requested: 'Our team needs a few changes before we can confirm your identity.',
-  rejected: 'Your identity could not be confirmed.',
+  rejected: 'Your identity could not be confirmed from the documents provided. Please contact support if you believe this is a mistake.',
 }

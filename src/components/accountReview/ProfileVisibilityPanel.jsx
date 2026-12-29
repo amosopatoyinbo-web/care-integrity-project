@@ -36,16 +36,7 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     setBusy(true)
     try {
       const res = await caregiverApi.setVisibility(true)
-      if (res.requiresIdentity) {
-        // Do NOT collapse the panel before the refresh completes — avoids a gap where
-        // neither this panel nor AccountStatusPanel is visible.
-        await onRefresh?.()
-        // After refresh the parent re-renders: if inReview becomes true this component
-        // unmounts naturally. Only show the guidance toast if we are still mounted.
-        if (mountedRef.current) {
-          toast.info('Please scroll up — your identity confirmation section is now ready.')
-        }
-      } else if (res.isVisible) {
+      if (res.isVisible) {
         toast.success('Your profile is now visible to approved employers.')
         await onRefresh?.()
       }
@@ -136,8 +127,8 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
           <p>
             Your profile is currently private. You can complete, edit and save your profile at any time.
             When you&apos;re ready to connect with employers, click &ldquo;Make My Profile Visible&rdquo; above.
-            You will be asked to submit your government-issued photo ID for identity confirmation.
-            Once your identity is confirmed, your profile will become visible to approved employers with active network access.
+            Your profile will become visible to approved employers with active network access.
+            You can optionally upload a government-issued photo ID from your dashboard to add an identity confirmation badge.
           </p>
         </div>
       )}
