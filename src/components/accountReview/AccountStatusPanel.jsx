@@ -65,20 +65,26 @@ export default function AccountStatusPanel({ type, onStatus }) {
         <div>
           <h2 className="acr-panel__title">
             {s.state === 'submitted'
-              ? 'Your identity is under review'
+              ? (type === 'agency' ? 'Account review in progress' : 'Your identity is under review')
               : s.state === 'rejected'
-              ? 'Identity confirmation was not approved'
-              : 'Make Your Profile Visible to Employers'}
+              ? (type === 'agency' ? 'Account was not approved' : 'Identity confirmation was not approved')
+              : s.state === 'changes_requested'
+              ? 'Supporting documents needed'
+              : (type === 'agency' ? 'Account Pending Review' : 'Make Your Profile Visible to Employers')}
           </h2>
           <p className="acr-panel__text">
             {s.state === 'submitted'
-              ? STATE_TEXT.submitted
+              ? (type === 'agency'
+                  ? 'Our team is reviewing your account. We will confirm your business registration through the state Secretary of State registry and notify you by email once your account is approved. You can complete your profile in the meantime.'
+                  : STATE_TEXT.submitted)
               : s.state === 'rejected'
-              ? STATE_TEXT.rejected
+              ? (type === 'agency' ? 'Our team was unable to approve your account. Please contact support if you believe this is a mistake.' : STATE_TEXT.rejected)
               : s.state === 'changes_requested'
-              ? STATE_TEXT.changes_requested
+              ? (type === 'agency'
+                  ? 'Our team was unable to confirm your business registration through the state registry. Please upload the requested documents so we can complete your account review.'
+                  : STATE_TEXT.changes_requested)
               : type === 'agency'
-              ? 'Until then you can complete your profile, but you cannot search professionals or send requests.'
+              ? 'Your account is pending review. Our team will verify your business information and notify you once approved.'
               : 'Your profile is currently private. You can complete, edit and save your profile at any time. When you\'re ready to connect with employers, submit your government-issued photo ID for identity confirmation. Once your identity is confirmed and you have chosen to share your profile, it will become visible to approved employers with active network access.'}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}
@@ -87,6 +93,28 @@ export default function AccountStatusPanel({ type, onStatus }) {
 
       {editable && (
         <>
+          {/* Agencies upload docs voluntarily or when requested — no consent gate, no submit button */}
+          {type === 'agency' ? (
+            <ul className="acr-list">
+              {kinds.map(kind => {
+                const d = docsByKind[kind]
+                return (
+                  <li key={kind} className={`acr-item${d ? ' is-done' : ''}`}>
+                    <div className="acr-item__text">
+                      <span className="acr-item__label">
+                        {d ? <FiCheckCircle className="acr-ok" aria-hidden="true" /> : <FiFileText aria-hidden="true" />} {DOC_INFO[kind]?.label}
+                        <span className="acr-slot__either"> (optional)</span>
+                      </span>
+                      <span className="acr-slot__hint">{DOC_INFO[kind]?.hint}</span>
+                      {d && <button type="button" className="acr-link" onClick={() => openFile(d._id)}>View {d.name}</button>}
+                    </div>
+                    <SecureDocUpload value={null} onChange={v => onUpload(kind, v)} onBusyChange={b => setUploading(u => ({ ...u, [kind]: b }))} label={d ? 'Replace file' : 'Upload'} />
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+          <>
           <label className="acr-consent">
             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
             <span>{CONSENT_TEXT}</span>
@@ -130,6 +158,8 @@ export default function AccountStatusPanel({ type, onStatus }) {
               </button>
               {!s.complete && <span className="acr-slot__hint">Still needed: {[...s.missing.map(m => m.label), ...(s.missingFields.includes('licenseNumber') ? ['licence number'] : [])].join(', ')}.</span>}
             </div>
+          )}
+          </>
           )}
         </>
       )}

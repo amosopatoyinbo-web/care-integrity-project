@@ -556,7 +556,7 @@ export const adminAccountsApi = {
   updateSettings: (accountReviewRequired) => api.put('/admin/accounts/settings', { accountReviewRequired }),
   queue:          (type, state)         => api.get(`/admin/accounts/queue?type=${type}&state=${state || 'submitted'}`),
   file:           (id)                  => api.get(`/admin/accounts/documents/${id}/file`),
-  act:            (type, id, action, reason) => api.post(`/admin/accounts/${type}/${id}/${action}`, reason ? { reason } : {}),
+  act:            (type, id, action, reason, extra = {}) => api.post(`/admin/accounts/${type}/${id}/${action}`, { ...(reason ? { reason } : {}), ...extra }),
 }
 export const hiringReviewApi = {
   settings:       ()                  => api.get('/admin/hiring/settings'),

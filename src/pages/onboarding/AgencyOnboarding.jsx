@@ -12,6 +12,7 @@ import useEmailAvailability, { EmailStatusNote } from '../../components/onboardi
 import SecureDocUpload from '../../components/onboarding/SecureDocUpload'
 import { toast } from '../../components/feedback/feedback'
 import { listOptions } from '../../constants/choiceLists'
+import { US_STATES } from '../../constants/professionalCategories'
 
 const STEPS = ['Account', 'Organization', 'Services', 'Verification']
 
@@ -158,35 +159,66 @@ function Step3({ data, set }) {
   )
 }
 
-function Step4({ data, set, onUploadBusy, verifyOn, children }) {
+function Step4({ data, set, onUploadBusy, children }) {
   return (
     <div className="ob-step">
       <div className="ob-step__header">
-        <h2 className="ob-step__title">Verification</h2>
-        <p className="ob-step__sub">Your legal details are used for verification only and are never displayed publicly.</p>
+        <h2 className="ob-step__title">Business Information</h2>
+        <p className="ob-step__sub">Used for verification only. Never displayed publicly. CIP administration will confirm your business registration through the appropriate Secretary of State registry.</p>
       </div>
+
       <div className="ob-note" style={{ marginBottom: 24 }}>
-        Verification helps caregivers and families trust that your organization is legitimate.
+        <strong>How verification works:</strong> Our team will confirm your business registration using the information below through your state's Secretary of State business registry. No documents are required to submit your account. If we are unable to confirm registration online, we may request supporting documents before approving your account.
       </div>
-      <Field label="Legal Organization Name" id="legalName" required><Input id="legalName" placeholder="As registered with state/federal authority" value={data.legalName} onChange={v => set('legalName', v)} /></Field>
-      <Field label="Organization Identifier" id="orgId" hint="EIN, Business License Number, or equivalent."><Input id="orgId" placeholder="e.g. EIN: 12-3456789" value={data.orgId} onChange={v => set('orgId', v)} /></Field>
-      <Field label="Business Address" id="address" required><Input id="address" placeholder="Full street address" value={data.address} onChange={v => set('address', v)} /></Field>
-      <Field label="Authorized Representative" id="rep" required hint="Person legally authorized to act on behalf of the organization."><Input id="rep" placeholder="Full name" value={data.rep} onChange={v => set('rep', v)} /></Field>
-      <Field label="Business Email" id="bizEmail" required><Input id="bizEmail" type="email" placeholder="official@organization.com" value={data.bizEmail} onChange={v => set('bizEmail', v)} /></Field>
-      <div className="ob-section-label" style={{ marginTop: 24 }}>{verifyOn ? 'Business Registration (required for approval)' : 'Supporting Documents (Optional)'}</div>
-      <div style={{ marginBottom: 8 }}>
-        {/* Stored privately the moment it is chosen; only our verification team can open it. */}
-        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label={verifyOn ? 'Upload business registration' : 'Upload verification document'} deferred />
+
+      <div className="ob-section-label">Legal Business Information</div>
+      <Field label="Legal Business Name" id="legalName" required hint="As registered with your state authority."><Input id="legalName" placeholder="As registered with state/federal authority" value={data.legalName} onChange={v => set('legalName', v)} /></Field>
+      <Field label="DBA / Trade Name" id="dbaName" hint="Optional. Only if your organization operates under a different name."><Input id="dbaName" placeholder="e.g. Sunrise Home Care (if different from legal name)" value={data.dbaName} onChange={v => set('dbaName', v)} /></Field>
+      <Field label="Organization Type" id="orgType" hint="Already selected in step 2 — confirm if different." ><Input id="orgType" placeholder="e.g. Home Health Agency, Assisted Living" value={data.orgTypeConfirm} onChange={v => set('orgTypeConfirm', v)} /></Field>
+
+      <div className="ob-section-label" style={{ marginTop: 24 }}>Business Address</div>
+      <Field label="Street Address" id="address" required><Input id="address" placeholder="123 Main Street" value={data.address} onChange={v => set('address', v)} /></Field>
+      <div className="ob-row-2">
+        <Field label="City" id="bizCity" required><Input id="bizCity" placeholder="City" value={data.bizCity} onChange={v => set('bizCity', v)} /></Field>
+        <Field label="State" id="bizState" required><Input id="bizState" placeholder="e.g. KY" value={data.bizState} onChange={v => set('bizState', v)} /></Field>
       </div>
-      <p className="ob-hint">{verifyOn
-        ? 'Certificate of organization or good standing from the Secretary of State.'
-        : 'Business license, certificate of incorporation, or other verification document.'}</p>
+      <Field label="ZIP Code" id="bizZip" required><Input id="bizZip" placeholder="e.g. 40202" value={data.bizZip} onChange={v => set('bizZip', v.replace(/\D/g, '').slice(0, 5))} /></Field>
+      <Field label="State of Business Registration" id="stateOfRegistration" required hint="The state where your organization is legally registered. CIP will use this to confirm your registration.">
+        <Select id="stateOfRegistration" options={US_STATES} value={data.stateOfRegistration} onChange={v => set('stateOfRegistration', v)} />
+      </Field>
+
+      <div className="ob-section-label" style={{ marginTop: 24 }}>Contact &amp; Representative</div>
+      <Field label="Business Phone Number" id="bizPhone" required><Input id="bizPhone" type="tel" placeholder="+1 (555) 000-0000" value={data.bizPhone} onChange={v => set('bizPhone', v)} /></Field>
+      <Field label="Business Email Address" id="bizEmail" required><Input id="bizEmail" type="email" placeholder="official@organization.com" value={data.bizEmail} onChange={v => set('bizEmail', v)} /></Field>
+      <Field label="Authorized Representative Full Name" id="rep" required hint="Person legally authorized to represent and act on behalf of the organization."><Input id="rep" placeholder="Full legal name" value={data.rep} onChange={v => set('rep', v)} /></Field>
+      <Field label="Authorized Representative Job Title" id="repTitle" required><Input id="repTitle" placeholder="e.g. Executive Director, Owner" value={data.repTitle} onChange={v => set('repTitle', v)} /></Field>
+      <Field label="EIN / Business Identifier" id="orgId" hint="Optional. EIN or state business licence number."><Input id="orgId" placeholder="e.g. 12-3456789" value={data.orgId} onChange={v => set('orgId', v)} /></Field>
+
+      <div className="ob-section-label" style={{ marginTop: 24 }}>Supporting Documents <span className="ob-hint" style={{ fontWeight: 400 }}>(all optional)</span></div>
+      <p className="ob-hint" style={{ marginBottom: 16 }}>
+        You are not required to upload documents now. CIP will confirm your registration through the state registry. If confirmation is not possible, we may contact you to request one of the documents below before approving your account.
+      </p>
+
+      <div className="ob-doc-upload-row">
+        <div className="ob-doc-label">Business registration certificate <span className="ob-badge ob-badge--optional">Optional</span></div>
+        <p className="ob-hint">Certificate of organization or good standing from the Secretary of State.</p>
+        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label="Upload business registration" deferred />
+      </div>
+      <div className="ob-doc-upload-row" style={{ marginTop: 16 }}>
+        <div className="ob-doc-label">State agency licence <span className="ob-badge ob-badge--optional">Optional</span></div>
+        <p className="ob-hint">For licensed agency types, e.g. a home health agency licence.</p>
+        <SecureDocUpload value={data.stateLicenseDoc} onChange={v => set('stateLicenseDoc', v)} onBusyChange={b => onUploadBusy?.('stateLicense', b)} label="Upload state licence" deferred />
+      </div>
+      <div className="ob-doc-upload-row" style={{ marginTop: 16 }}>
+        <div className="ob-doc-label">IRS EIN confirmation letter <span className="ob-badge ob-badge--optional">Optional</span></div>
+        <p className="ob-hint">IRS letter CP 575 or 147C.</p>
+        <SecureDocUpload value={data.einDoc} onChange={v => set('einDoc', v)} onBusyChange={b => onUploadBusy?.('ein', b)} label="Upload EIN letter" deferred />
+      </div>
+
       {children}
-      <div className="ag-pending-notice">
-        <div className="ag-pending-badge">Verification Pending</div>
-        <p>{verifyOn
-          ? 'Our team reviews every new agency. You can complete your profile right away, and you can search professionals and send requests once your account is approved.'
-          : 'Your profile will be reviewed after submission. You can begin using the platform while verification is in progress.'}</p>
+      <div className="ag-pending-notice" style={{ marginTop: 24 }}>
+        <div className="ag-pending-badge">Review Pending</div>
+        <p>Every employer account is reviewed by our team before access is granted. You can complete your profile right away. Once your account is approved you will be able to search professionals and send interview requests.</p>
       </div>
     </div>
   )
@@ -212,7 +244,7 @@ export default function AgencyOnboarding() {
   const [s1, setS1] = useState({ email: inviteParams.get('email') || '', password: '', contact: '', title: '', phone: '', terms: false, employerConsent: false, authorizationAccepted: false })
   const [s2, setS2] = useState({ logo: null, logoPreview: '', orgName: '', orgType: '', location: '', zipCode: '', serviceArea: '', website: '', year: '', size: '', desc: '' })
   const [s3, setS3] = useState({ careTypes: [], areas: [], settings: [], focus: [] })
-  const [s4, setS4] = useState({ legalName: '', orgId: '', address: '', rep: '', bizEmail: '', doc: null })
+  const [s4, setS4] = useState({ legalName: '', dbaName: '', orgTypeConfirm: '', orgId: '', address: '', bizCity: '', bizState: '', bizZip: '', stateOfRegistration: '', bizPhone: '', rep: '', repTitle: '', bizEmail: '', doc: null, stateLicenseDoc: null, einDoc: null })
   // Account verification documents (shown only while the admin approval switch is on)
   const [policy, setPolicy] = useState(null)
   const [verify, setVerify] = useState({ docs: {}, consent: false, npi: '' })
@@ -291,15 +323,30 @@ export default function AgencyOnboarding() {
       if (!s4.legalName || s4.legalName.trim().length === 0) {
         errors.legalName = 'Legal organization name is required'
       }
-
       if (!s4.address || s4.address.trim().length === 0) {
-        errors.address = 'Business address is required'
+        errors.address = 'Business street address is required'
       }
-
+      if (!s4.bizCity || s4.bizCity.trim().length === 0) {
+        errors.bizCity = 'City is required'
+      }
+      if (!s4.bizState || s4.bizState.trim().length === 0) {
+        errors.bizState = 'State is required'
+      }
+      if (!/^\d{5}$/.test(String(s4.bizZip || '').trim())) {
+        errors.bizZip = 'Please enter a 5-digit ZIP code'
+      }
+      if (!s4.stateOfRegistration || s4.stateOfRegistration.trim().length === 0) {
+        errors.stateOfRegistration = 'State of business registration is required'
+      }
+      if (!s4.bizPhone || s4.bizPhone.trim().length === 0) {
+        errors.bizPhone = 'Business phone number is required'
+      }
       if (!s4.rep || s4.rep.trim().length === 0) {
         errors.rep = 'Authorized representative name is required'
       }
-
+      if (!s4.repTitle || s4.repTitle.trim().length === 0) {
+        errors.repTitle = 'Authorized representative job title is required'
+      }
       if (!s4.bizEmail) {
         errors.bizEmail = 'Business email is required'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)) {
@@ -320,7 +367,9 @@ export default function AgencyOnboarding() {
       return s2.orgName && s2.orgType && s2.location && /^\d{5}$/.test(String(s2.zipCode || '').trim())
     }
     if (step === 4) {
-      return s4.legalName && s4.address && s4.rep && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
+      return s4.legalName && s4.address && s4.bizCity && s4.bizState && /^\d{5}$/.test(String(s4.bizZip || '').trim())
+        && s4.stateOfRegistration && s4.bizPhone && s4.rep && s4.repTitle
+        && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
         && !docBusy && !Object.values(verifyBusy).some(Boolean)
     }
     return true
@@ -432,12 +481,18 @@ export default function AgencyOnboarding() {
         settings:         s3.settings,
         focus:            s3.focus,
         legalName:        s4.legalName,
-        orgIdentifier:    s4.orgId,
+        dbaName:          s4.dbaName || undefined,
+        orgIdentifier:    s4.orgId || undefined,
         businessAddress:  s4.address,
-        authorizedRep:    s4.rep || s1.contact,
-        repTitle:         s1.title,
+        businessCity:     s4.bizCity,
+        businessState:    s4.bizState,
+        businessZip:      s4.bizZip,
+        stateOfRegistration: s4.stateOfRegistration,
+        businessPhone:    s4.bizPhone,
+        authorizedRep:    s4.rep,
+        repTitle:         s4.repTitle,
         businessEmail:    s4.bizEmail,
-        verificationDocUrl: '',  // Empty for now
+        verificationDocUrl: '',
         authorizationAccepted: s1.authorizationAccepted,
       })
       console.log('[AgencyOnboarding] Registration response:', registrationResponse)
@@ -604,14 +659,7 @@ export default function AgencyOnboarding() {
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
           {step === 4 && (
-        <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} verifyOn={verifyOn}>
-          {verifyOn && (
-            <RegistrationVerification type="agency" value={verify.docs} onChange={docs => setVerify(v => ({ ...v, docs }))}
-              consent={verify.consent} onConsent={consent => setVerify(v => ({ ...v, consent }))}
-              npi={verify.npi} onNpi={npi => setVerify(v => ({ ...v, npi }))}
-              onUploadBusy={(k, b) => setVerifyBusy(prev => ({ ...prev, [k]: b }))} />
-          )}
-        </Step4>
+        <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} />
       )}
         </div>
         {apiError && step === 4 && (
