@@ -621,6 +621,7 @@ export default function CaregiverDashboard() {
           existing={recordModal.existing}
           onClose={() => setRecordModal(null)}
           onSaved={handleVerificationSent}
+          userEmail={currentUser?.email}
         />
       )}
       {recordModal?.type === 'delete' && (

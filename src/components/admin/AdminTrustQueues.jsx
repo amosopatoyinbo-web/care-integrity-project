@@ -21,7 +21,7 @@ function askReason(title, label, confirmText = 'Send') {
   return promptDialog({ title, label, required: true, confirmText, placeholder: 'The professional will see this message.' })
 }
 
-const STATUS_LABEL = { pending: 'Pending review', needs_info: 'Waiting on professional', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
+const STATUS_LABEL = { pending: 'Waiting for HR', needs_info: 'Waiting on professional', hr_responded: 'HR responded — review needed', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
 
 /* ── Employment verification queue ── */
 function EmploymentQueue() {
@@ -59,7 +59,7 @@ function EmploymentQueue() {
   return (
     <div>
       <div className="atq-filters" role="tablist">
-        {['pending', 'needs_info', 'approved', 'declined', 'cancelled'].map(s => (
+        {['pending', 'hr_responded', 'needs_info', 'approved', 'declined', 'cancelled'].map(s => (
           <button key={s} type="button" role="tab" aria-selected={status === s} className={`atq-filter${status === s ? ' is-active' : ''}`} onClick={() => setStatus(s)}>
             {STATUS_LABEL[s]} <span className="atq-count">{data.counts?.[s] || 0}</span>
           </button>
@@ -68,7 +68,7 @@ function EmploymentQueue() {
       {loading ? <p className="atq-empty">Loading…</p> : data.data.length === 0 ? <p className="atq-empty">Nothing here.</p> : data.data.map(item => {
         const hr = item.hr || {}
         const isOpen = open === item._id
-        const actionable = item.status === 'pending' || item.status === 'needs_info'
+        const actionable = item.status === 'pending' || item.status === 'needs_info' || item.status === 'hr_responded'
         return (
           <article key={item._id} className="atq-card">
             <header className="atq-card__head">
@@ -97,6 +97,11 @@ function EmploymentQueue() {
             {isOpen && (
               <div className="atq-details">
                 {item.note && <p><strong>Professional note:</strong> {item.note}</p>}
+                {item.currentEmployerConsent?.given && (
+                  <p style={{ background: '#fffbe6', padding: '6px 10px', borderRadius: 6, borderLeft: '3px solid #f0c040', fontSize: '.875rem' }}>
+                    <strong>Current employer consent recorded:</strong> Professional authorised contact on {fmt(item.currentEmployerConsent.givenAt)} for {item.currentEmployerConsent.employerName}.
+                  </p>
+                )}
                 <p><strong>Evidence:</strong></p>
                 <ul className="atq-files">
                   {(item.evidence || []).map(ev => (
