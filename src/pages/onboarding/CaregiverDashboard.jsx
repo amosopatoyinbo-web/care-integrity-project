@@ -407,7 +407,7 @@ export default function CaregiverDashboard() {
   const latestVerification = empId => verifications.find(v => String(v.employmentId) === String(empId))
 
   async function cancelVerification(req) {
-    if (!req || !(await confirmDialog({ title: 'Cancel verification request?', message: 'The position will stay on your profile as self-reported.', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true }))) return
+    if (!req || !(await confirmDialog({ title: 'Cancel confirmation request?', message: 'The position will remain on your profile without confirmation.', confirmText: 'Cancel request', cancelText: 'Keep it', danger: true }))) return
     try {
       await employmentVerificationApi.cancel(req._id)
       setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
@@ -917,7 +917,7 @@ export default function CaregiverDashboard() {
             <div className="cgd-panel">
               <div className="cgd-panel__header">
                 <h2 className="cgd-section-title">Employment History</h2>
-                <p className="cgd-section-sub">Adding employment history is optional. Positions are self-reported until an employer confirms the job title and dates. Use "Request Employment Confirmation" to ask an employer to confirm a position.</p>
+                <p className="cgd-section-sub">Adding employment history is optional. Use "Request Employment Confirmation" to ask an employer to confirm a position. Confirmed positions display the "Employment Confirmed" designation.</p>
               </div>
               {profile?.employment?.length > 0 ? profile.employment.slice().sort((a, b) => { if (!a.endDate && b.endDate) return -1; if (a.endDate && !b.endDate) return 1; return new Date(b.startDate) - new Date(a.startDate); }).map(e => (
                 <div key={e._id} className="cgd-entry-card">

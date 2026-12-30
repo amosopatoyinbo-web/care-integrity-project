@@ -121,7 +121,7 @@ export default function ForCaregivers() {
                   <p className="mock-card__role">Healthcare Professional</p>
                   <p className="mock-card__location">Seattle, WA</p>
                 </div>
-                <div className="mock-card__badge">Self-reported</div>
+                <div className="mock-card__badge">Not yet confirmed</div>
               </div>
 
               <div className="mock-card__section">

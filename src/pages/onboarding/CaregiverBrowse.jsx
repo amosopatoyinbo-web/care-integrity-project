@@ -353,7 +353,7 @@ export default function CaregiverBrowse() {
                       <div className="cbs-trust">
                         {cg.verifiedEmploymentCount > 0
                           ? <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedEmploymentCount} verified position{cg.verifiedEmploymentCount === 1 ? '' : 's'}</span>
-                          : <span className="cbs-trust__item">Employment self-reported</span>}
+                          : <span className="cbs-trust__item">No confirmed positions</span>}
                         {cg.verifiedCredentialCount > 0 && <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedCredentialCount} verified credential{cg.verifiedCredentialCount === 1 ? '' : 's'}</span>}
                       </div>
                       {cg.employmentStatus && <p className="cbr-card__status cbs-status">{statusLabel(cg.employmentStatus)}</p>}

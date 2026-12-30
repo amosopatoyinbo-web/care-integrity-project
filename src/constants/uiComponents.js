@@ -54,7 +54,7 @@ export const UI_GROUPS = [
   { key: 'agdash', label: 'Employer dashboard tabs', description: 'Overview always stays visible.', items: [
     { key: 'agdash.caregivers', label: 'Professionals (search)', selector: dataUi('agdash.caregivers') },
     { key: 'agdash.requests', label: 'Interview Requests', selector: dataUi('agdash.requests') },
-    { key: 'agdash.verifications', label: 'Employment Verification', selector: dataUi('agdash.verifications') },
+    { key: 'agdash.verifications', label: 'Employment Confirmation', selector: dataUi('agdash.verifications') },
     { key: 'agdash.recognition', label: 'Professional Recognition', selector: dataUi('agdash.recognition'), note: 'Also needs the Recognition feature switch.' },
     { key: 'agdash.accountability', label: 'Accountability Reports', selector: dataUi('agdash.accountability'), note: 'Also needs the Accountability feature switch.' },
     { key: 'agdash.membership', label: 'Membership', selector: dataUi('agdash.membership') },
