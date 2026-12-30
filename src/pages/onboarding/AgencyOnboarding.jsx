@@ -202,7 +202,7 @@ function Step4({ data, set, onUploadBusy, children }) {
       <div className="ob-doc-upload-row">
         <div className="ob-doc-label">Business registration certificate <span className="ob-badge ob-badge--optional">Optional</span></div>
         <p className="ob-hint">Certificate of organization or good standing from the Secretary of State.</p>
-        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={onUploadBusy} label="Upload business registration" deferred />
+        <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={b => onUploadBusy?.('businessReg', b)} label="Upload business registration" deferred />
       </div>
       <div className="ob-doc-upload-row" style={{ marginTop: 16 }}>
         <div className="ob-doc-label">State agency licence <span className="ob-badge ob-badge--optional">Optional</span></div>
@@ -252,7 +252,7 @@ export default function AgencyOnboarding() {
   useEffect(() => { accountReviewApi.policy().then(setPolicy).catch(() => {}) }, [])
   const verifyOn = !!policy?.accountReviewRequired
   const emailStatus = useEmailAvailability(s1.email)
-  const [docBusy, setDocBusy] = useState(false)
+  const [docBusy, setDocBusy] = useState({})
 
   const navigate = useNavigate()
 
@@ -370,7 +370,7 @@ export default function AgencyOnboarding() {
       return s4.legalName && s4.address && s4.bizCity && s4.bizState && /^\d{5}$/.test(String(s4.bizZip || '').trim())
         && s4.stateOfRegistration && s4.bizPhone && s4.rep && s4.repTitle
         && s4.bizEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s4.bizEmail)
-        && !docBusy && !Object.values(verifyBusy).some(Boolean)
+        && !Object.values(docBusy).some(Boolean) && !Object.values(verifyBusy).some(Boolean)
     }
     return true
   }
@@ -659,7 +659,7 @@ export default function AgencyOnboarding() {
           {step === 2 && <Step2 data={s2} set={setter(setS2)} validationErrors={validationErrors} />}
           {step === 3 && <Step3 data={s3} set={setter(setS3)} />}
           {step === 4 && (
-        <Step4 data={s4} set={setter(setS4)} onUploadBusy={setDocBusy} />
+        <Step4 data={s4} set={setter(setS4)} onUploadBusy={(key, busy) => setDocBusy(prev => ({ ...prev, [key]: busy }))} />
       )}
         </div>
         {apiError && step === 4 && (
