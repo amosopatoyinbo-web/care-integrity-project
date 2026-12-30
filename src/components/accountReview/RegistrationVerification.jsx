@@ -31,7 +31,7 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
           <span className="acr-slot__hint">{DOC_INFO[kind].hint}</span>
           {consent
             ? <SecureDocUpload value={value[kind] || null} onChange={v => set(kind, v)} onBusyChange={b => onUploadBusy?.(kind, b)} label={`Upload ${DOC_INFO[kind].label.toLowerCase()}`} deferred />
-            : <span className="acr-slot__hint">Tick the consent box above to upload.</span>}
+            : <span className="acr-slot__hint">Check the consent box above to upload.</span>}
         </div>
       ))}
       {type === 'agency' && onNpi && (

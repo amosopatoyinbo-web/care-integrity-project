@@ -13,7 +13,7 @@ export default function Overview() {
   const todo = [
     { to: '/admin/approvals', label: 'Account approvals', n: q.accounts, icon: FiUserCheck, color: 'blue', perm: 'reviews.accounts' },
     { to: '/admin/verification', label: 'Credential documents', n: q.credentials, icon: FiFileText, color: 'purple', perm: 'reviews.credentials' },
-    { to: '/admin/verification', label: 'Employment verifications', n: q.employment, icon: FiBriefcase, color: 'orange', perm: 'reviews.employment' },
+    { to: '/admin/verification', label: 'Employment confirmations', n: q.employment, icon: FiBriefcase, color: 'orange', perm: 'reviews.employment' },
     { to: '/admin/hiring', label: 'Offers and hires to approve', n: q.hiring, icon: FiAward, color: 'pink', perm: 'reviews.hiring' },
     { to: '/admin/verification', label: 'Document requests pending', n: q.documents, icon: FiFolder, color: 'aqua', perm: 'reviews.documents' },
   ].filter(t => can(t.perm))

@@ -137,7 +137,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
                   </div>
                   {consent
                     ? <SecureDocUpload value={null} onChange={v => onUpload(kind, v)} onBusyChange={b => setUploading(u => ({ ...u, [kind]: b }))} label={d ? 'Replace file' : 'Upload'} />
-                    : !d && <span className="acr-slot__hint">Tick the consent box above to upload.</span>}
+                    : !d && <span className="acr-slot__hint">Check the consent box above to upload.</span>}
                 </li>
               )
             })}

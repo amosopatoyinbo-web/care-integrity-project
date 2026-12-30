@@ -123,7 +123,7 @@ function AddStaffWizard({ roles, onClose, onCreated }) {
           <div className="ad-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
             {roles.roles.map(r => <button key={r._id} type="button" className={`ad-role-card${f.roleId === r._id ? ' is-on' : ''}`} onClick={() => setF(x => ({ ...x, roleId: r._id, granted: [], revoked: [] }))} aria-pressed={f.roleId === r._id}><strong>{r.name}</strong><span>{r.description || `${r.permissions.length} permissions`}</span></button>)}
           </div>
-          {role && <><h3 style={{ fontSize: '0.92rem', marginTop: 8 }}>Fine-tune access (optional)</h3><p className="ad-hint" style={{ marginTop: -8 }}>Tick or untick permissions for this person only. The role itself does not change.</p>
+          {role && <><h3 style={{ fontSize: '0.92rem', marginTop: 8 }}>Fine-tune access (optional)</h3><p className="ad-hint" style={{ marginTop: -8 }}>Check or uncheck permissions for this person only. The role itself does not change.</p>
             <PermissionPicker groups={roles.groups} base={role.key === 'super_admin' ? roles.groups.flatMap(g => g.items.map(i => i.key)) : role.permissions} granted={f.granted} revoked={f.revoked} readOnly={role.key === 'super_admin'} onChange={v => setF(x => ({ ...x, ...v }))} /></>}
         </div>
       )}

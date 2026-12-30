@@ -76,7 +76,7 @@ export default function ForAgencies() {
                 caregiver?'"
               </blockquote>
               <p className="agencies__question-sub">
-                Employment verification is important. But professional character is what
+                Employment confirmation is important. But professional character is what
                 really determines the quality of care being delivered-every single day.
               </p>
             </div>

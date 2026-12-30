@@ -238,7 +238,7 @@ export default function AdminLayout() {
     const q = overview?.queues || {}
     if (q.accounts && can('reviews.accounts')) out.push({ to: '/admin/approvals', text: `${q.accounts} account${q.accounts === 1 ? '' : 's'} waiting for approval`, icon: FiUserCheck })
     if (q.credentials && can('reviews.credentials')) out.push({ to: '/admin/verification', text: `${q.credentials} credential document${q.credentials === 1 ? '' : 's'} to review`, icon: FiFileText })
-    if (q.employment && can('reviews.employment')) out.push({ to: '/admin/verification', text: `${q.employment} employment verification${q.employment === 1 ? '' : 's'} waiting`, icon: FiBriefcase })
+    if (q.employment && can('reviews.employment')) out.push({ to: '/admin/verification', text: `${q.employment} employment confirmation${q.employment === 1 ? '' : 's'} waiting`, icon: FiBriefcase })
     if (q.hiring && can('reviews.hiring')) out.push({ to: '/admin/hiring', text: `${q.hiring} offer${q.hiring === 1 ? '' : 's'} or hire${q.hiring === 1 ? '' : 's'} to approve`, icon: FiAward })
     if (q.overdue && ['reviews.accounts', 'reviews.credentials', 'reviews.employment', 'reviews.documents', 'reviews.hiring'].some(p => can(p))) out.push({ to: '/admin/queues', text: `${q.overdue} review item${q.overdue === 1 ? ' is' : 's are'} overdue`, icon: FiAlertTriangle })
     if (q.reports && can('moderation.manage')) out.push({ to: '/admin/moderation', text: `${q.reports} profile report${q.reports === 1 ? '' : 's'} to review`, icon: FiFlag })

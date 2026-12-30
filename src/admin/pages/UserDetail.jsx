@@ -133,7 +133,7 @@ export default function UserDetail() {
                   { key: 'when', label: 'Requested', render: r => fmtDate(r.createdAt) },
                   { key: 'sched', label: 'Interview', render: r => (r.scheduledAt ? fmtDateTime(r.scheduledAt) : '—') },
                 ]} />
-                {(d.verifications.length > 0 || d.documentAccess.length > 0) && <p className="ad-hint" style={{ marginTop: 12 }}>{d.verifications.length} employment verification{d.verifications.length === 1 ? '' : 's'} and {d.documentAccess.length} document request{d.documentAccess.length === 1 ? '' : 's'}. <Link to="/admin/verification">Open the verification queue</Link></p>}
+                {(d.verifications.length > 0 || d.documentAccess.length > 0) && <p className="ad-hint" style={{ marginTop: 12 }}>{d.verifications.length} employment confirmation{d.verifications.length === 1 ? '' : 's'} and {d.documentAccess.length} document request{d.documentAccess.length === 1 ? '' : 's'}. <Link to="/admin/verification">Open the verification queue</Link></p>}
               </>
             )}
 

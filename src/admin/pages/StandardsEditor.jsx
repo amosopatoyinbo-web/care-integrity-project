@@ -93,7 +93,7 @@ export default function StandardsEditor() {
               })}
             </div>
             <div className="ad-grid">
-              <Card title={<h2><FiCheckSquare aria-hidden="true" style={{ marginRight: 8, verticalAlign: -2 }} />Commitment at registration</h2>} subtitle="The sentence professionals tick before creating their account.">
+              <Card title={<h2><FiCheckSquare aria-hidden="true" style={{ marginRight: 8, verticalAlign: -2 }} />Commitment at registration</h2>} subtitle="The sentence professionals check before creating their account.">
                 <div className="ad-field"><label className="ad-label" htmlFor="st-c">Wording</label><textarea id="st-c" className="ad-textarea" rows={4} maxLength={600} value={f.commitmentText} onChange={e => setF(x => ({ ...x, commitmentText: e.target.value }))} /></div>
                 <p className="ad-hint" style={{ margin: 0 }}>Version {d.commitment.version}{commitmentChanged ? ` → ${d.commitment.version + 1} when published` : ''}. A change applies to new registrations only; each professional's profile records the version they accepted.</p>
               </Card>

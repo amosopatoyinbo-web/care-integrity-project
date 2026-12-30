@@ -34,7 +34,7 @@ const CheckoutConsent = forwardRef(function CheckoutConsent({ onChange, disabled
     get checked() { return checked && !missing },
     async record() {
       if (missing) throw new Error('Our terms are being updated. Please try again shortly.')
-      if (!checked) throw new Error('Please tick the box to agree to the terms.')
+      if (!checked) throw new Error('Please check the box to agree to the terms.')
       try {
         const r = await billingApi.giveConsent(info.documents.map(d => ({ slug: d.slug, version: d.version })), planId)
         return r.consentId

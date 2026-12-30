@@ -1,28 +1,30 @@
 import { useState } from 'react'
-import { FiCheckCircle, FiAlertCircle, FiClock, FiFileText } from 'react-icons/fi'
+import { FiCheckCircle, FiClock, FiFileText } from 'react-icons/fi'
 import { documentAccessApi } from '../../lib/api'
 import './TrustBadges.css'
 
-/* Verified / Self-reported badge. `status` is the stored record status:
-   'verified' -> Verified; everything else -> Self-reported (with "in review" when pending).
-   `kind` picks the verified label: employment records show "Employment confirmed",
-   credentials show "Verified". */
+/* Employment status badge.
+   'verified'          → Employment Confirmed
+   'employer_confirmed'→ Employment Confirmed
+   'pending_verification' → Employment Confirmation Pending Review
+   anything else       → no badge shown */
 export function TrustBadge({ status, kind = 'employment', compact = false }) {
-  if (status === 'verified') {
+  if (status === 'verified' || status === 'employer_confirmed') {
     if (kind === 'credential') {
       return <span className="tb tb--verified" title="Credential verified"><FiCheckCircle aria-hidden="true" /> Verified</span>
     }
-    return <span className="tb tb--verified" title="Employment dates and role confirmed"><FiCheckCircle aria-hidden="true" /> Employment confirmed</span>
+    return <span className="tb tb--verified" title="Employment dates and role confirmed by employer"><FiCheckCircle aria-hidden="true" /> Employment Confirmed</span>
   }
-  if (status === 'employer_confirmed') {
-    return <span className="tb tb--verified" title="Job title and dates confirmed by registered employer"><FiCheckCircle aria-hidden="true" /> Employer Confirmed</span>
+  if (status === 'pending_verification') {
+    return (
+      <span className="tb tb--pending" title="Employment confirmation in progress">
+        <FiClock aria-hidden="true" />
+        {compact ? 'Pending' : 'Employment Confirmation Pending Review'}
+      </span>
+    )
   }
-  return (
-    <span className="tb tb--unverified" title={status === 'pending_verification' ? 'Confirmation in progress' : 'Added by the professional; not yet confirmed by a former employer'}>
-      {status === 'pending_verification' ? <FiClock aria-hidden="true" /> : <FiAlertCircle aria-hidden="true" />}
-      {status === 'pending_verification' && !compact ? 'Self-reported · in review' : 'Self-reported'}
-    </span>
-  )
+  // caregiver_reported and all other states: show no badge
+  return null
 }
 
 /* Short status line under a position, from its latest verification request. */

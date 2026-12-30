@@ -402,7 +402,7 @@ function NewCode({ plans, onClose, onSaved }) {
           <div className="ad-perm-grid" style={{ paddingTop: 0 }}>
             {plans.map(p => <label key={p._id} className="ad-perm"><input type="checkbox" checked={f.planIds.includes(p._id)} onChange={e => set({ planIds: e.target.checked ? [...f.planIds, p._id] : f.planIds.filter(x => x !== p._id) })} /><span>{p.name}</span></label>)}
           </div>
-          <span className="ad-hint">Tick none for every paid employer package.</span>
+          <span className="ad-hint">Check none for every paid employer package.</span>
         </div>
         <div className="ad-form-row">
           <div className="ad-field"><label className="ad-label" htmlFor="dc-m">Usage limit (optional)</label><input id="dc-m" type="number" min={1} className="ad-input" value={f.max} onChange={e => set({ max: e.target.value })} placeholder="No limit" /></div>

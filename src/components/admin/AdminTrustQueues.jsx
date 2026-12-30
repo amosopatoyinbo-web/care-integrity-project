@@ -23,7 +23,7 @@ function askReason(title, label, confirmText = 'Send') {
 
 const STATUS_LABEL = { pending: 'Waiting for HR', needs_info: 'Waiting on professional', hr_responded: 'HR responded — review needed', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
 
-/* ── Employment verification queue ── */
+/* ── Employment confirmation queue ── */
 function EmploymentQueue() {
   const [status, setStatus] = useState('pending')
   const [data, setData] = useState({ data: [], counts: {} })
@@ -107,7 +107,7 @@ function EmploymentQueue() {
                   {(item.evidence || []).map(ev => (
                     <li key={ev._id}><button type="button" className="atq-link" onClick={() => openSigned(() => employmentVerificationApi.adminEvidence(item._id, ev._id))}>{ev.name}</button> <span className="atq-muted">{fmtDay(ev.uploadedAt)}</span></li>
                   ))}
-                  {!item.evidence?.length && <li className="atq-muted">No files (opened by an employer response).</li>}
+                  {!item.evidence?.length && <li className="atq-muted">No documents uploaded.</li>}
                 </ul>
                 {hr.email && (
                   <p><strong>HR contact:</strong> {hr.name ? `${hr.name}, ` : ''}{hr.email} · sent {hr.sendCount || 0}× {hr.sentAt && `(last ${fmt(hr.sentAt)})`}{hr.comment && <><br /><strong>HR comment:</strong> {hr.comment}</>}</p>
@@ -249,7 +249,7 @@ function AccessQueue() {
 
 export default function AdminTrustQueues() {
   const [tab, setTab] = useState('employment')
-  const TABS = [['employment', 'Employment Verification'], ['credentials', 'Credential Reviews'], ['access', 'Document Access']]
+  const TABS = [['employment', 'Employment Confirmation'], ['credentials', 'Credential Reviews'], ['access', 'Document Access']]
   return (
     <section className="atq" aria-label="Verification and document access">
       <h2 className="atq-title">Verification &amp; Document Access</h2>

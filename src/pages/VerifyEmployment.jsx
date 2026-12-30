@@ -13,7 +13,6 @@ export default function VerifyEmployment() {
   const [answer, setAnswer] = useState('')
   const [name, setName] = useState('')
   const [title, setTitle] = useState('')
-  const [comment, setComment] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
@@ -29,7 +28,7 @@ export default function VerifyEmployment() {
     setError('')
     setSending(true)
     try {
-      await hrVerificationApi.respond(token, { response: answer, responderName: name.trim(), responderTitle: title.trim() || undefined, comment: comment.trim() || undefined })
+      await hrVerificationApi.respond(token, { response: answer, responderName: name.trim(), responderTitle: title.trim() || undefined })
       setDone(true)
     } catch (err) {
       setError(err.message || 'Could not send your response. Please try again.')
@@ -57,11 +56,11 @@ export default function VerifyEmployment() {
           </>
         )}
 
-        {info && !done && closedMessage && (<><h1 className="ve-title">Employment verification</h1><p>{closedMessage}</p></>)}
+        {info && !done && closedMessage && (<><h1 className="ve-title">Employment Confirmation</h1><p>{closedMessage}</p></>)}
 
         {info && !done && !closedMessage && (
           <form onSubmit={submit} noValidate>
-            <h1 className="ve-title">Employment verification</h1>
+            <h1 className="ve-title">Employment Confirmation</h1>
             <p className="ve-muted">You were named as the contact who can confirm this position.</p>
             <div className="ve-claim">
               <span className="ve-claim__who">{info.caregiverName}</span>
@@ -85,13 +84,10 @@ export default function VerifyEmployment() {
               <label className="ve-field">Your name *<input value={name} onChange={e => setName(e.target.value)} maxLength={120} autoComplete="name" /></label>
               <label className="ve-field">Your job title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} autoComplete="organization-title" /></label>
             </div>
-            <label className="ve-field">Comment (optional)
-              <textarea rows={3} value={comment} onChange={e => setComment(e.target.value)} maxLength={1000} placeholder={answer === 'denied' ? 'For example: different dates or job title' : 'Anything our team should know'} />
-            </label>
 
             {error && <p className="ve-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-green ve-submit" disabled={sending}>{sending ? 'Sending…' : 'Send response'}</button>
-            <p className="ve-fine">This link can be used once. Your answer is reviewed by The Care Integrity Project's verification team; it does not by itself mark the position as verified.</p>
+            <p className="ve-fine">This link can be used once. Your answer is reviewed by The Care Integrity Project's confirmation team; it does not by itself mark the position as confirmed.</p>
           </form>
         )}
       </main>

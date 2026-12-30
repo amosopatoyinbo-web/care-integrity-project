@@ -12,7 +12,7 @@ export const EMPLOYER_LISTS = [
   { key: 'careTypes', label: 'Care types offered', field: 'careTypes', items: ['Personal Care', 'Companion Care', 'Home Health', 'Dementia / Memory Care', 'Hospice / Palliative', 'Post-Surgery Recovery', 'Pediatric Care', 'Disability Support'] },
   { key: 'serviceAreas', label: 'Service areas', field: 'serviceAreas', items: ['Seattle Metro', 'Portland Metro', 'Los Angeles', 'San Francisco Bay Area', 'New York Metro', 'Chicago Metro', 'Houston Metro', 'Phoenix Metro', 'Other / Nationwide'] },
   { key: 'settings', label: 'Care settings', field: 'settings', items: ['Private Home', 'Assisted Living', 'Memory Care Facility', 'Adult Day Program', 'Skilled Nursing', 'Community-Based', 'Group Home'] },
-  { key: 'focus', label: 'Professional focus', field: 'focus', items: ['Caregiver Development', 'Professional Recognition', 'Quality Assurance', 'Employment Verification', 'Fair Accountability', 'Culture Building'] },
+  { key: 'focus', label: 'Professional focus', field: 'focus', items: ['Caregiver Development', 'Professional Recognition', 'Quality Assurance', 'Employment Confirmation', 'Fair Accountability', 'Culture Building'] },
   { key: 'sizes', label: 'Organization size', field: 'size', single: true, items: ['1\u201310 caregivers', '11\u201325 caregivers', '26\u201350 caregivers', '51\u2013100 caregivers', '100+ caregivers'] },
 ]
 export const OTHER_LISTS = [

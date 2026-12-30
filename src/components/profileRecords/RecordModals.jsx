@@ -308,7 +308,7 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
   )
 }
 
-/* ── Request employment verification (or add information to an open request) ── */
+/* ── Request employment confirmation (or add information to an open request) ── */
 export function VerificationRequestModal({ position, existing, onClose, onSaved, userEmail }) {
   const resubmit = !!existing
   const onPlatform = !!position?.agencyId

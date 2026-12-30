@@ -30,7 +30,7 @@ const included = [
   'Request interviews',
   'Organization profile',
   'Care professional management',
-  'Employment verification',
+  'Employment confirmation',
   'Professional recognition tools',
   'Care Integrity Standards access',
   'Accountability documentation tools',
