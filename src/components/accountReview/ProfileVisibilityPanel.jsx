@@ -36,7 +36,13 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
     setBusy(true)
     try {
       const res = await caregiverApi.setVisibility(true)
-      if (res.isVisible) {
+      if (res.requiresIdentity) {
+        // Backend set state to pending — refresh so AccountStatusPanel (ID upload) appears
+        await onRefresh?.()
+        if (mountedRef.current) {
+          toast.info('Please upload your government-issued photo ID to confirm your identity before your profile can be shared.')
+        }
+      } else if (res.isVisible) {
         toast.success('Your profile is now visible to approved employers.')
         await onRefresh?.()
       }
@@ -127,8 +133,9 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
           <p>
             Your profile is currently private. You can complete, edit and save your profile at any time.
             When you&apos;re ready to connect with employers, click &ldquo;Make My Profile Visible&rdquo; above.
-            Your profile will become visible to approved employers with active network access.
-            You can optionally upload a government-issued photo ID from your dashboard to add an identity confirmation badge.
+            You will be asked to upload your government-issued photo ID to confirm your identity.
+            Your profile will become visible to approved employers once your identity is confirmed.
+            Your professional licence document is optional.
           </p>
         </div>
       )}

@@ -70,22 +70,22 @@ export default function AccountStatusPanel({ type, onStatus }) {
               ? (type === 'agency' ? 'Account was not approved' : 'Identity confirmation was not approved')
               : s.state === 'changes_requested'
               ? 'Supporting documents needed'
-              : (type === 'agency' ? 'Account Pending Review' : 'Optional: Add Identity Confirmation')}
+              : (type === 'agency' ? 'Account Pending Review' : 'Confirm Your Identity to Share Your Profile')}
           </h2>
           <p className="acr-panel__text">
             {s.state === 'submitted'
               ? (type === 'agency'
                   ? 'Our team is reviewing your account. We will confirm your business registration through the state Secretary of State registry and notify you by email once your account is approved. You can complete your profile in the meantime.'
-                  : 'Your documents are with our team. We will email you once your identity is confirmed. You can continue using your profile while this is in progress.')
+                  : 'Your documents are with our team. We will email you once your identity is confirmed. Your profile will become visible once approved.')
               : s.state === 'rejected'
               ? (type === 'agency' ? 'Our team was unable to approve your account. Please contact support if you believe this is a mistake.' : 'Our team was unable to confirm your identity from the documents provided. Please contact support if you believe this is a mistake.')
               : s.state === 'changes_requested'
               ? (type === 'agency'
                   ? 'Our team was unable to confirm your business registration through the state registry. Please upload the requested documents so we can complete your account review.'
-                  : 'Our team needs a few changes before we can confirm your identity.')
+                  : 'Our team has requested additional documents. Please upload the requested document and check the consent box, then resubmit.')
               : type === 'agency'
               ? 'Your account is pending review. Our team will verify your business information and notify you once approved.'
-              : 'Uploading a government-issued photo ID is optional and adds an identity confirmation badge to your profile. You can also do this later from your dashboard at any time.'}
+              : 'To share your profile with approved employers, upload your government-issued photo ID (front and back) and check the consent box below. Your profile will remain private until your identity is confirmed by our team. Your professional licence document is optional.'}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}
         </div>
@@ -137,8 +137,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
                   </div>
                   {consent
                     ? <SecureDocUpload value={null} onChange={v => onUpload(kind, v)} onBusyChange={b => setUploading(u => ({ ...u, [kind]: b }))} label={d ? 'Replace file' : 'Upload'} />
-                    : !d && <span className="acr-slot__hint">Check the consent box above to upload.</span>}
-                </li>
+                    : !d && <span className="acr-slot__hint">Check the consent box above to upload.</span>}                </li>
               )
             })}
           </ul>
@@ -153,9 +152,14 @@ export default function AccountStatusPanel({ type, onStatus }) {
           )}
           {s.state !== 'submitted' && (
             <div className="acr-actions">
-              <button type="button" className="btn btn-green" disabled={busy || anyUploading} onClick={submit}>
+              <button type="button" className="btn btn-green" disabled={busy || anyUploading || !s.complete || !consent} onClick={submit}>
                 {busy ? 'Submitting…' : 'Make My Profile Visible'}
               </button>
+              {(!s.complete || !consent) && (
+                <span className="acr-slot__hint">
+                  {!consent ? 'Check the consent box above to continue.' : `Still needed: ${s.missing.map(m => m.label).join(', ')}.`}
+                </span>
+              )}
             </div>
           )}
           </>
