@@ -78,6 +78,10 @@ export default function VerifyEmployment() {
                 <input type="radio" name="answer" value="denied" checked={answer === 'denied'} onChange={() => setAnswer('denied')} />
                 No, this is not accurate
               </label>
+              <label className={`ve-choice${answer === 'unable' ? ' is-selected' : ''}`}>
+                <input type="radio" name="answer" value="unable" checked={answer === 'unable'} onChange={() => setAnswer('unable')} />
+                I am unable to confirm this
+              </label>
             </fieldset>
 
             <div className="ve-row">

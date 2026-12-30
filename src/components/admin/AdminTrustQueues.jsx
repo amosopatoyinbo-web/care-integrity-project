@@ -69,6 +69,25 @@ function EmploymentQueue() {
         const hr = item.hr || {}
         const isOpen = open === item._id
         const actionable = item.status === 'pending' || item.status === 'needs_info' || item.status === 'hr_responded'
+
+        // Approve is only enabled when there is affirmative confirmation:
+        // - HR responded with 'confirmed', OR
+        // - Platform employer confirmed
+        // In all other cases (no response, denied, unable) Approve is disabled.
+        const hrConfirmed = hr.response === 'confirmed'
+        const platformConfirmed = item.agency?.response === 'confirmed'
+        const canApprove = hrConfirmed || platformConfirmed
+        const approveBlockReason = !canApprove
+          ? hr.response === 'denied'
+            ? 'HR denied this position — cannot approve without affirmative confirmation'
+            : hr.response === 'unable'
+            ? 'HR was unable to confirm — cannot approve without affirmative confirmation'
+            : 'Waiting for HR or employer confirmation before approval is available'
+          : null
+
+        // Self-confirmation flag: HR responder name matches the professional's name
+        const possibleSelfConfirm = hr.responderName && item.caregiverId?.fullName &&
+          hr.responderName.trim().toLowerCase() === item.caregiverId.fullName.trim().toLowerCase()
         return (
           <article key={item._id} className="atq-card">
             <header className="atq-card__head">
@@ -85,12 +104,19 @@ function EmploymentQueue() {
 
             <div className="atq-signals">
               <span className={`atq-signal ${item.evidence?.length ? 'is-ok' : ''}`}>Evidence: {item.evidence?.length || 0} file(s)</span>
-              <span className={`atq-signal ${hr.response === 'confirmed' ? 'is-ok' : hr.response === 'denied' ? 'is-bad' : ''}`}>
-                HR: {!hr.email ? 'none given' : hr.response ? `${hr.response} by ${hr.responderName}${hr.responderTitle ? ` (${hr.responderTitle})` : ''}` : hr.openedAt ? 'opened link, no answer yet' : hr.sentAt ? 'emailed, not opened' : 'email not sent'}
+              <span className={`atq-signal ${hr.response === 'confirmed' ? 'is-ok' : hr.response === 'denied' || hr.response === 'unable' ? 'is-bad' : ''}`}>
+                HR: {!hr.email ? 'none given' : hr.response
+                  ? `${hr.response === 'confirmed' ? 'confirmed' : hr.response === 'unable' ? 'unable to confirm' : 'denied'} by ${hr.responderName}${hr.responderTitle ? ` (${hr.responderTitle})` : ''}`
+                  : hr.openedAt ? 'opened link, no answer yet' : hr.sentAt ? 'emailed, not opened' : 'email not sent'}
               </span>
               <span className={`atq-signal ${item.agency?.response === 'confirmed' ? 'is-ok' : item.agency?.response === 'denied' ? 'is-bad' : ''}`}>
                 Platform employer: {!item.agencyId ? 'not on platform' : item.agency?.response ? `${item.agency.response} (${item.agencyId?.name})` : `waiting (${item.agencyId?.name || 'agency'})`}
               </span>
+              {possibleSelfConfirm && (
+                <span className="atq-signal is-bad" style={{ background: '#fff3cd', color: '#856404', borderColor: '#ffc107' }}>
+                  ⚠ Possible self-confirmation — HR responder name matches the professional's name
+                </span>
+              )}
             </div>
 
             <button type="button" className="atq-toggle" onClick={() => setOpen(isOpen ? null : item._id)} aria-expanded={isOpen}>{isOpen ? 'Hide details' : 'Review details'}</button>
@@ -122,7 +148,18 @@ function EmploymentQueue() {
 
             {actionable && (
               <div className="atq-actions">
-                <button type="button" className="btn btn-sm btn-green" disabled={busy === item._id} onClick={() => act(item, 'approve')}>Approve</button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-green"
+                  disabled={busy === item._id || !canApprove}
+                  title={approveBlockReason || 'Approve this employment confirmation'}
+                  onClick={() => act(item, 'approve')}
+                >
+                  Approve
+                </button>
+                {approveBlockReason && (
+                  <span className="atq-muted" style={{ fontSize: '.8rem', alignSelf: 'center' }}>{approveBlockReason}</span>
+                )}
                 <button type="button" className="btn btn-sm btn-outline" disabled={busy === item._id} onClick={() => act(item, 'request-info')}>Request more info</button>
                 <button type="button" className="btn btn-sm atq-danger" disabled={busy === item._id} onClick={() => act(item, 'decline')}>Decline</button>
                 {hr.email && !hr.respondedAt && <button type="button" className="atq-link" disabled={busy === item._id} onClick={() => act(item, 'resend')}>Resend HR email</button>}
