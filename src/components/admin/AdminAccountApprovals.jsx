@@ -78,46 +78,85 @@ function Queue({ type }) {
     let reason, internalNotes, sosConfirmed, reviewerName
 
     if (action === 'approve') {
-      // Approval dialog with internal notes and SOS confirmation
-      const result = await new Promise(resolve => {
-        const el = document.createElement('div')
-        el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center'
-        el.innerHTML = `
-          <div style="background:#fff;border-radius:12px;padding:28px;max-width:480px;width:90%;max-height:90vh;overflow-y:auto">
-            <h3 style="margin:0 0 8px;font-size:1.1rem">Approve ${name}?</h3>
-            <p style="margin:0 0 16px;color:#555;font-size:.9rem">Confirm you have checked the business information against the state Secretary of State registry. The account gets full access.</p>
-            <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;cursor:pointer">
-              <input type="checkbox" id="sos-confirmed" style="margin-top:3px">
-              <span style="font-size:.9rem">I confirmed this business via the Secretary of State registry</span>
-            </label>
-            <label style="display:block;margin-bottom:4px;font-weight:600;font-size:.85rem">Internal notes (CIP only — never shown to employer)</label>
-            <textarea id="internal-notes" rows="3" placeholder="e.g. Confirmed via Ohio SOS — registered since 2019, active status" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box;resize:vertical"></textarea>
-            <label style="display:block;margin:12px 0 4px;font-weight:600;font-size:.85rem">Reviewer name (optional)</label>
-            <input id="reviewer-name" type="text" placeholder="Your name" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box">
-            <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end">
-              <button id="cancel-btn" style="padding:8px 18px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;cursor:pointer;font-size:.9rem">Cancel</button>
-              <button id="confirm-btn" style="padding:8px 18px;border:none;border-radius:6px;background:#2eab6f;color:#fff;cursor:pointer;font-size:.9rem;font-weight:600">Approve account</button>
-            </div>
-          </div>`
-        document.body.appendChild(el)
-        el.querySelector('#cancel-btn').onclick = () => { document.body.removeChild(el); resolve(null) }
-        el.querySelector('#confirm-btn').onclick = () => {
-          const result = {
-            sosConfirmed: el.querySelector('#sos-confirmed').checked,
-            internalNotes: el.querySelector('#internal-notes').value.trim(),
-            reviewerName: el.querySelector('#reviewer-name').value.trim(),
+      if (type === 'caregiver') {
+        // Professional approval — ID review, not SOS
+        const result = await new Promise(resolve => {
+          const el = document.createElement('div')
+          el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center'
+          el.innerHTML = `
+            <div style="background:#fff;border-radius:12px;padding:28px;max-width:480px;width:90%;max-height:90vh;overflow-y:auto">
+              <h3 style="margin:0 0 8px;font-size:1.1rem">Confirm Identity — ${name}?</h3>
+              <p style="margin:0 0 16px;color:#555;font-size:.9rem">Confirm you have reviewed the government-issued photo ID uploaded by this professional. The account gets full access and the profile becomes visible to employers.</p>
+              <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;cursor:pointer">
+                <input type="checkbox" id="id-confirmed" style="margin-top:3px">
+                <span style="font-size:.9rem">I confirm the ID matches the professional's profile</span>
+              </label>
+              <label style="display:block;margin-bottom:4px;font-weight:600;font-size:.85rem">Internal notes (CIP only — never shown to professional)</label>
+              <textarea id="internal-notes" rows="3" placeholder="e.g. Government photo ID reviewed — name and photo match profile" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box;resize:vertical"></textarea>
+              <label style="display:block;margin:12px 0 4px;font-weight:600;font-size:.85rem">Reviewer name (optional)</label>
+              <input id="reviewer-name" type="text" placeholder="Your name" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box">
+              <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end">
+                <button id="cancel-btn" style="padding:8px 18px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;cursor:pointer;font-size:.9rem">Cancel</button>
+                <button id="confirm-btn" style="padding:8px 18px;border:none;border-radius:6px;background:#2eab6f;color:#fff;cursor:pointer;font-size:.9rem;font-weight:600">Confirm Identity</button>
+              </div>
+            </div>`
+          document.body.appendChild(el)
+          el.querySelector('#cancel-btn').onclick = () => { document.body.removeChild(el); resolve(null) }
+          el.querySelector('#confirm-btn').onclick = () => {
+            const result = {
+              idConfirmed: el.querySelector('#id-confirmed').checked,
+              internalNotes: el.querySelector('#internal-notes').value.trim(),
+              reviewerName: el.querySelector('#reviewer-name').value.trim(),
+            }
+            document.body.removeChild(el)
+            resolve(result)
           }
-          document.body.removeChild(el)
-          resolve(result)
-        }
-      })
-      if (!result) return
-      sosConfirmed = result.sosConfirmed
-      internalNotes = result.internalNotes
-      reviewerName = result.reviewerName
+        })
+        if (!result) return
+        internalNotes = result.internalNotes
+        reviewerName = result.reviewerName
+      } else {
+        // Employer (agency) approval — SOS registry confirmation
+        const result = await new Promise(resolve => {
+          const el = document.createElement('div')
+          el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center'
+          el.innerHTML = `
+            <div style="background:#fff;border-radius:12px;padding:28px;max-width:480px;width:90%;max-height:90vh;overflow-y:auto">
+              <h3 style="margin:0 0 8px;font-size:1.1rem">Approve ${name}?</h3>
+              <p style="margin:0 0 16px;color:#555;font-size:.9rem">Confirm you have checked the business information against the state Secretary of State registry. The account gets full access.</p>
+              <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;cursor:pointer">
+                <input type="checkbox" id="sos-confirmed" style="margin-top:3px">
+                <span style="font-size:.9rem">I confirmed this business via the Secretary of State registry</span>
+              </label>
+              <label style="display:block;margin-bottom:4px;font-weight:600;font-size:.85rem">Internal notes (CIP only — never shown to employer)</label>
+              <textarea id="internal-notes" rows="3" placeholder="e.g. Confirmed via Ohio SOS — registered since 2019, active status" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box;resize:vertical"></textarea>
+              <label style="display:block;margin:12px 0 4px;font-weight:600;font-size:.85rem">Reviewer name (optional)</label>
+              <input id="reviewer-name" type="text" placeholder="Your name" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box">
+              <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end">
+                <button id="cancel-btn" style="padding:8px 18px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;cursor:pointer;font-size:.9rem">Cancel</button>
+                <button id="confirm-btn" style="padding:8px 18px;border:none;border-radius:6px;background:#2eab6f;color:#fff;cursor:pointer;font-size:.9rem;font-weight:600">Approve account</button>
+              </div>
+            </div>`
+          document.body.appendChild(el)
+          el.querySelector('#cancel-btn').onclick = () => { document.body.removeChild(el); resolve(null) }
+          el.querySelector('#confirm-btn').onclick = () => {
+            const result = {
+              sosConfirmed: el.querySelector('#sos-confirmed').checked,
+              internalNotes: el.querySelector('#internal-notes').value.trim(),
+              reviewerName: el.querySelector('#reviewer-name').value.trim(),
+            }
+            document.body.removeChild(el)
+            resolve(result)
+          }
+        })
+        if (!result) return
+        sosConfirmed = result.sosConfirmed
+        internalNotes = result.internalNotes
+        reviewerName = result.reviewerName
+      }
     } else {
       reason = await promptDialog(action === 'request-changes'
-        ? { title: 'Request documents', label: 'What documents or information does the employer need to provide? (sent by email and shown on their dashboard)', required: true, confirmText: 'Send request' }
+        ? { title: 'Request documents', label: type === 'caregiver' ? 'What does the professional need to provide? (sent by email)' : 'What documents or information does the employer need to provide? (sent by email and shown on their dashboard)', required: true, confirmText: 'Send request' }
         : { title: `Reject ${name}?`, label: 'Reason (sent by email)', required: true, confirmText: 'Reject account', danger: true })
       if (!reason) return
     }
