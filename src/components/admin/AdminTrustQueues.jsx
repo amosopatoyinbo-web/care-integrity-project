@@ -97,13 +97,12 @@ function EmploymentQueue() {
                   {item.startDate || '?'} – {item.endDate || 'present'} · submitted {fmtDay(item.createdAt)}
                   {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View profile</a></>}
                 </p>
-                <QueueTools queue="employment" itemId={item._id} since={item.createdAt} active={item.status === 'pending'} />
+                <QueueTools queue="employment" itemId={item._id} since={item.createdAt} active={item.status === 'pending' && !platformConfirmed && !hrConfirmed} />
               </div>
               <span className={`atq-pill atq-pill--${item.status}`}>{STATUS_LABEL[item.status]}</span>
             </header>
 
             <div className="atq-signals">
-              <span className={`atq-signal ${item.evidence?.length ? 'is-ok' : ''}`}>Evidence: {item.evidence?.length || 0} file(s)</span>
               <span className={`atq-signal ${hr.response === 'confirmed' ? 'is-ok' : hr.response === 'denied' || hr.response === 'unable' ? 'is-bad' : ''}`}>
                 HR: {!hr.email ? 'none given' : hr.response
                   ? `${hr.response === 'confirmed' ? 'confirmed' : hr.response === 'unable' ? 'unable to confirm' : 'denied'} by ${hr.responderName}${hr.responderTitle ? ` (${hr.responderTitle})` : ''}`
@@ -128,15 +127,8 @@ function EmploymentQueue() {
                     <strong>Current employer consent recorded:</strong> Professional authorised contact on {fmt(item.currentEmployerConsent.givenAt)} for {item.currentEmployerConsent.employerName}.
                   </p>
                 )}
-                <p><strong>Evidence:</strong></p>
-                <ul className="atq-files">
-                  {(item.evidence || []).map(ev => (
-                    <li key={ev._id}><button type="button" className="atq-link" onClick={() => openSigned(() => employmentVerificationApi.adminEvidence(item._id, ev._id))}>{ev.name}</button> <span className="atq-muted">{fmtDay(ev.uploadedAt)}</span></li>
-                  ))}
-                  {!item.evidence?.length && <li className="atq-muted">No documents uploaded.</li>}
-                </ul>
                 {hr.email && (
-                  <p><strong>HR contact:</strong> {hr.name ? `${hr.name}, ` : ''}{hr.email} · sent {hr.sendCount || 0}× {hr.sentAt && `(last ${fmt(hr.sentAt)})`}{hr.comment && <><br /><strong>HR comment:</strong> {hr.comment}</>}</p>
+                  <p><strong>HR contact:</strong> {hr.name ? `${hr.name}, ` : ''}{hr.email} · sent {hr.sendCount || 0}× {hr.sentAt && `(last ${fmt(hr.sentAt)})`}</p>
                 )}
                 {item.agency?.note && <p><strong>Employer note:</strong> {item.agency.note}</p>}
                 {item.admin?.reason && <p><strong>Last admin message:</strong> {item.admin.reason}</p>}

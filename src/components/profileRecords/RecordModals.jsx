@@ -312,27 +312,19 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
 export function VerificationRequestModal({ position, existing, onClose, onSaved, userEmail }) {
   const resubmit = !!existing
   const onPlatform = !!position?.agencyId
-  // A position is "current" when endDate is empty — professional still works there
   const isCurrent = !position?.endDate || position.endDate === ''
   const [hrEmail, setHrEmail] = useState(existing?.hr?.email || '')
   const [hrName, setHrName] = useState(existing?.hr?.name || '')
   const [note, setNote] = useState(existing?.note || '')
-  const [files, setFiles] = useState([null])
-  const [busyMap, setBusyMap] = useState({})
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  // Current employer consent — must be explicitly checked before CIP contacts current employer
   const [currentConsent, setCurrentConsent] = useState(false)
-  const uploading = Object.values(busyMap).some(Boolean)
-  const busy = saving || uploading
-  const evidence = files.filter(f => f?.key).map(f => ({ key: f.key, token: f.token, name: f.filename }))
   const emailOk = !hrEmail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hrEmail.trim())
   const isOwnEmail = userEmail && hrEmail.trim().toLowerCase() === userEmail.toLowerCase()
 
   async function handleSubmit(e) {
     e.preventDefault()
 
-    // Must have either an HR email (outside) or a platform employer linked
     if (!onPlatform && !hrEmail.trim() && !resubmit) {
       setError('Enter the HR or company contact email so we can send a confirmation request.')
       return
@@ -340,14 +332,13 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
     if (!emailOk) { setError('Enter a valid HR email address.'); return }
     if (isOwnEmail) { setError('You cannot use your own registered email address as the HR contact.'); return }
 
-    // Current employer (outside platform) requires explicit consent before CIP contacts them
     if (isCurrent && !onPlatform && hrEmail.trim() && !resubmit && !currentConsent) {
       setError('You must authorise CIP to contact your current employer before the request can be sent.')
       return
     }
 
-    if (resubmit && evidence.length === 0 && !note.trim() && hrEmail.trim() === (existing?.hr?.email || '')) {
-      setError('Add a file, a note or a different HR contact before sending.')
+    if (resubmit && !note.trim() && hrEmail.trim() === (existing?.hr?.email || '')) {
+      setError('Add a note or a different HR contact before sending.')
       return
     }
 
@@ -361,8 +352,8 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
         ...(isCurrent && currentConsent ? { currentEmployerConsent: true } : {}),
       }
       const saved = resubmit
-        ? await employmentVerificationApi.update(existing._id, { ...body, evidence })
-        : await employmentVerificationApi.request({ employmentId: position._id, ...body, evidence })
+        ? await employmentVerificationApi.update(existing._id, body)
+        : await employmentVerificationApi.request({ employmentId: position._id, ...body })
       onSaved(saved)
     } catch (err) {
       setError(err.message || 'Could not send the request. Please try again.')
@@ -374,12 +365,12 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
     <Modal
       title={resubmit ? 'Add information' : 'Request Employment Confirmation'}
       subtitle={resubmit
-        ? 'More information is needed. Add a document, a note, or an updated HR contact.'
+        ? 'More information is needed. Add a note or an updated HR contact.'
         : onPlatform
           ? 'This employer is on the platform and will be asked to confirm your job title and dates directly. If confirmed, the position will be automatically marked as verified.'
-          : 'Enter the HR or company contact email. We will email them a secure link to confirm your employment. No documents are required.'}
+          : 'Enter the HR or company contact email. We will email them a secure link to confirm your employment.'}
       onClose={onClose}
-      busy={busy}
+      busy={saving}
     >
       <form className="rec-form" onSubmit={handleSubmit} noValidate>
         <div className="rec-summary">
@@ -393,7 +384,7 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
           <div className="rec-callout" role="note"><strong>What our team needs:</strong> {existing.adminMessage}</div>
         )}
 
-        {/* Current employer consent — required before CIP contacts current employer */}
+        {/* Current employer consent */}
         {isCurrent && !onPlatform && hrEmail.trim() && !resubmit && (
           <div className="rec-consent-box" style={{ background: '#fffbe6', border: '1px solid #f0c040', borderRadius: 8, padding: '12px 14px', marginBottom: 16 }}>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
@@ -409,32 +400,6 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
             </label>
           </div>
         )}
-
-        <div className="rec-field">
-          <span className="rec-field__label">
-            Supporting document <span className="rec-slot__either">(optional)</span>
-          </span>
-          <span className="rec-field__hint">
-            {onPlatform
-              ? 'Adding a supporting document is optional. Employers can see that a document is on file. They can view the document only with your permission.'
-              : 'An employment or reference letter, pay stub or W-2 (you can black out amounts). PDF, JPG or PNG. Documents are stored privately and never shared without your approval.'}
-          </span>
-          {files.map((f, i) => (
-            <SecureDocUpload
-              key={i}
-              value={f}
-              onChange={v => setFiles(list => list.map((x, j) => (j === i ? v : x)))}
-              onBusyChange={b => setBusyMap(m => ({ ...m, [i]: b }))}
-              label={i === 0 ? 'Upload document (optional)' : 'Upload another file'}
-            />
-          ))}
-          {files.length < 5 && files[files.length - 1]?.key && (
-            <button type="button" className="rec-link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setFiles(list => [...list, null])}>+ Add another file</button>
-          )}
-          {resubmit && existing?.evidence?.length > 0 && (
-            <span className="rec-field__hint">Already provided: {existing.evidence.map(e => e.name).join(', ')}</span>
-          )}
-        </div>
 
         {!onPlatform && (
           <div className="rec-row">
@@ -458,9 +423,9 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
 
         {error && <p className="rec-error" role="alert">{error}</p>}
         <div className="rec-actions">
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="submit" className="btn btn-green" disabled={busy}>
-            {saving ? 'Sending…' : uploading ? 'Uploading…' : resubmit ? 'Send information' : 'Request Confirmation'}
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="submit" className="btn btn-green" disabled={saving}>
+            {saving ? 'Sending…' : resubmit ? 'Send information' : 'Request Confirmation'}
           </button>
         </div>
       </form>
