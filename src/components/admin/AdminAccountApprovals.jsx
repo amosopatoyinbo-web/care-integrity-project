@@ -79,22 +79,21 @@ function Queue({ type }) {
 
     if (action === 'approve') {
       if (type === 'caregiver') {
-        // Professional approval — ID review, not SOS
+        // Professional approval — ID review. Reviewer name auto-recorded from logged-in admin.
         const result = await new Promise(resolve => {
           const el = document.createElement('div')
           el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center'
           el.innerHTML = `
             <div style="background:#fff;border-radius:12px;padding:28px;max-width:480px;width:90%;max-height:90vh;overflow-y:auto">
               <h3 style="margin:0 0 8px;font-size:1.1rem">Confirm Identity — ${name}?</h3>
-              <p style="margin:0 0 16px;color:#555;font-size:.9rem">Confirm you have reviewed the government-issued photo ID uploaded by this professional. The account gets full access and the profile becomes visible to employers.</p>
+              <p style="margin:0 0 16px;color:#555;font-size:.9rem">Confirm you have reviewed the government-issued photo ID uploaded by this professional. The profile will only become visible if the professional has opted in to employer visibility.</p>
+              <p style="margin:0 0 16px;color:#555;font-size:.85rem;background:#f0f9f4;padding:10px 12px;border-radius:6px;border-left:3px solid #2eab6f">Your name, the date and time will be automatically recorded with this decision.</p>
               <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;cursor:pointer">
                 <input type="checkbox" id="id-confirmed" style="margin-top:3px">
                 <span style="font-size:.9rem">I confirm the ID matches the professional's profile</span>
               </label>
               <label style="display:block;margin-bottom:4px;font-weight:600;font-size:.85rem">Internal notes (CIP only — never shown to professional)</label>
               <textarea id="internal-notes" rows="3" placeholder="e.g. Government photo ID reviewed — name and photo match profile" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box;resize:vertical"></textarea>
-              <label style="display:block;margin:12px 0 4px;font-weight:600;font-size:.85rem">Reviewer name (optional)</label>
-              <input id="reviewer-name" type="text" placeholder="Your name" style="width:100%;border:1px solid #d0d0d0;border-radius:6px;padding:8px;font-size:.875rem;box-sizing:border-box">
               <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end">
                 <button id="cancel-btn" style="padding:8px 18px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;cursor:pointer;font-size:.9rem">Cancel</button>
                 <button id="confirm-btn" style="padding:8px 18px;border:none;border-radius:6px;background:#2eab6f;color:#fff;cursor:pointer;font-size:.9rem;font-weight:600">Confirm Identity</button>
@@ -106,7 +105,6 @@ function Queue({ type }) {
             const result = {
               idConfirmed: el.querySelector('#id-confirmed').checked,
               internalNotes: el.querySelector('#internal-notes').value.trim(),
-              reviewerName: el.querySelector('#reviewer-name').value.trim(),
             }
             document.body.removeChild(el)
             resolve(result)
@@ -114,7 +112,6 @@ function Queue({ type }) {
         })
         if (!result) return
         internalNotes = result.internalNotes
-        reviewerName = result.reviewerName
       } else {
         // Employer (agency) approval — SOS registry confirmation
         const result = await new Promise(resolve => {
@@ -209,11 +206,11 @@ function Queue({ type }) {
               </ul>
               {review.missing.length > 0 && <p className="atq-card__meta"><strong>Missing:</strong> {review.missing.map(m => m.label).join(', ')}</p>}
               {review.missingFields.includes('licenseNumber') && <p className="atq-card__meta"><strong>Missing:</strong> licence / registry number</p>}
-              {review.idVerifiedAt && <p className="atq-card__meta">ID verified on {fmt(review.idVerifiedAt)}</p>}
+              {review.idVerifiedAt && <p className="atq-card__meta">ID verified on {fmt(review.idVerifiedAt)}{review.reviewerName ? ` by ${review.reviewerName}` : ''}</p>}
               {review.note && <p className="atq-card__meta"><strong>Last message to employer:</strong> {review.note}</p>}
               {review.internalNotes && <p className="atq-card__meta" style={{ background: '#fffbe6', padding: '8px 10px', borderRadius: 6, borderLeft: '3px solid #f0c040' }}><strong>Internal notes:</strong> {review.internalNotes}</p>}
               {review.sosConfirmed && <p className="atq-card__meta" style={{ color: '#2eab6f' }}>✓ Business confirmed via Secretary of State registry</p>}
-              {review.reviewedAt && <p className="atq-card__meta">Reviewed {fmt(review.reviewedAt)}{review.reviewerName ? ` by ${review.reviewerName}` : ''}</p>}
+              {review.reviewedAt && <p className="atq-card__meta">Reviewed {fmt(review.reviewedAt)} by <strong>{review.reviewerName || 'admin'}</strong></p>}
               {review.docRequestedAt && <p className="atq-card__meta">Documents requested {fmt(review.docRequestedAt)}</p>}
             </div>
             <details className="ahr-terms">
