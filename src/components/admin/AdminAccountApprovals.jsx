@@ -207,7 +207,7 @@ function Queue({ type }) {
               {review.missing.length > 0 && <p className="atq-card__meta"><strong>Missing:</strong> {review.missing.map(m => m.label).join(', ')}</p>}
               {review.missingFields.includes('licenseNumber') && <p className="atq-card__meta"><strong>Missing:</strong> licence / registry number</p>}
               {review.idVerifiedAt && <p className="atq-card__meta">ID verified on {fmt(review.idVerifiedAt)}{review.reviewerName ? ` by ${review.reviewerName}` : ''}</p>}
-              {review.note && <p className="atq-card__meta"><strong>Last message to employer:</strong> {review.note}</p>}
+              {review.note && <p className="atq-card__meta"><strong>{type === 'caregiver' ? 'Last message to professional' : 'Last message to employer'}:</strong> {review.note}</p>}
               {review.internalNotes && <p className="atq-card__meta" style={{ background: '#fffbe6', padding: '8px 10px', borderRadius: 6, borderLeft: '3px solid #f0c040' }}><strong>Internal notes:</strong> {review.internalNotes}</p>}
               {review.sosConfirmed && <p className="atq-card__meta" style={{ color: '#2eab6f' }}>✓ Business confirmed via Secretary of State registry</p>}
               {review.reviewedAt && <p className="atq-card__meta">Reviewed {fmt(review.reviewedAt)} by <strong>{review.reviewerName || 'admin'}</strong></p>}

@@ -76,7 +76,9 @@ export default function AccountStatusPanel({ type, onStatus }) {
             {s.state === 'submitted'
               ? (type === 'agency'
                   ? 'Our team is reviewing your account. We will confirm your business registration through the state Secretary of State registry and notify you by email once your account is approved. You can complete your profile in the meantime.'
-                  : 'Your documents are with our team. We will email you once your identity is confirmed. Your profile will become visible once approved.')
+                  : s.documents.length > 0
+                    ? 'Your documents are with our team. We will email you once your identity is confirmed. Your profile will become visible once approved.'
+                    : 'Your identity confirmation request has been received. Our team will be in touch. Your profile will become visible once your identity is confirmed.')
               : s.state === 'rejected'
               ? (type === 'agency' ? 'Our team was unable to approve your account. Please contact support if you believe this is a mistake.' : 'Our team was unable to confirm your identity from the documents provided. Please contact support if you believe this is a mistake.')
               : s.state === 'changes_requested'
@@ -130,7 +132,8 @@ export default function AccountStatusPanel({ type, onStatus }) {
                     <span className="acr-item__label">
                       {d ? <FiCheckCircle className="acr-ok" aria-hidden="true" /> : <FiFileText aria-hidden="true" />} {DOC_INFO[kind]?.label}
                       {either && <span className="acr-slot__either"> (licence or EIN letter)</span>}
-                      {optional && <span className="acr-slot__either"> (optional)</span>}
+                      {optional && kind === 'credential' && <span className="acr-slot__either"> (optional)</span>}
+                      {!optional && (kind === 'id_front' || kind === 'id_back') && <span className="acr-slot__required" style={{ color: '#d97706', fontSize: '.8rem', marginLeft: 4 }}> Required for employer visibility</span>}
                     </span>
                     <span className="acr-slot__hint">{DOC_INFO[kind]?.hint}</span>
                     {d && <button type="button" className="acr-link" onClick={() => openFile(d._id)}>View {d.name}</button>}
