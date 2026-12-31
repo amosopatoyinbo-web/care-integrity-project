@@ -351,9 +351,9 @@ export default function CaregiverBrowse() {
                       <ProBadge badge={cg.badge} featured={cg.featured} />
                       <p className="cbr-card__role">{categoryLabel(cg.role) || 'Caregiver'}</p>
                       <div className="cbs-trust">
-                        {cg.verifiedEmploymentCount > 0
-                          ? <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedEmploymentCount} verified position{cg.verifiedEmploymentCount === 1 ? '' : 's'}</span>
-                          : <span className="cbs-trust__item">No confirmed positions</span>}
+                        {cg.verifiedEmploymentCount > 0 && (
+                          <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedEmploymentCount} confirmed position{cg.verifiedEmploymentCount === 1 ? '' : 's'}</span>
+                        )}
                         {cg.verifiedCredentialCount > 0 && <span className="cbs-trust__item is-ok"><FiCheckCircle aria-hidden="true" /> {cg.verifiedCredentialCount} verified credential{cg.verifiedCredentialCount === 1 ? '' : 's'}</span>}
                       </div>
                       {cg.employmentStatus && <p className="cbr-card__status cbs-status">{statusLabel(cg.employmentStatus)}</p>}

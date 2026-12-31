@@ -13,7 +13,7 @@ const STATE_LABEL = { submitted: 'Ready for review', pending: 'Not submitted yet
 const LOOKUPS = {
   caregiver: [
     ['Kentucky Board of Nursing (SRNA / nurses)', 'https://kybn.boardsofnursing.org/licenseslookup'],
-    ['Nursys (nurse licences, all states)', 'https://www.nursys.com/'],
+    ['Nursys (nurse licenses, all states)', 'https://www.nursys.com/'],
   ],
   agency: [
     ['Kentucky Secretary of State business search', 'https://sosbes.sos.ky.gov/BusSearchNProfile/search.aspx'],
@@ -37,11 +37,11 @@ function Details({ type, p, review }) {
         ['Legal name', p.legalName],
         ['DBA / Trade name', p.dbaName],
         ['State of registration', p.stateOfRegistration],
-        ['Organisation type', p.orgType],
+        ['Organization type', p.orgType],
         ['Business address', [p.businessAddress, p.businessCity, p.businessState, p.businessZip].filter(Boolean).join(', ')],
         ['Business phone', p.businessPhone],
         ['Business email', p.businessEmail],
-        ['Authorised representative', p.authorizedRep],
+        ['Authorized representative', p.authorizedRep],
         ['Rep job title', p.repTitle],
         ['EIN / identifier', p.orgIdentifier],
         ['Website', p.website],
@@ -51,9 +51,9 @@ function Details({ type, p, review }) {
         ['Email', p.email],
         ['Category', p.role],
         ['Service area', p.serviceArea],
-        ['Licence / registry number', p.licenseNumber],
+        ['License / registry number', p.licenseNumber],
         ['Licensing state', p.licensingState],
-        ['Licence expiry', p.licenseExpiry],
+        ['License expiry', p.licenseExpiry],
       ]
   return (
     <dl className="aac-details">
@@ -205,11 +205,11 @@ function Queue({ type }) {
                 {!review.documents.length && <li className="atq-muted">No documents uploaded yet.</li>}
               </ul>
               {review.missing.length > 0 && <p className="atq-card__meta"><strong>Missing:</strong> {review.missing.map(m => m.label).join(', ')}</p>}
-              {review.missingFields.includes('licenseNumber') && <p className="atq-card__meta"><strong>Missing:</strong> licence / registry number</p>}
+              {review.missingFields.includes('licenseNumber') && <p className="atq-card__meta"><strong>Missing:</strong> license / registry number</p>}
               {review.idVerifiedAt && <p className="atq-card__meta">ID verified on {fmt(review.idVerifiedAt)}{review.reviewerName ? ` by ${review.reviewerName}` : ''}</p>}
               {review.note && <p className="atq-card__meta"><strong>{type === 'caregiver' ? 'Last message to professional' : 'Last message to employer'}:</strong> {review.note}</p>}
               {review.internalNotes && <p className="atq-card__meta" style={{ background: '#fffbe6', padding: '8px 10px', borderRadius: 6, borderLeft: '3px solid #f0c040' }}><strong>Internal notes:</strong> {review.internalNotes}</p>}
-              {review.sosConfirmed && <p className="atq-card__meta" style={{ color: '#2eab6f' }}>✓ Business confirmed via Secretary of State registry</p>}
+              {type === 'agency' && review.sosConfirmed && <p className="atq-card__meta" style={{ color: '#2eab6f' }}>✓ Business confirmed via Secretary of State registry</p>}
               {review.reviewedAt && <p className="atq-card__meta">Reviewed {fmt(review.reviewedAt)} by <strong>{review.reviewerName || 'admin'}</strong></p>}
               {review.docRequestedAt && <p className="atq-card__meta">Documents requested {fmt(review.docRequestedAt)}</p>}
             </div>

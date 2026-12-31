@@ -1,14 +1,14 @@
 /* Account verification documents shown during registration and on the dashboards.
    All documents are optional — the server never requires uploads to access any feature. */
 export const DOC_INFO = {
-  id_front: { label: 'Government photo ID — front', hint: "Driver's licence, state ID card or passport photo page." },
+  id_front: { label: 'Government photo ID — front', hint: "Driver's license, state ID card or passport photo page." },
   id_back: { label: 'Government photo ID — back', hint: 'Back of the same card. For a passport, upload the signature page.' },
-  credential: { label: 'Licence or registry document', hint: 'Your licence, registry listing or certificate showing your name and number.' },
+  credential: { label: 'License or registry document', hint: 'Your license, registry listing or certificate showing your name and number.' },
   business_registration: { label: 'Business registration', hint: 'Certificate of organization or good standing from the Secretary of State.' },
-  state_license: { label: 'State agency licence', hint: 'For licensed agency types (for example, a home health agency licence).' },
-  ein_letter: { label: 'IRS EIN letter', hint: 'If your agency type does not need a state licence: IRS letter CP 575 or 147C.' },
-  rep_id_front: { label: 'Authorised representative photo ID — front', hint: 'Photo ID of the person registering this agency.' },
-  rep_id_back: { label: 'Authorised representative photo ID — back', hint: 'Back of the same card.' },
+  state_license: { label: 'State agency license', hint: 'For licensed agency types (for example, a home health agency license).' },
+  ein_letter: { label: 'IRS EIN letter', hint: 'If your agency type does not need a state license: IRS letter CP 575 or 147C.' },
+  rep_id_front: { label: 'Authorized representative photo ID — front', hint: 'Photo ID of the person registering this agency.' },
+  rep_id_back: { label: 'Authorized representative photo ID — back', hint: 'Back of the same card.' },
 }
 
 export const CONSENT_TEXT =

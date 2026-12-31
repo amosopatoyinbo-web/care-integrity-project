@@ -309,7 +309,7 @@ export function EmploymentModal({ position, defaultRole, onClose, onSaved }) {
 }
 
 /* ── Request employment confirmation (or add information to an open request) ── */
-export function VerificationRequestModal({ position, existing, onClose, onSaved, userEmail }) {
+export function VerificationRequestModal({ position, existing, endDateScope, onClose, onSaved, userEmail }) {
   const resubmit = !!existing
   const onPlatform = !!position?.agencyId
   const isCurrent = !position?.endDate || position.endDate === ''
@@ -350,6 +350,7 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
         hrName:  hrName.trim() || undefined,
         note:    note.trim() || undefined,
         ...(isCurrent && currentConsent ? { currentEmployerConsent: true } : {}),
+        ...(endDateScope ? { scope: 'end_date', pendingEndDate: position.endDate } : {}),
       }
       const saved = resubmit
         ? await employmentVerificationApi.update(existing._id, body)
@@ -363,12 +364,14 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
 
   return (
     <Modal
-      title={resubmit ? 'Add information' : 'Request Employment Confirmation'}
-      subtitle={resubmit
-        ? 'More information is needed. Add a note or an updated HR contact.'
-        : onPlatform
-          ? 'This employer is on the platform and will be asked to confirm your job title and dates directly. If confirmed, the position will be automatically marked as verified.'
-          : 'Enter the HR or company contact email. We will email them a secure link to confirm your employment.'}
+      title={endDateScope ? 'Request End Date Confirmation' : resubmit ? 'Add information' : 'Request Employment Confirmation'}
+      subtitle={endDateScope
+        ? 'Ask the employer to confirm that you left this position on the date you entered.'
+        : resubmit
+          ? 'More information is needed. Add a note or an updated HR contact.'
+          : onPlatform
+            ? 'This employer is on the platform and will be asked to confirm your job title and dates directly. If confirmed, the position will be automatically marked as verified.'
+            : 'Enter the HR or company contact email. We will email them a secure link to confirm your employment.'}
       onClose={onClose}
       busy={saving}
     >
@@ -433,8 +436,62 @@ export function VerificationRequestModal({ position, existing, onClose, onSaved,
   )
 }
 
-/* ── Small confirm dialog for deletes ── */
-export function ConfirmDelete({ what, onCancel, onConfirm }) {
+/* ── Add end date to a confirmed position ── */
+export function AddEndDateModal({ position, onClose, onSaved }) {
+  const thisMonth = new Date().toISOString().slice(0, 7)
+  const [endDate, setEndDate] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!endDate) { setError('Choose the end date for this position.'); return }
+    if (endDate < (position.startDate || '')) { setError('The end date is before the start date.'); return }
+    setError('')
+    setSaving(true)
+    try {
+      const saved = await caregiverApi.updateEmployment(position._id, { endDate })
+      onSaved(saved)
+    } catch (err) {
+      setError(err.message || 'Could not save the end date. Please try again.')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      title="Add End Date"
+      subtitle={`You are recording that you left ${position.orgName}. The end date will be shown as self-reported until confirmed by the employer.`}
+      onClose={onClose}
+      busy={saving}
+    >
+      <form className="rec-form" onSubmit={handleSubmit} noValidate>
+        <div className="rec-summary">
+          <strong>{position.role}</strong> at <strong>{position.orgName}</strong>
+          <span>{position.startDate || '?'} – Present</span>
+        </div>
+        <Field label="End date" required>
+          <input
+            type="month"
+            className="rec-input"
+            value={endDate}
+            min={position.startDate || undefined}
+            max={thisMonth}
+            onChange={e => setEndDate(e.target.value)}
+            required
+          />
+        </Field>
+        {error && <p className="rec-error" role="alert">{error}</p>}
+        <div className="rec-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="submit" className="btn btn-green" disabled={saving}>{saving ? 'Saving…' : 'Save end date'}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+/* ── Small confirm dialog for deletes ── */export function ConfirmDelete({ what, onCancel, onConfirm }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function go() {

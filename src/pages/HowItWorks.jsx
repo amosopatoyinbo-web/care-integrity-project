@@ -35,7 +35,7 @@ const steps = [
     num: '05',
     name: 'GROW',
     headline: 'A professional reputation is built over time.',
-    desc: 'A career in caregiving is a long journey. The Care Integrity Project is designed to support that journey-building a professional record that grows more meaningful over time. Every verified position, every recognition, every demonstrated standard adds to a profile that reflects who a care professional truly is.',
+    desc: 'A career in caregiving is a long journey. The Care Integrity Project is designed to support that journey-building a professional record that grows more meaningful over time. Every confirmed position, every recognition, every demonstrated standard adds to a profile that reflects who a care professional truly is.',
     detail: 'Growth isn\'t just professional advancement. It\'s the accumulation of experience, the refinement of skills, and the deepening of a professional identity. We want every care professional to be able to look back on their career and see-clearly-what they built.',
   },
 ]

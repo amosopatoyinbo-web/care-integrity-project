@@ -15,7 +15,7 @@ export default function RegistrationVerification({ type, licensed, value = {}, o
         <p className="acr-reg__sub">
           {type === 'agency'
             ? 'All documents are optional. CIP will confirm your business registration through your state\'s Secretary of State registry. If we cannot confirm online, we may request a document before approving your account.'
-            : 'Uploading ID is optional. You can share your profile with employers without uploading documents. If you choose to add a government-issued photo ID, it adds an identity confirmation badge to your profile. You can upload from your dashboard at any time.'}
+            : 'Uploading a government-issued photo ID is optional during registration. You may create and maintain a private profile without uploading identification. If you choose to make your profile visible to approved employers, a government-issued photo ID will be required for identity confirmation. You may complete this step later through your dashboard.'}
         </p>
       </div>
       <label className="acr-consent">

@@ -13,6 +13,7 @@ export default function VerifyEmployment() {
   const [answer, setAnswer] = useState('')
   const [name, setName] = useState('')
   const [title, setTitle] = useState('')
+  const [authorized, setAuthorized] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
@@ -25,6 +26,8 @@ export default function VerifyEmployment() {
     e.preventDefault()
     if (!answer) { setError('Choose whether you can confirm this position.'); return }
     if (name.trim().length < 2) { setError('Enter your name.'); return }
+    if (title.trim().length < 2) { setError('Enter your job title.'); return }
+    if (!authorized) { setError('You must confirm that you are authorized to respond on behalf of this employer.'); return }
     setError('')
     setSending(true)
     try {
@@ -72,22 +75,27 @@ export default function VerifyEmployment() {
               <legend>Can you confirm this person held this position during these dates?</legend>
               <label className={`ve-choice${answer === 'confirmed' ? ' is-selected' : ''}`}>
                 <input type="radio" name="answer" value="confirmed" checked={answer === 'confirmed'} onChange={() => setAnswer('confirmed')} />
-                Yes, I can confirm this
+                Yes, I can confirm this information.
               </label>
               <label className={`ve-choice${answer === 'denied' ? ' is-selected' : ''}`}>
                 <input type="radio" name="answer" value="denied" checked={answer === 'denied'} onChange={() => setAnswer('denied')} />
-                No, this is not accurate
+                No, this information is inaccurate.
               </label>
               <label className={`ve-choice${answer === 'unable' ? ' is-selected' : ''}`}>
                 <input type="radio" name="answer" value="unable" checked={answer === 'unable'} onChange={() => setAnswer('unable')} />
-                I am unable to confirm this
+                I am unable to confirm this information.
               </label>
             </fieldset>
 
             <div className="ve-row">
               <label className="ve-field">Your name *<input value={name} onChange={e => setName(e.target.value)} maxLength={120} autoComplete="name" /></label>
-              <label className="ve-field">Your job title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} autoComplete="organization-title" /></label>
+              <label className="ve-field">Your job title *<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} autoComplete="organization-title" /></label>
             </div>
+
+            <label className="ve-auth-check">
+              <input type="checkbox" checked={authorized} onChange={e => setAuthorized(e.target.checked)} />
+              <span>I am authorized to confirm employment information on behalf of this employer.</span>
+            </label>
 
             {error && <p className="ve-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-green ve-submit" disabled={sending}>{sending ? 'Sending…' : 'Send response'}</button>

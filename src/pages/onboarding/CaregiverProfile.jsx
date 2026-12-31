@@ -523,16 +523,21 @@ export default function CaregiverProfile() {
           {profile.employment?.length > 0 && (
             <section className="cp-section" data-ui="profile.employment">
               <h2 className="cp-section-title">Employment History</h2>
-              <p className="cp-verified-summary">Employers have confirmed {profile.employment.filter(e => e.status === 'verified').length} of {profile.employment.length} position{profile.employment.length === 1 ? '' : 's'}.</p>
               {profile.employment.slice().sort((a, b) => { if (!a.endDate && b.endDate) return -1; if (a.endDate && !b.endDate) return 1; return new Date(b.startDate) - new Date(a.startDate); }).map(e => (
                 <div key={e._id} className="cp-entry-card">
                   <div className="cp-entry-card__top">
                     <div>
                       <div className="cp-entry-card__title">{e.role}</div>
                       <div className="cp-entry-card__sub">{e.orgName}</div>
-                      <div className="cp-entry-card__dates">{e.startDate} – {e.endDate || 'Present'}{e.setting ? ` · ${e.setting}` : ''}</div>
+                      <div className="cp-entry-card__dates">
+                        {e.startDate} – {e.endDate || (e.pendingEndDate ? `${e.pendingEndDate} (self-reported)` : 'Present')}
+                        {e.setting ? ` · ${e.setting}` : ''}
+                      </div>
                     </div>
-                    <TrustBadge status={e.status} compact />
+                    {/* Agency view: show Employment Confirmed only; suppress pending and all other statuses */}
+                    {isAgency || previewMode
+                      ? (e.status === 'verified' && <TrustBadge status="verified" compact />)
+                      : <TrustBadge status={e.status} compact />}
                   </div>
                 </div>
               ))}

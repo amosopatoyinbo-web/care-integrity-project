@@ -472,7 +472,7 @@ export default function Home() {
                 <div className="h-cpm__section-label">Employment</div>
                 <div className="h-cpm__emp">
                   <span className="h-cpm__emp-check">&#10003;</span>
-                  3 verified positions
+                  3 confirmed positions
                 </div>
               </div>
               <div className="h-cpm__notice">

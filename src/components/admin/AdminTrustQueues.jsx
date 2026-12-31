@@ -124,7 +124,7 @@ function EmploymentQueue() {
                 {item.note && <p><strong>Professional note:</strong> {item.note}</p>}
                 {item.currentEmployerConsent?.given && (
                   <p style={{ background: '#fffbe6', padding: '6px 10px', borderRadius: 6, borderLeft: '3px solid #f0c040', fontSize: '.875rem' }}>
-                    <strong>Current employer consent recorded:</strong> Professional authorised contact on {fmt(item.currentEmployerConsent.givenAt)} for {item.currentEmployerConsent.employerName}.
+                    <strong>Current employer consent recorded:</strong> Professional authorized contact on {fmt(item.currentEmployerConsent.givenAt)} for {item.currentEmployerConsent.employerName}.
                   </p>
                 )}
                 {hr.email && (

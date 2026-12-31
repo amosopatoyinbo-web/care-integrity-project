@@ -15,7 +15,7 @@ import CaregiverJourneyPanel from '../../components/hiring/CaregiverJourneyPanel
 import { REQUEST_TAB_DEFS, matchesTab, needsAction } from '../../components/hiring/hiringJourney'
 import { ProfileCompletionCard, WelcomeGuide } from '../../components/profileCompletion/ProfileCompletion'
 import { caregiverChecklist, progress, isNewProfile, applyRules, useProfileRules } from '../../components/profileCompletion/profileChecklist'
-import { CredentialModal, EmploymentModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
+import { CredentialModal, EmploymentModal, AddEndDateModal, ConfirmDelete, VerificationRequestModal, openCredentialDocument } from '../../components/profileRecords/RecordModals'
 import { TrustBadge, EmploymentRequestStatus, DocumentRequestsPanel } from '../../components/profileRecords/TrustBadges'
 import { toast, confirmDialog } from '../../components/feedback/feedback'
 import AccountStatusPanel from '../../components/accountReview/AccountStatusPanel'
@@ -615,10 +615,22 @@ export default function CaregiverDashboard() {
           onSaved={(saved, editing) => handleRecordSaved('employment', saved, editing)}
         />
       )}
+      {recordModal?.type === 'add_end_date' && (
+        <AddEndDateModal
+          position={recordModal.item}
+          onClose={() => setRecordModal(null)}
+          onSaved={(saved) => {
+            setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => String(x._id) === String(saved._id) ? saved : x) }))
+            setRecordModal(null)
+            setRecordNotice('End date saved. You can now request confirmation from the employer.')
+          }}
+        />
+      )}
       {recordModal?.type === 'verify' && (
         <VerificationRequestModal
           position={recordModal.item}
           existing={recordModal.existing}
+          endDateScope={!!recordModal.endDateScope}
           onClose={() => setRecordModal(null)}
           onSaved={handleVerificationSent}
           userEmail={currentUser?.email}
@@ -932,6 +944,39 @@ export default function CaregiverDashboard() {
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
                     <TrustBadge status={e.status} />
+
+                    {/* Confirmed position: show pending end date if set, otherwise offer to add one */}
+                    {e.status === 'verified' && !e.endDate && (
+                      e.pendingEndDate ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                          <span style={{ fontSize: '0.78rem', color: '#d97706' }}>End date: {e.pendingEndDate} (self-reported)</span>
+                          {!latestVerification(e._id) || ['declined', 'cancelled', 'approved'].includes(latestVerification(e._id)?.status) ? (
+                            <button
+                              className="btn btn-sm btn-blue-outline"
+                              style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+                              onClick={() => setRecordModal({ type: 'verify', item: { ...e, endDate: e.pendingEndDate }, existing: null, endDateScope: true })}
+                            >
+                              Request End Date Confirmation
+                            </button>
+                          ) : (
+                            <EmploymentRequestStatus
+                              request={latestVerification(e._id)}
+                              onCancel={() => cancelVerification(latestVerification(e._id))}
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          className="btn btn-sm btn-blue-outline"
+                          style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+                          onClick={() => setRecordModal({ type: 'add_end_date', item: e })}
+                        >
+                          Add End Date
+                        </button>
+                      )
+                    )}
+
+                    {/* Non-confirmed positions: standard confirmation request */}
                     {e.status !== 'verified' && e.status !== 'pending_verification' && (
                       <button
                         className="btn btn-sm btn-blue-outline"
@@ -941,6 +986,7 @@ export default function CaregiverDashboard() {
                         Request Employment Confirmation
                       </button>
                     )}
+
                     {e.status !== 'verified' && (
                       <div className="rec-entry-actions">
                         {(!e.status || e.status === 'caregiver_reported') && (
@@ -949,8 +995,7 @@ export default function CaregiverDashboard() {
                         <button type="button" className="rec-link-btn rec-link-btn--danger" onClick={() => setRecordModal({ type: 'delete', kind: 'employment', item: e })}>Delete</button>
                       </div>
                     )}
-                  </div>
-                </div>
+                  </div>                </div>
               )) : <div className="cgd-empty">No employment history added yet.</div>}
               <button type="button" className="cgd-add-btn rec-add-btn" style={{ marginTop: 12, display: 'inline-flex' }} onClick={() => setRecordModal({ type: 'employment', item: null })}>+ Add Position</button>
             </div>

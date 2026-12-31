@@ -5,11 +5,11 @@ import { toast, confirmDialog } from '../../components/feedback/feedback'
 import { RequirePerm } from '../AdminLayout'
 import { PageHeader, Card, Alert, Pill } from '../ui'
 
-/* Admin → Platform Settings (Phase 5a): organisation details, support contact, reminder timings and
+/* Admin → Platform Settings (Phase 5a): organization details, support contact, reminder timings and
    how long files and deleted accounts are kept. Every default equals the value the platform used before. */
 const SECTIONS = [
-  { key: 'org', title: 'Organisation details', icon: FiBriefcase, subtitle: 'Printed at the top of every invoice and receipt.', fields: [
-    { key: 'orgName', label: 'Organisation name', max: 120, required: true },
+  { key: 'org', title: 'Organization details', icon: FiBriefcase, subtitle: 'Printed at the top of every invoice and receipt.', fields: [
+    { key: 'orgName', label: 'Organization name', max: 120, required: true },
     { key: 'orgTagline', label: 'Tagline', max: 120 },
     { key: 'orgWebsite', label: 'Website', max: 120 },
     { key: 'orgAddress', label: 'Postal address', max: 300, multiline: true, hint: 'Optional. Shown on invoices when set.' },
@@ -81,7 +81,7 @@ export default function PlatformSettings() {
   }
   return (
     <>
-      <PageHeader title="Platform Settings" subtitle="Organisation details, support contact, reminder timings and how long files are kept." crumbs={[{ label: 'Settings' }, { label: 'Platform Settings' }]}
+      <PageHeader title="Platform Settings" subtitle="Organization details, support contact, reminder timings and how long files are kept." crumbs={[{ label: 'Settings' }, { label: 'Platform Settings' }]}
         actions={<>
           <button type="button" className="ad-btn ad-btn--outline" disabled={!changed.length || busy} onClick={() => { setF(saved); setTried(false) }}><FiRotateCcw aria-hidden="true" />Undo changes</button>
           <button type="button" className="ad-btn ad-btn--primary" disabled={!changed.length || busy} onClick={save}><FiSave aria-hidden="true" />{busy ? 'Saving…' : changed.length ? `Save ${changed.length} change${changed.length === 1 ? '' : 's'}` : 'Saved'}</button>

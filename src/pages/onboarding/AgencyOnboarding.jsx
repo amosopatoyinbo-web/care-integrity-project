@@ -192,7 +192,7 @@ function Step4({ data, set, onUploadBusy, children }) {
       <Field label="Business Email Address" id="bizEmail" required><Input id="bizEmail" type="email" placeholder="official@organization.com" value={data.bizEmail} onChange={v => set('bizEmail', v)} /></Field>
       <Field label="Authorized Representative Full Name" id="rep" required hint="Person legally authorized to represent and act on behalf of the organization."><Input id="rep" placeholder="Full legal name" value={data.rep} onChange={v => set('rep', v)} /></Field>
       <Field label="Authorized Representative Job Title" id="repTitle" required><Input id="repTitle" placeholder="e.g. Executive Director, Owner" value={data.repTitle} onChange={v => set('repTitle', v)} /></Field>
-      <Field label="EIN / Business Identifier" id="orgId" hint="Optional. EIN or state business licence number."><Input id="orgId" placeholder="e.g. 12-3456789" value={data.orgId} onChange={v => set('orgId', v)} /></Field>
+      <Field label="EIN / Business Identifier" id="orgId" hint="Optional. EIN or state business license number."><Input id="orgId" placeholder="e.g. 12-3456789" value={data.orgId} onChange={v => set('orgId', v)} /></Field>
 
       <div className="ob-section-label" style={{ marginTop: 24 }}>Supporting Documents <span className="ob-hint" style={{ fontWeight: 400 }}>(all optional)</span></div>
       <p className="ob-hint" style={{ marginBottom: 16 }}>
@@ -205,9 +205,9 @@ function Step4({ data, set, onUploadBusy, children }) {
         <SecureDocUpload value={data.doc} onChange={v => set('doc', v)} onBusyChange={b => onUploadBusy?.('businessReg', b)} label="Upload business registration" deferred />
       </div>
       <div className="ob-doc-upload-row" style={{ marginTop: 16 }}>
-        <div className="ob-doc-label">State agency licence <span className="ob-badge ob-badge--optional">Optional</span></div>
-        <p className="ob-hint">For licensed agency types, e.g. a home health agency licence.</p>
-        <SecureDocUpload value={data.stateLicenseDoc} onChange={v => set('stateLicenseDoc', v)} onBusyChange={b => onUploadBusy?.('stateLicense', b)} label="Upload state licence" deferred />
+        <div className="ob-doc-label">State agency license <span className="ob-badge ob-badge--optional">Optional</span></div>
+        <p className="ob-hint">For licensed agency types, e.g. a home health agency license.</p>
+        <SecureDocUpload value={data.stateLicenseDoc} onChange={v => set('stateLicenseDoc', v)} onBusyChange={b => onUploadBusy?.('stateLicense', b)} label="Upload state license" deferred />
       </div>
       <div className="ob-doc-upload-row" style={{ marginTop: 16 }}>
         <div className="ob-doc-label">IRS EIN confirmation letter <span className="ob-badge ob-badge--optional">Optional</span></div>

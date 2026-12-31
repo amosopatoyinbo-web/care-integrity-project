@@ -135,7 +135,7 @@ export default function ProfileVisibilityPanel({ profile, onRefresh }) {
             When you&apos;re ready to connect with employers, click &ldquo;Make My Profile Visible&rdquo; above.
             You will be asked to upload your government-issued photo ID to confirm your identity.
             Your profile will become visible to approved employers once your identity is confirmed.
-            Your professional licence document is optional.
+            Your professional license document is optional.
           </p>
         </div>
       )}

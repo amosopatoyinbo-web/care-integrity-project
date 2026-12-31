@@ -142,7 +142,7 @@ export default function ForCaregivers() {
               <div className="mock-card__section">
                 <p className="mock-card__label">Employment</p>
                 <div className="mock-card__employment">
-                  <span>3 verified positions</span>
+                  <span>3 confirmed positions</span>
                 </div>
               </div>
 

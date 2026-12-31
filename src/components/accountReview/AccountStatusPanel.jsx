@@ -87,7 +87,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
                   : 'Our team has requested additional documents. Please upload the requested document and check the consent box, then resubmit.')
               : type === 'agency'
               ? 'Your account is pending review. Our team will verify your business information and notify you once approved.'
-              : 'To share your profile with approved employers, upload your government-issued photo ID (front and back) and check the consent box below. Your profile will remain private until your identity is confirmed by our team. Your professional licence document is optional.'}
+              : 'To share your profile with approved employers, upload your government-issued photo ID (front and back) and check the consent box below. Your profile will remain private until your identity is confirmed by our team. Your professional license document is optional.'}
           </p>
           {s.note && <blockquote className="acr-note">{s.note}</blockquote>}
         </div>
@@ -131,7 +131,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
                   <div className="acr-item__text">
                     <span className="acr-item__label">
                       {d ? <FiCheckCircle className="acr-ok" aria-hidden="true" /> : <FiFileText aria-hidden="true" />} {DOC_INFO[kind]?.label}
-                      {either && <span className="acr-slot__either"> (licence or EIN letter)</span>}
+                      {either && <span className="acr-slot__either"> (license or EIN letter)</span>}
                       {optional && kind === 'credential' && <span className="acr-slot__either"> (optional)</span>}
                       {!optional && (kind === 'id_front' || kind === 'id_back') && <span className="acr-slot__required" style={{ color: '#d97706', fontSize: '.8rem', marginLeft: 4 }}> Required for employer visibility</span>}
                     </span>
@@ -145,7 +145,7 @@ export default function AccountStatusPanel({ type, onStatus }) {
             })}
           </ul>
           {s.missingFields.includes('licenseNumber') && (
-            <p className="acr-warn">Add your licence / registry number to your profile. <Link to="/caregiver/profile/edit">Edit profile</Link></p>
+            <p className="acr-warn">Add your license / registry number to your profile. <Link to="/caregiver/profile/edit">Edit profile</Link></p>
           )}
           {type === 'agency' && (
             <label className="acr-slot acr-npi">
