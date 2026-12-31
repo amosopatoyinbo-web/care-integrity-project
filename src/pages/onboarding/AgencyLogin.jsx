@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { authApi, auth } from '../../lib/api'
 import OTPVerification from '../../components/OTPVerification'
 import './Login.css'
@@ -7,6 +7,7 @@ import { FiEye, FiEyeOff } from 'react-icons/fi'
 
 export default function AgencyLogin() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
@@ -29,7 +30,10 @@ export default function AgencyLogin() {
             // Verify the profile exists before redirecting
             try {
               await authApi.me()
-              navigate('/agency/dashboard', { replace: true })
+              const params = new URLSearchParams(location.search)
+              const raw = params.get('redirect') || ''
+              const dest = (raw.startsWith('/agency/') || raw.startsWith('/caregiver/')) ? raw : '/agency/dashboard'
+              navigate(dest, { replace: true })
             } catch {
               // Profile doesn't exist — clear session and show login form
               auth.clearSession()
@@ -119,7 +123,10 @@ export default function AgencyLogin() {
 
       console.log('[AgencyLogin] Login successful, setting tokens and redirecting')
       auth.setSession(accessToken, user)
-      navigate('/agency/dashboard', { replace: true })
+      const params = new URLSearchParams(location.search)
+      const raw = params.get('redirect') || ''
+      const dest = (raw.startsWith('/agency/') || raw.startsWith('/caregiver/')) ? raw : '/agency/dashboard'
+      navigate(dest, { replace: true })
       
     } catch (err) {
       console.error('[AgencyLogin] OTP verification error:', err)

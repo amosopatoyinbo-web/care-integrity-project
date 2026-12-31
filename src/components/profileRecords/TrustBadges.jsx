@@ -29,7 +29,7 @@ export function TrustBadge({ status, kind = 'employment', compact = false }) {
 
 /* Short status line under a position, from its latest verification request. */
 export function EmploymentRequestStatus({ request, onAddInfo, onCancel }) {
-  if (!request || request.status === 'cancelled' || request.status === 'approved') return null
+  if (!request || request.status === 'Canceled' || request.status === 'approved') return null
   if (request.status === 'pending') {
     const bits = ['Submitted for review']
     if (request.hr?.email) bits.push(request.hr.responded ? 'HR responded' : `HR contact emailed (${request.hr.email})`)
@@ -131,7 +131,7 @@ export function DocumentAccessControl({ caregiverId, credential, request, onChan
       {status !== 'approved' && status !== 'pending' && !asking && (
         <>
           <button type="button" className="btn btn-sm btn-blue-outline" onClick={() => setAsking(true)}>Request to view</button>
-          {status && <span className="tb-access__hint">{{ denied: 'Your last request was declined.', revoked: 'Access was withdrawn.', expired: 'Your access has expired.', cancelled: 'Your last request was cancelled.' }[status]}</span>}
+          {status && <span className="tb-access__hint">{{ denied: 'Your last request was declined.', revoked: 'Access was withdrawn.', expired: 'Your access has expired.', cancelled: 'Your last request was canceled.' }[status]}</span>}
         </>
       )}
       {asking && (

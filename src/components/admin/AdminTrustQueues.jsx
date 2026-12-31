@@ -28,7 +28,7 @@ function askReason(title, label, confirmText = 'Send') {
   return promptDialog({ title, label, required: true, confirmText, placeholder: 'The professional will see this message.' })
 }
 
-const STATUS_LABEL = { pending: 'Waiting for HR', needs_info: 'Waiting on professional', hr_responded: 'HR responded — review needed', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
+const STATUS_LABEL = { pending: 'Waiting for HR', needs_info: 'Waiting on professional', hr_responded: 'HR responded — review needed', approved: 'Approved', declined: 'Declined', cancelled: 'Canceled' }
 
 /* ── Employment confirmation queue ── */
 function EmploymentQueue() {
@@ -66,7 +66,7 @@ function EmploymentQueue() {
   return (
     <div>
       <div className="atq-filters" role="tablist">
-        {['pending', 'hr_responded', 'needs_info', 'approved', 'declined', 'cancelled'].map(s => (
+        {['pending', 'hr_responded', 'needs_info', 'approved', 'declined', 'Canceled'].map(s => (
           <button key={s} type="button" role="tab" aria-selected={status === s} className={`atq-filter${status === s ? ' is-active' : ''}`} onClick={() => setStatus(s)}>
             {STATUS_LABEL[s]} <span className="atq-count">{data.counts?.[s] || 0}</span>
           </button>
@@ -251,7 +251,7 @@ function AccessQueue() {
     setBusy(r._id)
     try {
       await documentAccessApi.adminCancel(r._id, note || undefined)
-      toast.success('Request cancelled.')
+      toast.success('request canceled.')
       await load()
     } catch (err) { toast.error(err.message) } finally { setBusy(null) }
   }
@@ -259,7 +259,7 @@ function AccessQueue() {
   return (
     <div>
       <div className="atq-filters" role="tablist">
-        {['pending', 'approved', 'denied', 'revoked', 'cancelled'].map(s => (
+        {['pending', 'approved', 'denied', 'revoked', 'Canceled'].map(s => (
           <button key={s} type="button" role="tab" aria-selected={status === s} className={`atq-filter${status === s ? ' is-active' : ''}`} onClick={() => setStatus(s)}>{s[0].toUpperCase() + s.slice(1)}</button>
         ))}
       </div>
@@ -288,7 +288,7 @@ export default function AdminTrustQueues() {
   const TABS = [['employment', 'Employment Confirmation'], ['credentials', 'Credential Reviews'], ['access', 'Document Access']]
   return (
     <section className="atq" aria-label="Confirmation and document access">
-      <h2 class="atq-title">Confirmation &amp; Document Access</h2>
+      <h2 className="atq-title">Confirmation &amp; Document Access</h2>
       <p className="atq-sub">Admin approval is the final step: HR replies and employer confirmations are evidence only.</p>
       <div className="atq-tabs" role="tablist">
         {TABS.map(([k, label]) => (

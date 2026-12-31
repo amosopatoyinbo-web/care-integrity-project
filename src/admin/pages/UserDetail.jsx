@@ -10,8 +10,8 @@ import { useAdmin, RequirePerm } from '../AdminLayout'
 import { PageHeader, Card, Tabs, Pill, Avatar, Modal, Alert, DataTable, Empty, money, fmtDate, fmtDateTime, ago } from '../ui'
 import { STATUS_LABEL, SuspendModal, DeleteModal } from './Users'
 
-const REQ = { pending: 'Requested', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn', scheduled: 'Interview scheduled', hired: 'Hired', completed: 'Completed', cancelled: 'Cancelled', offer_sent: 'Offer sent', offer_accepted: 'Offer accepted', offer_declined: 'Offer declined', not_selected: 'Not selected', offer_pending_review: 'Offer waiting for admin', offer_changes_requested: 'Offer changes requested', offer_rejected: 'Offer not approved', hire_pending_review: 'Hire waiting for admin', hire_rejected: 'Hire not approved' }
-const MEM = { founding: 'Founding', active: 'Standard (active)', grace: 'Payment due (grace period)', canceled_until_period_end: 'Cancelled, running until the end date', founding_ended: 'Founding ended', none: 'No membership', canceled: 'Cancelled', expired: 'Expired', past_due: 'Overdue' }
+const REQ = { pending: 'Requested', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn', scheduled: 'Interview scheduled', hired: 'Hired', completed: 'Completed', cancelled: 'Canceled', offer_sent: 'Offer sent', offer_accepted: 'Offer accepted', offer_declined: 'Offer declined', not_selected: 'Not selected', offer_pending_review: 'Offer waiting for admin', offer_changes_requested: 'Offer changes requested', offer_rejected: 'Offer not approved', hire_pending_review: 'Hire waiting for admin', hire_rejected: 'Hire not approved' }
+const MEM = { founding: 'Founding', active: 'Standard (active)', grace: 'Payment due (grace period)', canceled_until_period_end: 'Canceled, running until the end date', founding_ended: 'Founding ended', none: 'No membership', canceled: 'Canceled', expired: 'Expired', past_due: 'Overdue' }
 function fmtYearMonth(ym) {
   if (!ym) return ''
   const [year, month] = ym.split('-')
@@ -348,7 +348,7 @@ function MembershipTab({ d, agencyId, name, can, reload, isAgency = true }) {
         onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.renewalDate(agencyId, { date: v.date, reason: v.reason }).then(() => { toast.success('Renewal date changed.'); setModal(null); reload() })} />}
       {modal === 'cancel' && <ReasonModal title={`Cancel the membership of ${name}?`} intro="Nothing more is charged. Choose whether access ends now or at the end of the paid period. Refunds are separate." danger
         fields={[{ key: 'immediately', label: 'End access now (instead of at the end of the paid period)', type: 'checkbox' }]} confirm="Cancel membership" icon={FiAlertTriangle}
-        onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.cancel(agencyId, { reason: v.reason, immediately: !!v.immediately }).then(() => { toast.success('Membership cancelled.'); setModal(null); reload() })} />}
+        onClose={() => setModal(null)} onSubmit={v => adminMembershipApi.cancel(agencyId, { reason: v.reason, immediately: !!v.immediately }).then(() => { toast.success('Membership canceled.'); setModal(null); reload() })} />}
     </>
   )
 }

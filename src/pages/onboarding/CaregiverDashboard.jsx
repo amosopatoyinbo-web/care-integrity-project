@@ -419,7 +419,7 @@ export default function CaregiverDashboard() {
       await employmentVerificationApi.cancel(req._id)
       setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
       await loadTrust()
-      setRecordNotice('Confirmation request cancelled.')
+      setRecordNotice('Confirmation request canceled.')
     } catch (err) { toast.error(err.message || 'Could not cancel the request.') }
   }
   function handleVerificationSent(saved) {
@@ -957,7 +957,7 @@ export default function CaregiverDashboard() {
                       e.pendingEndDate ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                           <span style={{ fontSize: '0.78rem', color: '#d97706' }}>End date: {fmtYearMonth(e.pendingEndDate)} (self-reported)</span>
-                          {!latestVerification(e._id) || ['declined', 'cancelled', 'approved'].includes(latestVerification(e._id)?.status) ? (
+                          {!latestVerification(e._id) || ['declined', 'Canceled', 'approved'].includes(latestVerification(e._id)?.status) ? (
                             <button
                               className="btn btn-sm btn-blue-outline"
                               style={{ fontSize: '0.72rem', padding: '4px 10px' }}
