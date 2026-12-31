@@ -86,21 +86,27 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="footer__bottom">
         <div className="footer__bottom-inner">
-          <p className="footer__mission">
-            Trusted Care · Stronger Communities · A Brighter Future
-          </p>
-          <div className="footer__legal-links">
-            <Link to="/privacy" className="footer__legal-link">Privacy Policy</Link>
-            <span className="footer__legal-separator">•</span>
-            <Link to="/terms" className="footer__legal-link">Terms of Service</Link>
-            <span className="footer__legal-separator">•</span>
-            <Link to="/refund-policy" className="footer__legal-link">Refund Policy</Link>
-            <span className="footer__legal-separator">•</span>
-            <Link to="/legal" className="footer__legal-link">Legal</Link>
+          <div className="footer__bottom-top-row">
+            <p className="footer__mission">
+              Trusted Care · Stronger Communities · A Brighter Future
+            </p>
+            <p className="footer__copyright">
+              © 2026 The Care Integrity Project. All rights reserved.
+            </p>
           </div>
-          <p className="footer__copyright">
-            © 2026 The Care Integrity Project. All rights reserved.
-          </p>
+          <nav className="footer__legal-links" aria-label="Legal">
+            <Link to="/privacy" className="footer__legal-link">Privacy Policy</Link>
+            <span className="footer__legal-separator" aria-hidden="true">•</span>
+            <Link to="/terms" className="footer__legal-link">Terms of Service</Link>
+            <span className="footer__legal-separator" aria-hidden="true">•</span>
+            <Link to="/refund-policy" className="footer__legal-link">Refund Policy</Link>
+            <span className="footer__legal-separator" aria-hidden="true">•</span>
+            <Link to="/professional-agreement" className="footer__legal-link">Professional&nbsp;User&nbsp;Agreement</Link>
+            <span className="footer__legal-separator" aria-hidden="true">•</span>
+            <Link to="/code-of-conduct" className="footer__legal-link">Code&nbsp;of&nbsp;Conduct</Link>
+            <span className="footer__legal-separator" aria-hidden="true">•</span>
+            <Link to="/legal" className="footer__legal-link">Legal</Link>
+          </nav>
         </div>
       </div>
     </footer>

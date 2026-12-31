@@ -127,15 +127,26 @@
   padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+/* Top row: mission tagline + copyright side-by-side on desktop */
+.footer__bottom-top-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   text-align: center;
 }
 
 @media (min-width: 768px) {
-  .footer__bottom-inner {
+  .footer__bottom-top-row {
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
     text-align: left;
   }
 }
@@ -150,21 +161,24 @@
 .footer__copyright {
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
 }
 
-/* Legal Links in Footer Bottom */
+/* Legal Links — full-width wrapping row, links never break mid-word */
 .footer__legal-links {
+  width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin: 8px 0;
+  gap: 6px 10px;
 }
 
 .footer__legal-link {
   color: var(--soft-cream);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -175,6 +189,8 @@
 
 .footer__legal-separator {
   color: var(--soft-cream);
-  opacity: 0.5;
-  font-size: 0.85rem;
+  opacity: 0.4;
+  font-size: 0.82rem;
+  line-height: 1;
+  /* hide separators that fall at a wrap point via flex — they stay inline with their neighbours */
 }
