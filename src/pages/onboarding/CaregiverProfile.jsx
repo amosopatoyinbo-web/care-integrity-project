@@ -29,6 +29,14 @@ function PrivacyGuard() {
   )
 }
 
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
+
 export default function CaregiverProfile() {
   const features = useFeatures() // admin switch: recognition (standards come from recognition)
   const [params]          = useSearchParams()
@@ -281,14 +289,14 @@ export default function CaregiverProfile() {
         isAgency
           ? [dashCrumb, { label: 'Browse Professionals', to: '/caregivers/browse' }, { label: profile.fullName || 'Profile' }]
           : previewMode
-            ? [dashCrumb, { label: 'My Profile' }, { label: 'Public Preview' }]
+            ? [dashCrumb, { label: 'My Profile' }, { label: 'Employer Profile Preview' }]
             : [dashCrumb, { label: 'My Profile' }]
       } />
 
       {/* Preview banner */}
       {previewMode && (
         <div className="cp-preview-banner" role="status">
-          You are previewing your public profile — exactly as agencies see it.
+          This is how your profile will appear to approved employers if you choose to share it.
           <button onClick={() => setPreview(false)} className="cp-preview-banner__close">Exit Preview</button>
         </div>
       )}
@@ -511,7 +519,7 @@ export default function CaregiverProfile() {
                       </div>
                     </div>
                     <div className="cp-certificate-badge__status">
-                      <span className="cp-badge badge--verified">✓ Verified</span>
+                      <span className="cp-badge badge--verified">✓ Confirmed</span>
                     </div>
                   </div>
                 ))}
@@ -530,7 +538,7 @@ export default function CaregiverProfile() {
                       <div className="cp-entry-card__title">{e.role}</div>
                       <div className="cp-entry-card__sub">{e.orgName}</div>
                       <div className="cp-entry-card__dates">
-                        {e.startDate} – {e.endDate || (e.pendingEndDate ? `${e.pendingEndDate} (self-reported)` : 'Present')}
+                        {fmtYearMonth(e.startDate)} – {e.endDate ? fmtYearMonth(e.endDate) : (e.pendingEndDate ? `${fmtYearMonth(e.pendingEndDate)} (self-reported)` : 'Present')}
                         {e.setting ? ` · ${e.setting}` : ''}
                       </div>
                     </div>

@@ -33,6 +33,13 @@ function localInputValue(date) {
 const minProposeValue = () => localInputValue(new Date(Date.now() + 60 * 60 * 1000))
 const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 const fmtDateTime = d => new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
 
 const REQUEST_TABS = REQUEST_TAB_DEFS.map(t => ({ ...t, match: r => matchesTab(t.key, r) }))
 
@@ -412,14 +419,14 @@ export default function CaregiverDashboard() {
       await employmentVerificationApi.cancel(req._id)
       setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(req.employmentId) ? { ...x, status: 'caregiver_reported' } : x)) }))
       await loadTrust()
-      setRecordNotice('Verification request cancelled.')
+      setRecordNotice('Confirmation request cancelled.')
     } catch (err) { toast.error(err.message || 'Could not cancel the request.') }
   }
   function handleVerificationSent(saved) {
     setVerifications(list => [saved, ...list.filter(v => v._id !== saved._id)])
     setProfile(prev => ({ ...prev, employment: (prev.employment || []).map(x => (String(x._id) === String(saved.employmentId) ? { ...x, status: 'pending_verification' } : x)) }))
     setRecordModal(null)
-    setRecordNotice('Sent for verification. We will email you with the outcome.')
+    setRecordNotice('Sent for confirmation. We will email you with the outcome.')
   }
   async function decideDocRequest(req, action) {
     if (action === 'revoke' && !(await confirmDialog({ title: 'Revoke access?', message: `Revoke ${req.agency?.name || 'this agency'}'s access to ${req.credentialName}?`, confirmText: 'Revoke access', danger: true }))) return
@@ -747,7 +754,7 @@ export default function CaregiverDashboard() {
                 <div className="cgd-ov-actions">
                   <Link to="/caregiver/profile/edit" className="cgd-ov-action cgd-ov-action--primary">Edit Profile</Link>
                   {profile?.isVisible
-                    ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-ov-action">View Public Profile</Link>
+                    ? <Link to={`/caregiver/profile?id=${profile?._id}`} className="cgd-ov-action">Employer Profile Preview</Link>
                     : <span className="cgd-ov-action" style={{ opacity: 0.5, cursor: 'default' }} title="Profile is private">Profile is Private</span>}
                   <button type="button" className="cgd-ov-action" onClick={() => goTab('requests')}>Interview Requests</button>
                   <button type="button" className="cgd-ov-action" onClick={() => goTab('credentials')}>Credentials & Training</button>
@@ -903,7 +910,7 @@ export default function CaregiverDashboard() {
                     )}
                     {c.status === 'pending_verification' && <div className="tb-status tb-status--pending"><span>Document on file.</span></div>}
                     {c.status !== 'verified' && c.reviewNote && (
-                      <div className="tb-status tb-status--declined"><span><strong>Not verified:</strong> {c.reviewNote} Upload a clearer or updated document to try again.</span></div>
+                      <div className="tb-status tb-status--declined"><span><strong>Unable to Confirm Employment:</strong> {c.reviewNote} Upload a clearer or updated document to try again.</span></div>
                     )}
                     {c.status !== 'verified' && !c.documentPath && !c.documentUrl && !c.reviewNote && (
                       <div className="tb-status tb-status--pending"><span>Add a document to keep on file.</span></div>
@@ -935,7 +942,7 @@ export default function CaregiverDashboard() {
                 <div key={e._id} className="cgd-entry-card">
                   <div className="cgd-entry-card__left">
                     <div className="cgd-entry-card__title">{e.role} — {e.orgName}</div>
-                    <div className="cgd-entry-card__sub">{e.startDate} – {e.endDate || 'Present'}{e.setting ? ` · ${e.setting}` : ''}{e.agencyId ? ' · On the platform' : ''}</div>
+                    <div className="cgd-entry-card__sub">{fmtYearMonth(e.startDate)} – {e.endDate ? fmtYearMonth(e.endDate) : 'Present'}{e.setting ? ` · ${e.setting}` : ''}{e.agencyId ? ' · On the platform' : ''}</div>
                     <EmploymentRequestStatus
                       request={latestVerification(e._id)}
                       onAddInfo={() => setRecordModal({ type: 'verify', item: e, existing: latestVerification(e._id) })}
@@ -949,7 +956,7 @@ export default function CaregiverDashboard() {
                     {e.status === 'verified' && !e.endDate && (
                       e.pendingEndDate ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                          <span style={{ fontSize: '0.78rem', color: '#d97706' }}>End date: {e.pendingEndDate} (self-reported)</span>
+                          <span style={{ fontSize: '0.78rem', color: '#d97706' }}>End date: {fmtYearMonth(e.pendingEndDate)} (self-reported)</span>
                           {!latestVerification(e._id) || ['declined', 'cancelled', 'approved'].includes(latestVerification(e._id)?.status) ? (
                             <button
                               className="btn btn-sm btn-blue-outline"

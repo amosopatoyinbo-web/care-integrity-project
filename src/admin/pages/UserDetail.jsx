@@ -12,6 +12,13 @@ import { STATUS_LABEL, SuspendModal, DeleteModal } from './Users'
 
 const REQ = { pending: 'Requested', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn', scheduled: 'Interview scheduled', hired: 'Hired', completed: 'Completed', cancelled: 'Cancelled', offer_sent: 'Offer sent', offer_accepted: 'Offer accepted', offer_declined: 'Offer declined', not_selected: 'Not selected', offer_pending_review: 'Offer waiting for admin', offer_changes_requested: 'Offer changes requested', offer_rejected: 'Offer not approved', hire_pending_review: 'Hire waiting for admin', hire_rejected: 'Hire not approved' }
 const MEM = { founding: 'Founding', active: 'Standard (active)', grace: 'Payment due (grace period)', canceled_until_period_end: 'Cancelled, running until the end date', founding_ended: 'Founding ended', none: 'No membership', canceled: 'Cancelled', expired: 'Expired', past_due: 'Overdue' }
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
 
 export default function UserDetail() {
   const { userId } = useParams()
@@ -117,8 +124,8 @@ export default function UserDetail() {
               (p?.employment || []).length ? (
                 <DataTable rows={p.employment} rowKey={e => e._id} columns={[
                   { key: 'org', label: 'Employer', main: true, render: e => <><strong>{e.orgName}</strong><span className="ad-sub">{e.role}</span></> },
-                  { key: 'dates', label: 'Dates', render: e => `${e.startDate || '?'} – ${e.endDate || 'present'}` },
-                  { key: 'st', label: 'Verification', render: e => <Pill status={e.status === 'verified' ? 'verified' : e.status === 'disputed' ? 'danger' : 'soft'}>{(e.status || 'caregiver_reported').replace(/_/g, ' ')}</Pill> },
+                  { key: 'dates', label: 'Dates', render: e => `${fmtYearMonth(e.startDate) || '?'} – ${e.endDate ? fmtYearMonth(e.endDate) : 'present'}` },
+                  { key: 'st', label: 'Confirmation', render: e => <Pill status={e.status === 'verified' ? 'verified' : e.status === 'disputed' ? 'danger' : 'soft'}>{(e.status || 'caregiver_reported').replace(/_/g, ' ')}</Pill> },
                 ]} />
               ) : <Empty>No employment history.</Empty>
             )}
@@ -133,7 +140,7 @@ export default function UserDetail() {
                   { key: 'when', label: 'Requested', render: r => fmtDate(r.createdAt) },
                   { key: 'sched', label: 'Interview', render: r => (r.scheduledAt ? fmtDateTime(r.scheduledAt) : '—') },
                 ]} />
-                {(d.verifications.length > 0 || d.documentAccess.length > 0) && <p className="ad-hint" style={{ marginTop: 12 }}>{d.verifications.length} employment confirmation{d.verifications.length === 1 ? '' : 's'} and {d.documentAccess.length} document request{d.documentAccess.length === 1 ? '' : 's'}. <Link to="/admin/verification">Open the verification queue</Link></p>}
+                {(d.verifications.length > 0 || d.documentAccess.length > 0) && <p className="ad-hint" style={{ marginTop: 12 }}>{d.verifications.length} employment confirmation{d.verifications.length === 1 ? '' : 's'} and {d.documentAccess.length} document request{d.documentAccess.length === 1 ? '' : 's'}. <Link to="/admin/verification">Open the confirmation queue</Link></p>}
               </>
             )}
 
@@ -199,22 +206,22 @@ function DocumentsTab({ p, canReview, reload }) {
     let reason = ''
     if (!ok) {
       const { promptDialog } = await import('../../components/feedback/feedback')
-      reason = await promptDialog({ title: 'Why can this not be verified?', message: 'The professional sees this reason.', confirmText: 'Mark not verified' })
+      reason = await promptDialog({ title: 'Why can this credential not be confirmed?', message: 'The professional sees this reason.', confirmText: 'Mark as unable to confirm' })
       if (reason === null) return
-    } else if (!(await confirmDialog({ title: `Verify ${c.name}?`, message: 'The credential shows as verified on the profile.', confirmText: 'Verify' }))) return
+    } else if (!(await confirmDialog({ title: `Confirm ${c.name}?`, message: 'The credential shows as confirmed on the profile.', confirmText: 'Confirm' }))) return
     setBusy(c._id)
-    try { await api.post(`/admin/credentials/${p._id}/${c._id}/${ok ? 'approve' : 'decline'}`, { reason }); toast.success(ok ? 'Credential verified.' : 'Marked as not verified.'); reload() } catch (e) { toast.error(e.message) } finally { setBusy('') }
+    try { await api.post(`/admin/credentials/${p._id}/${c._id}/${ok ? 'approve' : 'decline'}`, { reason }); toast.success(ok ? 'Credential confirmed.' : 'Marked as unable to confirm.'); reload() } catch (e) { toast.error(e.message) } finally { setBusy('') }
   }
   if (!creds.length) return <Empty>No credentials added.</Empty>
   return (
     <DataTable rows={creds} rowKey={c => c._id} columns={[
       { key: 'n', label: 'Credential', main: true, render: c => <><strong>{c.name}</strong><span className="ad-sub">{c.org || ''}{c.licenseNumber ? ` · ${c.licenseNumber}` : ''}</span></> },
       { key: 'exp', label: 'Expires', render: c => (c.expiryDate ? fmtDate(c.expiryDate) : '—') },
-      { key: 'st', label: 'Status', render: c => <Pill status={c.status === 'verified' ? 'verified' : c.reviewedAt ? 'declined' : (c.documentUrl || c.documentPath) ? 'pending' : 'soft'}>{c.status === 'verified' ? 'Verified' : c.reviewedAt ? 'Not verified' : (c.documentUrl || c.documentPath) ? 'Waiting for review' : 'No document'}</Pill> },
+      { key: 'st', label: 'Status', render: c => <Pill status={c.status === 'verified' ? 'verified' : c.reviewedAt ? 'declined' : (c.documentUrl || c.documentPath) ? 'pending' : 'soft'}>{c.status === 'verified' ? 'Confirmed' : c.reviewedAt ? 'Unable to Confirm Employment' : (c.documentUrl || c.documentPath) ? 'Waiting for review' : 'No document'}</Pill> },
       { key: 'act', label: '', render: c => (
         <div className="ad-actions">
           {(c.documentUrl || c.documentPath) && canReview && <button type="button" className="ad-btn ad-btn--outline ad-btn--sm" onClick={() => open(c)}><FiExternalLink aria-hidden="true" />Open</button>}
-          {canReview && (c.documentUrl || c.documentPath) && c.status !== 'verified' && <button type="button" className="ad-btn ad-btn--green ad-btn--sm" disabled={busy === c._id} onClick={() => review(c, true)}>Verify</button>}
+          {canReview && (c.documentUrl || c.documentPath) && c.status !== 'verified' && <button type="button" className="ad-btn ad-btn--green ad-btn--sm" disabled={busy === c._id} onClick={() => review(c, true)}>Confirm</button>}
           {canReview && (c.documentUrl || c.documentPath) && !c.reviewedAt && c.status !== 'verified' && <button type="button" className="ad-btn ad-btn--danger-outline ad-btn--sm" disabled={busy === c._id} onClick={() => review(c, false)}>Decline</button>}
         </div>
       ) },

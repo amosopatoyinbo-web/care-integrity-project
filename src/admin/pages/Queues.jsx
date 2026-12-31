@@ -17,7 +17,7 @@ export function ApprovalsPage() {
 }
 export function VerificationPage() {
   const { reloadOverview } = useAdmin()
-  return (<><PageHeader title="Verification & Documents" subtitle="Credential documents, employment confirmation and document access requests." crumbs={[{ label: 'Review queues' }, { label: 'Verification & Documents' }]} />
+  return (<><PageHeader title="Confirmation & Documents" subtitle="Credential documents, employment confirmation and document access requests." crumbs={[{ label: 'Review queues' }, { label: 'Confirmation & Documents' }]} />
     <RequirePerm perm={['reviews.credentials', 'reviews.employment', 'reviews.documents']}><div className="ad-legacy" onClickCapture={() => setTimeout(reloadOverview, 1500)}><AdminTrustQueues /></div></RequirePerm></>)
 }
 export function HiringPage() {

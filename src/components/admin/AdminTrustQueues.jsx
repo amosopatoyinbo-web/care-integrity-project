@@ -6,6 +6,13 @@ import QueueTools from './QueueTools'
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const fmtDay = d => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
 
 /* Opens a short-lived document link in a new tab (tab opened first so pop-up blockers allow it). */
 async function openSigned(getUrl) {
@@ -38,11 +45,11 @@ function EmploymentQueue() {
 
   async function act(item, kind) {
     let reason
-    if (kind === 'decline') { reason = await askReason('Decline this position', 'Reason for declining (sent to the professional)', 'Decline'); if (!reason) return }
+    if (kind === 'decline') { reason = await askReason('Decline Employment Confirmation Request', 'Reason for declining (sent to the professional)', 'Decline'); if (!reason) return }
     if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the professional)'); if (!reason) return }
     if (kind === 'approve' && !(await confirmDialog({
-      title: 'Confirm this employment?',
-      message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment confirmed" on their profile.`,
+      title: 'Approve Employment Confirmation',
+      message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment Confirmed" on their profile.`,
       confirmText: 'Approve',
     }))) return
     setBusy(item._id)
@@ -51,7 +58,7 @@ function EmploymentQueue() {
       if (kind === 'decline') await employmentVerificationApi.decline(item._id, reason)
       if (kind === 'request-info') await employmentVerificationApi.requestInfo(item._id, reason)
       if (kind === 'resend') await employmentVerificationApi.resendHr(item._id)
-      toast.success({ approve: 'Position verified.', decline: 'Position declined. The professional has been told why.', 'request-info': 'Request sent to the professional.', resend: 'HR email sent again.' }[kind])
+      toast.success({ approve: 'Employment Confirmed.', decline: 'Position declined. The professional has been told why.', 'request-info': 'Request sent to the professional.', resend: 'HR email sent again.' }[kind])
       await load()
     } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }
@@ -94,7 +101,7 @@ function EmploymentQueue() {
               <div>
                 <h4 className="atq-card__title">{item.caregiverId?.fullName || 'Caregiver'} · {item.role} at {item.orgName}</h4>
                 <p className="atq-card__meta">
-                  {item.startDate || '?'} – {item.endDate || 'present'} · submitted {fmtDay(item.createdAt)}
+                  {fmtYearMonth(item.startDate) || '?'} – {fmtYearMonth(item.endDate) || 'present'} · submitted {fmtDay(item.createdAt)}
                   {item.caregiverId?._id && <> · <a href={`/caregiver/profile?view=agency&id=${item.caregiverId._id}`} target="_blank" rel="noreferrer">View profile</a></>}
                 </p>
                 <QueueTools queue="employment" itemId={item._id} since={item.createdAt} active={item.status === 'pending' && !platformConfirmed && !hrConfirmed} />
@@ -179,12 +186,12 @@ function CredentialQueue() {
   async function act(row, approve) {
     const key = `${row.caregiverId}:${row.credentialId}`
     let reason
-    if (!approve) { reason = await askReason("Can't verify this credential", 'Why could it not be verified? (sent to the professional)'); if (!reason) return }
+    if (!approve) { reason = await askReason("Can't confirm this credential", 'Why could it not be confirmed? (sent to the professional)'); if (!reason) return }
     setBusy(key)
     try {
       if (approve) await credentialReviewApi.approve(row.caregiverId, row.credentialId)
       else await credentialReviewApi.decline(row.caregiverId, row.credentialId, reason)
-      toast.success(approve ? `${row.name} verified for ${row.caregiverName}.` : 'Marked as not verified. The professional has been told why.')
+      toast.success(approve ? `${row.name} confirmed for ${row.caregiverName}.` : 'Marked as unable to confirm. The professional has been told why.')
       await load()
     } catch (err) { toast.error(err.message || 'Action failed.') } finally { setBusy(null) }
   }
@@ -192,7 +199,7 @@ function CredentialQueue() {
   return (
     <div>
       <div className="atq-filters" role="tablist">
-        {[['pending', 'Pending'], ['verified', 'Verified'], ['rejected', 'Not verified']].map(([s, label]) => (
+        {[['pending', 'Pending'], ['verified', 'Confirmed'], ['rejected', 'Unable to Confirm Employment']].map(([s, label]) => (
           <button key={s} type="button" role="tab" aria-selected={status === s} className={`atq-filter${status === s ? ' is-active' : ''}`} onClick={() => setStatus(s)}>
             {label} <span className="atq-count">{data.counts?.[s] || 0}</span>
           </button>
@@ -212,12 +219,12 @@ function CredentialQueue() {
                 {row.reviewNote && <p className="atq-card__meta"><strong>Note:</strong> {row.reviewNote}</p>}
                 <QueueTools queue="credentials" itemId={key} since={row.submittedAt} active={row.state === 'pending'} />
               </div>
-              <span className={`atq-pill atq-pill--${row.state === 'verified' ? 'approved' : row.state === 'rejected' ? 'declined' : 'pending'}`}>{row.state === 'rejected' ? 'Not verified' : row.state}</span>
+              <span className={`atq-pill atq-pill--${row.state === 'verified' ? 'approved' : row.state === 'rejected' ? 'declined' : 'pending'}`}>{row.state === 'rejected' ? 'Unable to Confirm Employment' : row.state === 'verified' ? 'Confirmed' : row.state}</span>
             </header>
             <div className="atq-actions">
               <button type="button" className="atq-link" onClick={() => openSigned(() => credentialReviewApi.document(row.caregiverId, row.credentialId))}>Open document{row.documentName ? ` (${row.documentName})` : ''}</button>
-              {row.state !== 'verified' && <button type="button" className="btn btn-sm btn-green" disabled={busy === key} onClick={() => act(row, true)}>Verify</button>}
-              {row.state === 'pending' && <button type="button" className="btn btn-sm atq-danger" disabled={busy === key} onClick={() => act(row, false)}>Can't verify</button>}
+              {row.state !== 'verified' && <button type="button" className="btn btn-sm btn-green" disabled={busy === key} onClick={() => act(row, true)}>Confirm</button>}
+              {row.state === 'pending' && <button type="button" className="btn btn-sm atq-danger" disabled={busy === key} onClick={() => act(row, false)}>Can't confirm</button>}
             </div>
           </article>
         )
@@ -280,8 +287,8 @@ export default function AdminTrustQueues() {
   const [tab, setTab] = useState('employment')
   const TABS = [['employment', 'Employment Confirmation'], ['credentials', 'Credential Reviews'], ['access', 'Document Access']]
   return (
-    <section className="atq" aria-label="Verification and document access">
-      <h2 className="atq-title">Verification &amp; Document Access</h2>
+    <section className="atq" aria-label="Confirmation and document access">
+      <h2 class="atq-title">Confirmation &amp; Document Access</h2>
       <p className="atq-sub">Admin approval is the final step: HR replies and employer confirmations are evidence only.</p>
       <div className="atq-tabs" role="tablist">
         {TABS.map(([k, label]) => (

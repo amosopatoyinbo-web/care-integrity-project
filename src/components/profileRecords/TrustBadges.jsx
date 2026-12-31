@@ -11,7 +11,7 @@ import './TrustBadges.css'
 export function TrustBadge({ status, kind = 'employment', compact = false }) {
   if (status === 'verified' || status === 'employer_confirmed') {
     if (kind === 'credential') {
-      return <span className="tb tb--verified" title="Credential verified"><FiCheckCircle aria-hidden="true" /> Verified</span>
+      return <span className="tb tb--verified" title="Credential confirmed"><FiCheckCircle aria-hidden="true" /> Confirmed</span>
     }
     return <span className="tb tb--verified" title="Employment dates and role confirmed by employer"><FiCheckCircle aria-hidden="true" /> Employment Confirmed</span>
   }
@@ -52,7 +52,7 @@ export function EmploymentRequestStatus({ request, onAddInfo, onCancel }) {
   if (request.status === 'declined') {
     return (
       <div className="tb-status tb-status--declined">
-        <span><strong>Not verified.</strong> {request.adminMessage}</span>
+        <span><strong>Unable to Confirm Employment.</strong> {request.adminMessage}</span>
       </div>
     )
   }

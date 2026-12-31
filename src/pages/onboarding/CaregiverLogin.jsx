@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { authApi, auth } from '../../lib/api'
 import OTPVerification from '../../components/OTPVerification'
 import './Login.css'
@@ -7,6 +7,7 @@ import { FiEye, FiEyeOff } from 'react-icons/fi'
 
 export default function CaregiverLogin() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
@@ -28,7 +29,10 @@ export default function CaregiverLogin() {
           if (user?.role === 'caregiver') {
             try {
               await authApi.me()
-              navigate('/caregiver/dashboard', { replace: true })
+              const params = new URLSearchParams(location.search)
+              const raw = params.get('redirect') || ''
+              const dest = (raw.startsWith('/caregiver/') || raw.startsWith('/agency/')) ? raw : '/caregiver/dashboard'
+              navigate(dest, { replace: true })
             } catch {
               auth.clearSession()
             }
@@ -41,7 +45,7 @@ export default function CaregiverLogin() {
       }
     }
     checkAuth()
-  }, [navigate])
+  }, [navigate, location])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -116,7 +120,10 @@ export default function CaregiverLogin() {
 
       console.log('[CaregiverLogin] Login successful, setting tokens and redirecting')
       auth.setSession(accessToken, user)
-      navigate('/caregiver/dashboard', { replace: true })
+      const params = new URLSearchParams(location.search)
+      const raw = params.get('redirect') || ''
+      const dest = (raw.startsWith('/caregiver/') || raw.startsWith('/agency/')) ? raw : '/caregiver/dashboard'
+      navigate(dest, { replace: true })
       
     } catch (err) {
       console.error('[CaregiverLogin] OTP verification error:', err)

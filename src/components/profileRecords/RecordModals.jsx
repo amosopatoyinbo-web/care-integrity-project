@@ -6,6 +6,14 @@ import { toast } from '../feedback/feedback'
 import { listOptions } from '../../constants/choiceLists'
 import './RecordModals.css'
 
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
+
 /* Opens the caregiver's own credential document through a short-lived link.
    The tab is opened first (synchronously) so pop-up blockers allow it. */
 export async function openCredentialDocument(credentialId) {
@@ -194,7 +202,7 @@ function EmployerPicker({ value, employer, onChange }) {
             <li key={a._id} role="option" aria-selected={employer?._id === a._id}>
               <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { onChange(a.name, a); setOpen(false) }}>
                 <strong>{a.name}</strong>
-                <span>{[a.location, a.verified ? 'Verified agency' : null].filter(Boolean).join(' · ')}</span>
+                <span>{[a.location, a.verified ? 'Confirmed agency' : null].filter(Boolean).join(' · ')}</span>
               </button>
             </li>
           ))}
@@ -333,7 +341,7 @@ export function VerificationRequestModal({ position, existing, endDateScope, onC
     if (isOwnEmail) { setError('You cannot use your own registered email address as the HR contact.'); return }
 
     if (isCurrent && !onPlatform && hrEmail.trim() && !resubmit && !currentConsent) {
-      setError('You must authorise CIP to contact your current employer before the request can be sent.')
+      setError('You must authorize CIP to contact your current employer before the request can be sent.')
       return
     }
 
@@ -370,7 +378,7 @@ export function VerificationRequestModal({ position, existing, endDateScope, onC
         : resubmit
           ? 'More information is needed. Add a note or an updated HR contact.'
           : onPlatform
-            ? 'This employer is on the platform and will be asked to confirm your job title and dates directly. If confirmed, the position will be automatically marked as verified.'
+            ? 'This employer is on the platform and will be asked to confirm your job title and dates directly. If confirmed, the position will be automatically marked as confirmed.'
             : 'Enter the HR or company contact email. We will email them a secure link to confirm your employment.'}
       onClose={onClose}
       busy={saving}
@@ -378,7 +386,7 @@ export function VerificationRequestModal({ position, existing, endDateScope, onC
       <form className="rec-form" onSubmit={handleSubmit} noValidate>
         <div className="rec-summary">
           <strong>{position.role}</strong> at <strong>{position.orgName}</strong>
-          <span>{position.startDate || '?'} – {position.endDate || 'Present'}</span>
+          <span>{fmtYearMonth(position.startDate) || '?'} – {position.endDate ? fmtYearMonth(position.endDate) : 'Present'}</span>
           {onPlatform && <span className="rec-employer__note--linked">✓ This employer is on the platform and will be asked to confirm.</span>}
           {isCurrent && !onPlatform && <span className="rec-employer__note--current" style={{ color: '#d97706', fontSize: '.85rem', display: 'block', marginTop: 4 }}>⚠ You are currently employed here.</span>}
         </div>
@@ -468,7 +476,7 @@ export function AddEndDateModal({ position, onClose, onSaved }) {
       <form className="rec-form" onSubmit={handleSubmit} noValidate>
         <div className="rec-summary">
           <strong>{position.role}</strong> at <strong>{position.orgName}</strong>
-          <span>{position.startDate || '?'} – Present</span>
+          <span>{fmtYearMonth(position.startDate) || '?'} – Present</span>
         </div>
         <Field label="End date" required>
           <input

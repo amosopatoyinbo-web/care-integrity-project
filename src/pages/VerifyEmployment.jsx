@@ -3,9 +3,17 @@ import { useParams, Link } from 'react-router-dom'
 import { hrVerificationApi } from '../lib/api'
 import './VerifyEmployment.css'
 
+function fmtYearMonth(ym) {
+  if (!ym) return ''
+  const [year, month] = ym.split('-')
+  if (!year || !month) return ym
+  const date = new Date(Number(year), Number(month) - 1, 1)
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
+
 /* Public page opened from the one-time link emailed to an employer's HR contact.
    Shows only what the caregiver claimed; no documents. The answer is evidence for our
-   verification team, which makes the final decision. */
+   verification/confirmation team, which makes the final decision. */
 export default function VerifyEmployment() {
   const { token } = useParams()
   const [info, setInfo] = useState(null)
@@ -55,7 +63,7 @@ export default function VerifyEmployment() {
         {info && done && (
           <>
             <h1 className="ve-title">Thank you</h1>
-            <p>Your response has been recorded and passed to our verification team. You can close this page.</p>
+            <p>Your response has been recorded and passed to our confirmation team. You can close this page.</p>
           </>
         )}
 
@@ -68,7 +76,7 @@ export default function VerifyEmployment() {
             <div className="ve-claim">
               <span className="ve-claim__who">{info.caregiverName}</span>
               <span><strong>{info.role}</strong> at <strong>{info.orgName}</strong></span>
-              <span className="ve-muted">{info.startDate || '?'} – {info.endDate || 'present'}</span>
+              <span className="ve-muted">{fmtYearMonth(info.startDate) || '?'} – {info.endDate ? fmtYearMonth(info.endDate) : 'present'}</span>
             </div>
 
             <fieldset className="ve-choices">

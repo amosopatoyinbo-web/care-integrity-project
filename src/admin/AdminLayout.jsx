@@ -30,7 +30,7 @@ export const NAV = [
   { section: 'Review queues', items: [
     { to: '/admin/queues', label: 'Queue Overview', icon: FiInbox, perm: ['reviews.accounts', 'reviews.credentials', 'reviews.employment', 'reviews.documents', 'reviews.hiring'], badge: 'overdue' },
     { to: '/admin/approvals', label: 'Account Approvals', icon: FiUserCheck, perm: 'reviews.accounts', badge: 'accounts' },
-    { to: '/admin/verification', label: 'Verification & Documents', icon: FiFileText, perm: ['reviews.credentials', 'reviews.employment', 'reviews.documents'], badge: ['credentials', 'employment'] },
+    { to: '/admin/verification', label: 'Confirmation & Documents', icon: FiFileText, perm: ['reviews.credentials', 'reviews.employment', 'reviews.documents'], badge: ['credentials', 'employment'] },
     { to: '/admin/hiring', label: 'Hiring Approvals', icon: FiAward, perm: 'reviews.hiring', badge: 'hiring' },
   ] },
   { section: 'Operations', items: [
