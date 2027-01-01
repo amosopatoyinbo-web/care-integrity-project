@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { employmentVerificationApi, credentialReviewApi, documentAccessApi } from '../../lib/api'
-import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
+import { toast, confirmDialog } from '../feedback/feedback'
 import './AdminTrustQueues.css'
 import QueueTools from './QueueTools'
 
@@ -23,9 +23,84 @@ async function openSigned(getUrl) {
   } catch (err) { tab?.close(); toast.error(err.message || 'Could not open the document.') }
 }
 
-/* Asks for a required reason. Resolves the text, or null when cancelled. */
-function askReason(title, label, confirmText = 'Send') {
-  return promptDialog({ title, label, required: true, confirmText, placeholder: 'The professional will see this message.' })
+/* ── Prewritten template sets ── */
+const TEMPLATES = {
+  employment: [
+    { label: 'Select a template (optional)', value: '' },
+    { label: 'Request another employer contact', value: 'Please provide the name and business email address of another authorized employer representative who can confirm your employment.' },
+    { label: 'HR contact unreachable', value: 'We were unable to reach the employer contact provided. Please provide an updated business email address.' },
+    { label: 'Review job title and dates', value: 'Please review and confirm your job title and dates of employment.' },
+    { label: 'Information mismatch — review and resubmit', value: 'The information provided by the employer does not match your submitted employment history. Please review, correct and resubmit.' },
+    { label: 'Request end date contact', value: 'Please provide an updated employer contact to confirm your employment end date.' },
+  ],
+}
+
+/* ── Template-aware message dialog ── */
+function TemplateDialog({ title, label, templates, onSubmit, onCancel }) {
+  const [text, setText] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const ref = React.useRef(null)
+  React.useEffect(() => { ref.current?.focus() }, [])
+  async function submit(e) {
+    e.preventDefault()
+    if (!text.trim()) return
+    setBusy(true)
+    try { onSubmit(text.trim()) } finally { setBusy(false) }
+  }
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ background: '#fff', borderRadius: 12, padding: 28, maxWidth: 520, width: '92%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,.18)' }}>
+        <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', color: '#0F4C81' }}>{title}</h3>
+        <form onSubmit={submit} noValidate>
+          {templates && (
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontWeight: 600, fontSize: '.82rem', marginBottom: 4, color: '#555' }}>Use a template</label>
+              <select
+                style={{ width: '100%', border: '1px solid #d0d0d0', borderRadius: 6, padding: '7px 10px', fontSize: '.875rem', background: '#fff', cursor: 'pointer' }}
+                defaultValue=""
+                onChange={e => { if (e.target.value) setText(e.target.value) }}
+              >
+                {templates.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select>
+            </div>
+          )}
+          <label style={{ display: 'block', fontWeight: 600, fontSize: '.82rem', marginBottom: 4, color: '#555' }}>{label}</label>
+          <textarea
+            ref={ref}
+            rows={4}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            placeholder="The professional will see this message."
+            style={{ width: '100%', border: '1px solid #d0d0d0', borderRadius: 6, padding: '8px 10px', fontSize: '.875rem', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+          />
+          <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
+            <button type="button" onClick={onCancel} disabled={busy} style={{ padding: '8px 18px', border: '1px solid #d0d0d0', borderRadius: 6, background: '#fff', cursor: 'pointer', fontSize: '.9rem' }}>Cancel</button>
+            <button type="submit" disabled={busy || !text.trim()} style={{ padding: '8px 18px', border: 'none', borderRadius: 6, background: '#0F4C81', color: '#fff', cursor: 'pointer', fontSize: '.9rem', fontWeight: 600 }}>Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+/* Show a template-aware dialog. Returns the trimmed text, or null if canceled. */
+function askWithTemplates({ title, label, templates }) {
+  return new Promise(resolve => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const ReactDOM = window.__reactDomClient__ || null
+    // Render via dynamic import to keep the bundle tree-shakeable
+    import('react-dom/client').then(({ createRoot }) => {
+      const root = createRoot(container)
+      const done = val => { root.unmount(); container.remove(); resolve(val) }
+      root.render(<TemplateDialog title={title} label={label} templates={templates} onSubmit={done} onCancel={() => done(null)} />)
+    })
+  })
+}
+
+/* Asks for a required reason (employment-specific, with templates). */
+function askReason(title, label) {
+  return askWithTemplates({ title, label: label || 'Message to the professional', templates: null })
 }
 
 const STATUS_LABEL = { pending: 'Waiting for HR', needs_info: 'Waiting on professional', hr_responded: 'HR responded — review needed', approved: 'Approved', declined: 'Declined', cancelled: 'Canceled' }
@@ -45,8 +120,8 @@ function EmploymentQueue() {
 
   async function act(item, kind) {
     let reason
-    if (kind === 'decline') { reason = await askReason('Decline Employment Confirmation Request', 'Reason for declining (sent to the professional)', 'Decline'); if (!reason) return }
-    if (kind === 'request-info') { reason = await askReason('Request more information', 'What information is needed? (sent to the professional)'); if (!reason) return }
+    if (kind === 'decline') { reason = await askReason('Decline Employment Confirmation Request', 'Reason for declining (sent to the professional)'); if (!reason) return }
+    if (kind === 'request-info') { reason = await askWithTemplates({ title: 'Request more information', label: 'What information is needed? (sent to the professional)', templates: TEMPLATES.employment }); if (!reason) return }
     if (kind === 'approve' && !(await confirmDialog({
       title: 'Approve Employment Confirmation',
       message: `Confirm ${item.caregiverId?.fullName}'s position as ${item.role} at ${item.orgName}? It will show as "Employment Confirmed" on their profile.`,

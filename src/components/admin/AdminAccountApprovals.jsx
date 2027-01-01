@@ -1,3 +1,4 @@
+import React from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { adminAccountsApi } from '../../lib/api'
 import { toast, confirmDialog, promptDialog } from '../feedback/feedback'
@@ -5,6 +6,87 @@ import { DOC_INFO } from '../accountReview/verificationDocs'
 import './AdminTrustQueues.css'
 import './AdminHiringApprovals.css'
 import QueueTools from './QueueTools'
+
+/* ── Prewritten template sets per account type ── */
+const ACCOUNT_TEMPLATES = {
+  caregiver: [
+    { label: 'Select a template (optional)', value: '' },
+    { label: 'Upload clearer photo ID', value: 'Please upload a clearer copy of your government-issued photo ID, front and back.' },
+    { label: 'ID is expired', value: 'Your photo ID has expired. Please upload a current government-issued photo ID.' },
+    { label: 'Name mismatch', value: 'The name on your photo ID does not match your profile. Please review your profile information and resubmit.' },
+    { label: 'Incomplete upload', value: 'Your uploaded document is incomplete. Please upload both required sides of your government-issued photo ID.' },
+    { label: 'Invalid document', value: 'The document submitted could not be used to confirm your identity. Please upload a valid government-issued photo ID.' },
+    { label: 'Must use secure dashboard', value: 'All ID documents must be uploaded through the secure dashboard.' },
+  ],
+  agency: [
+    { label: 'Select a template (optional)', value: '' },
+    { label: 'Business registration unavailable', value: 'We were unable to confirm your business registration through the state registry. Please upload a certificate of organization or certificate of good standing.' },
+    { label: 'Upload EIN letter', value: 'Please upload an IRS EIN confirmation letter (CP 575 or 147C).' },
+    { label: 'Upload state business license', value: 'Please upload a current state-issued business or agency license, if applicable.' },
+    { label: 'Business name or address mismatch', value: 'The business name or address provided does not match the available registration records. Please review and correct the information.' },
+    { label: 'Authorized representative needed', value: 'Please provide the name and title of an authorized business representative.' },
+  ],
+}
+
+/* ── Template-aware message dialog ── */
+function AccountTemplateDialog({ title, label, templates, onSubmit, onCancel }) {
+  const [text, setText] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const ref = React.useRef(null)
+  React.useEffect(() => { ref.current?.focus() }, [])
+  async function submit(e) {
+    e.preventDefault()
+    if (!text.trim()) return
+    setBusy(true)
+    try { onSubmit(text.trim()) } finally { setBusy(false) }
+  }
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ background: '#fff', borderRadius: 12, padding: 28, maxWidth: 520, width: '92%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,.18)' }}>
+        <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem', color: '#0F4C81' }}>{title}</h3>
+        <form onSubmit={submit} noValidate>
+          {templates && (
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontWeight: 600, fontSize: '.82rem', marginBottom: 4, color: '#555' }}>Use a template</label>
+              <select
+                style={{ width: '100%', border: '1px solid #d0d0d0', borderRadius: 6, padding: '7px 10px', fontSize: '.875rem', background: '#fff', cursor: 'pointer' }}
+                defaultValue=""
+                onChange={e => { if (e.target.value) setText(e.target.value) }}
+              >
+                {templates.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select>
+            </div>
+          )}
+          <label style={{ display: 'block', fontWeight: 600, fontSize: '.82rem', marginBottom: 4, color: '#555' }}>{label}</label>
+          <textarea
+            ref={ref}
+            rows={4}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            placeholder="Sent by email and shown on their dashboard."
+            style={{ width: '100%', border: '1px solid #d0d0d0', borderRadius: 6, padding: '8px 10px', fontSize: '.875rem', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+          />
+          <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
+            <button type="button" onClick={onCancel} disabled={busy} style={{ padding: '8px 18px', border: '1px solid #d0d0d0', borderRadius: 6, background: '#fff', cursor: 'pointer', fontSize: '.9rem' }}>Cancel</button>
+            <button type="submit" disabled={busy || !text.trim()} style={{ padding: '8px 18px', border: 'none', borderRadius: 6, background: '#0F4C81', color: '#fff', cursor: 'pointer', fontSize: '.9rem', fontWeight: 600 }}>Send request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+function askDocumentRequest({ title, label, templates }) {
+  return new Promise(resolve => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    import('react-dom/client').then(({ createRoot }) => {
+      const root = createRoot(container)
+      const done = val => { root.unmount(); container.remove(); resolve(val) }
+      root.render(<AccountTemplateDialog title={title} label={label} templates={templates} onSubmit={done} onCancel={() => done(null)} />)
+    })
+  })
+}
 
 const fmt = d => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const STATE_LABEL = { submitted: 'Ready for review', pending: 'Not submitted yet', changes_requested: 'Documents requested', approved: 'Approved', rejected: 'Rejected' }
@@ -152,9 +234,13 @@ function Queue({ type }) {
         reviewerName = result.reviewerName
       }
     } else {
-      reason = await promptDialog(action === 'request-changes'
-        ? { title: 'Request documents', label: type === 'caregiver' ? 'What does the professional need to provide? (sent by email)' : 'What documents or information does the employer need to provide? (sent by email and shown on their dashboard)', required: true, confirmText: 'Send request' }
-        : { title: `Reject ${name}?`, label: 'Reason (sent by email)', required: true, confirmText: 'Reject account', danger: true })
+      reason = await (action === 'request-changes'
+        ? askDocumentRequest({
+            title: type === 'caregiver' ? 'Request documents — Professional' : 'Request documents — Employer',
+            label: type === 'caregiver' ? 'What does the professional need to provide?' : 'What documents or information does the employer need to provide?',
+            templates: ACCOUNT_TEMPLATES[type] || null,
+          })
+        : promptDialog({ title: `Reject ${name}?`, label: 'Reason (sent by email)', required: true, confirmText: 'Reject account', danger: true }))
       if (!reason) return
     }
 
